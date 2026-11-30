@@ -14,20 +14,33 @@ impl Player {
     pub fn new(pos: Vec2, dir: Vec2) -> Self {
         Player { pos, dir }
     }
-    pub fn input_direction(&mut self, map: &Vec<Vec<u8>>) {
+    fn input_direction() -> Vec2 {
         let mut dir: Vec2 = Vec2::ZERO;
         if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
-            dir -= 1.0 * Self::PLAYER_SPEED;
+            dir.y -= 1.0;
         }
         if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
-            dir += 1.0 * Self::PLAYER_SPEED;
+            dir.y += 1.0;
         }
         if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
-            dir -= 1.0 * Self::PLAYER_SPEED;
+            dir.x -= 1.0;
         }
         if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
-            dir += 1.0 * Self::PLAYER_SPEED
+            dir.x += 1.0;
         }
+        dir
+    }
+    pub fn update(&mut self, delta_time: f32) {
+        let direction: Vec2 = Self::input_direction();
+        let move_direction = if direction.length() > 0.0 {
+            direction.normalize()
+        } else {
+            Vec2::ZERO
+        };
+        self.pos += move_direction * Self::PLAYER_SPEED * delta_time;
+        //clamping to screen
+        self.pos.x = self.pos.x.clamp(0.0, screen_width() - Self::PLAYER_SIZE);
+        self.pos.y = self.pos.y.clamp(0.0, screen_height() - Self::PLAYER_SIZE);
     }
     pub fn camera_direction(&self) {
         //TODO

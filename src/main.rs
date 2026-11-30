@@ -15,6 +15,7 @@ async fn main() {
     loop {
         let delta_time = get_frame_time();
         //todo logic
+        player.update(delta_time);
         clear_background(Color::from(BLACK));
         //todo drawing
         draw_grid(&mut cell_size);
