@@ -1,63 +1,33 @@
 use macroquad::prelude::*;
+
 pub struct Player {
-    position: Vec2,
+    /// position on the grid, not in pixels
+    pos: Vec2,
+    /// direction the player is facing
+    dir: Vec2,
+    //lamp: f32, // for the health // TODO
+    //lumens: f32 // for economy //TODO
 }
 impl Player {
-    const PLAYER_SIZE: f32 = 32.0;
-    const PLAYER_SPEED: f32 = 350.0;
-    ///function to create a new player
-    pub fn new() -> Self {
-        Player {
-            position: Vec2::new(screen_width() * 0.5, screen_height() * 0.5),
-        }
+    pub(crate) const PLAYER_SIZE: f32 = 24.0;
+    pub fn new(pos: Vec2, dir: Vec2) -> Self {
+        Player { pos, dir }
     }
-    ///function to handle the input direction (wasd or arrows)
-    pub fn handle_input_direction() -> Vec2 {
-        let mut direction: Vec2 = Vec2::ZERO;
-        let speed_multiplier: f32 = 1.0;
-        //going up ( either W or Up )
-        if is_key_down(KeyCode::W) ||
-            is_key_down(KeyCode::Up){
-            //removing to get closer to the top
-            direction.y -= 1.0 * speed_multiplier;
-        }
-        //doing down (either S or Down)
-        if is_key_down(KeyCode::S) ||
-            is_key_down(KeyCode::Down){
-            //adding to get closer to the bottom
-            direction.y += 1.0 * speed_multiplier;
-        }
-        //going left ( either A or Left )
-        if is_key_down(KeyCode::A) ||
-            is_key_down(KeyCode::Left){
-            //removing to get closer to left side
-            direction.x -= 1.0 * speed_multiplier;
-        }
-        //going right ( either D or Right )
-        if is_key_down(KeyCode::D) ||
-            is_key_down(KeyCode::Right){
-            //adding to get closer to the right side
-            direction.x += 1.0 * speed_multiplier;
-        }
-        direction
+    pub fn input_direction(&mut self, map: &Vec<Vec<u8>>) {
+        //TODO
     }
-    ///function to update the position of the player
-    pub fn update_position(&mut self, delta_time: f32){
-        let direction: Vec2 = Self::handle_input_direction();
-        //i'll normalize the movement so diagonal ain't faster
-        let move_direction = if direction.length() > 0.0 {
-            direction.normalize()
-        } else {
-            Vec2::ZERO
-        };
-        //updating position
-        self.position += move_direction * Self::PLAYER_SPEED * delta_time;
-        //clamp to screen so no more getting out
-        self.position.x = self.position.x.clamp(0.0, screen_width() - Self::PLAYER_SIZE);
-        self.position.y = self.position.y.clamp(0.0, screen_height() - Self::PLAYER_SIZE);
+    pub fn camera_direction(&self) {
+        //TODO
     }
-    ///function to draw the rectangle on the screen
-    pub fn draw(&self){
-        draw_rectangle(self.position.x, self.position.y, Self::PLAYER_SIZE, Self::PLAYER_SIZE, WHITE);
+    pub fn draw(&self, cell_size: &Vec2) {
+        let screen_x = self.pos.x * cell_size.x;
+        let screen_y = self.pos.y * cell_size.y;
+        draw_rectangle(
+            screen_x,
+            screen_y,
+            Self::PLAYER_SIZE,
+            Self::PLAYER_SIZE,
+            BLUE,
+        )
     }
 }
