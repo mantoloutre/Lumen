@@ -14,7 +14,19 @@ impl Player {
         Player { pos, dir }
     }
     pub fn input_direction(&mut self, map: &Vec<Vec<u8>>) {
-        //TODO
+        let mut dir: Vec2 = Vec2::ZERO;
+        if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
+            dir -= 1.0 * Self::PLAYER_SPEED;
+        }
+        if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
+            dir += 1.0 * Self::PLAYER_SPEED;
+        }
+        if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
+            dir -= 1.0 * Self::PLAYER_SPEED;
+        }
+        if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
+            dir += 1.0 * Self::PLAYER_SPEED
+        }
     }
     pub fn camera_direction(&self) {
         //TODO
