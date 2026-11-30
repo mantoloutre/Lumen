@@ -1,0 +1,43 @@
+use macroquad::prelude::*;
+pub struct Player {
+    position: Vec2,
+}
+impl Player {
+    const PLAYER_SIZE: f32 = 32.0;
+    ///function to create a new player
+    fn new() -> Self {
+        Player {
+            position: Vec2::new(screen_width() * 0.5, screen_height() * 0.5),
+        }
+    }
+    ///function to handle the input direction (wasd or arrows)
+    fn handle_input_direction() -> Vec2 {
+        let mut direction: Vec2 = Vec2::ZERO;
+        let speed_multiplier: f32 = 1.0;
+        //going up ( either W or Up )
+        if is_key_down(KeyCode::W) ||
+            is_key_down(KeyCode::Up){
+            //removing to get closer to the top
+            direction.x -= 1.0 * speed_multiplier;
+        }
+        //doing down (either S or Down)
+        if is_key_down(KeyCode::S) ||
+            is_key_down(KeyCode::Down){
+            //adding to get closer to the bottom
+            direction.y += 1.0 * speed_multiplier;
+        }
+        //going left ( either A or Left )
+        if is_key_down(KeyCode::A) ||
+            is_key_down(KeyCode::Left){
+            //removing to get closer to left side
+            direction.x -= 1.0 * speed_multiplier;
+        }
+        //going right ( either D or Right )
+        if is_key_down(KeyCode::D) ||
+            is_key_down(KeyCode::Right){
+            //adding to get closer to the right side
+            direction.x += 1.0 * speed_multiplier;
+        }
+        direction
+    }
+}
