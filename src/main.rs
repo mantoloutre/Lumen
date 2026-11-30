@@ -13,7 +13,7 @@ async fn main() {
         //size is 24 width by 18 heigh
         let rooms = [(2,2,8,6)];
         //putting room in map
-        for &(room_x, room_y, room_width, room_height) in rooms {
+        for &(room_x, room_y, room_width, room_height) in &rooms {
             for y in room_y..room_y + room_height {
                 for x in room_x..room_x + room_width {
                     map[y][x] = 0;
