@@ -54,7 +54,7 @@ impl Player {
         self.position += move_direction * Self::PLAYER_SPEED * delta_time;
         //clamp to screen so no more getting out
         self.position.x = self.position.x.clamp(0.0, screen_width() - Self::PLAYER_SIZE);
-        self.position.y = self.position.y.clamp(0.0, screen_width() - Self::PLAYER_SIZE);
+        self.position.y = self.position.y.clamp(0.0, screen_height() - Self::PLAYER_SIZE);
     }
     ///function to draw the rectangle on the screen
     pub fn draw(&self){
