@@ -40,7 +40,8 @@ impl Player {
     ///update the player
     pub fn update(&mut self, delta_time: f32) {
         let moving_direction: Vec2 = Self::input_moving_direction();
-        let looking_direction: Vec2 = Self::input_looking_direction();
+        //modify where he looking at
+        self.dir = Self::input_looking_direction();
         let move_direction = if moving_direction.length() > 0.0 {
             moving_direction.normalize()
         } else {
