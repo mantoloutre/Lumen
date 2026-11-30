@@ -18,17 +18,23 @@ async fn main() {
         player.update(delta_time);
         clear_background(Color::from(BLACK));
         //todo drawing
-        draw_grid(&mut cell_size);
+        draw_grid(&mut cell_size, &map);
         player.draw(&cell_size);
         next_frame().await;
     }
 }
-fn draw_grid(cell_size: &mut Vec2) {
+fn draw_grid(cell_size: &mut Vec2, map: &Vec<Vec<u8>>) {
     for row in 0..MAP_HEIGHT {
         for column in 0..MAP_WIDTH {
             let screen_x: f32 = column as f32 * cell_size.x;
             let screen_y: f32 = row as f32 * cell_size.y;
-            draw_rectangle(screen_x, screen_y, cell_size.x, cell_size.y, WHITE);
+            draw_rectangle(
+                screen_x,
+                screen_y,
+                cell_size.x,
+                cell_size.y,
+                if map[row][column] == 1 { WHITE } else { BROWN },
+            );
         }
     }
 }

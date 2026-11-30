@@ -10,11 +10,12 @@ pub struct Player {
 }
 impl Player {
     pub(crate) const PLAYER_SIZE: f32 = 24.0;
-    pub(crate) const PLAYER_SPEED: f32 = 350.0;
+    pub(crate) const PLAYER_SPEED: f32 = 4.0;
     pub fn new(pos: Vec2, dir: Vec2) -> Self {
         Player { pos, dir }
     }
-    fn input_direction() -> Vec2 {
+    ///function to handle the input for moving and looking
+    fn input_moving_direction() -> Vec2 {
         let mut dir: Vec2 = Vec2::ZERO;
         if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
             dir.y -= 1.0;
@@ -30,10 +31,18 @@ impl Player {
         }
         dir
     }
+    fn input_looking_direction() -> Vec2 {
+        let mut dir: Vec2 = Vec2::ZERO;
+        let (mouse_pos_x, mouse_pos_y): (f32, f32) = mouse_position();
+        println!("Valeur x {}, y {}", mouse_pos_x, mouse_pos_y);
+        Vec2::new(mouse_pos_x, mouse_pos_y)
+    }
+    ///update the player
     pub fn update(&mut self, delta_time: f32) {
-        let direction: Vec2 = Self::input_direction();
-        let move_direction = if direction.length() > 0.0 {
-            direction.normalize()
+        let moving_direction: Vec2 = Self::input_moving_direction();
+        let looking_direction: Vec2 = Self::input_looking_direction();
+        let move_direction = if moving_direction.length() > 0.0 {
+            moving_direction.normalize()
         } else {
             Vec2::ZERO
         };
@@ -45,15 +54,26 @@ impl Player {
     pub fn camera_direction(&self) {
         //TODO
     }
+    ///function to draw the player & where he looking
     pub fn draw(&self, cell_size: &Vec2) {
+        self.draw_player(cell_size);
+        self.draw_direction_arrow(cell_size);
+    }
+    ///function to draw the player
+    fn draw_player(&self, cell_size: &Vec2) {
         let screen_x = self.pos.x * cell_size.x;
         let screen_y = self.pos.y * cell_size.y;
-        draw_rectangle(
-            screen_x,
-            screen_y,
-            Self::PLAYER_SIZE,
-            Self::PLAYER_SIZE,
-            BLUE,
-        )
+        draw_circle(screen_x, screen_y, Self::PLAYER_SIZE / 2.0, BLUE)
+    }
+    fn draw_direction_arrow(&self, cell_size: &Vec2) {
+        const ARROW_LENGTH_CELLS: f32 = 1.5;
+        //the start of the arrow
+        let start_x: f32 = self.pos.x * cell_size.x;
+        let start_y: f32 = self.pos.y * cell_size.y;
+        //the end of the arrow
+        let tip_x: f32 = (self.pos.x + self.dir.x * ARROW_LENGTH_CELLS) * cell_size.x;
+        let tip_y: f32 = (self.pos.y + self.dir.y * ARROW_LENGTH_CELLS) * cell_size.y;
+        //drawing the line
+        draw_line(start_x, start_y, tip_x, tip_y, 2.0, RED);
     }
 }
