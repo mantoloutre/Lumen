@@ -1,5 +1,5 @@
+use crate::map::cell_size;
 use macroquad::prelude::*;
-
 pub struct Player {
     /// position on the grid, not in pixels
     pos: Vec2,
@@ -37,10 +37,11 @@ impl Player {
         let (mouse_pos_x, mouse_pos_y): (f32, f32) = mouse_position();
         Vec2::new(mouse_pos_x, mouse_pos_y)
     }
-    fn input_looking_direction_v2(&self, cell_size: &Vec2) -> Vec2 {
+    fn input_looking_direction_v2(&self) -> Vec2 {
         let mut dir: Vec2 = Vec2::ZERO;
-        let mouse_x: f32 = self.pos.x * cell_size.x;
-        let mouse_y: f32 = self.pos.y * cell_size.y;
+        let cs: Vec2 = cell_size();
+        let mouse_x: f32 = self.pos.x * cs.x;
+        let mouse_y: f32 = self.pos.y * cs.y;
         Vec2::new(mouse_x, mouse_y)
     }
     ///update the player
@@ -62,33 +63,36 @@ impl Player {
         //TODO
     }
     ///function to draw the player & where he looking
-    pub fn draw(&self, cell_size: &Vec2) {
-        self.draw_player(cell_size);
-        self.draw_direction_arrow(cell_size);
+    pub fn draw(&self) {
+        self.draw_player();
+        self.draw_direction_arrow();
     }
     ///function to draw the player
-    fn draw_player(&self, cell_size: &Vec2) {
-        let screen_x = self.pos.x * cell_size.x;
-        let screen_y = self.pos.y * cell_size.y;
+    fn draw_player(&self) {
+        let cs = cell_size();
+        let screen_x = self.pos.x * cs.x;
+        let screen_y = self.pos.y * cs.y;
         draw_circle(screen_x, screen_y, Self::PLAYER_SIZE / 2.0, BLUE)
     }
-    fn draw_direction_arrow(&self, cell_size: &Vec2) {
+    fn draw_direction_arrow(&self) {
         const ARROW_LENGTH_CELLS: f32 = 1.5;
+        let cs: Vec2 = cell_size();
         //the start of the arrow
-        let start_x: f32 = self.pos.x * cell_size.x;
-        let start_y: f32 = self.pos.y * cell_size.y;
+        let start_x: f32 = self.pos.x * cs.x;
+        let start_y: f32 = self.pos.y * cs.y;
         //the end of the arrow
-        let tip_x: f32 = (self.pos.x + self.dir.x * ARROW_LENGTH_CELLS) * cell_size.x;
-        let tip_y: f32 = (self.pos.y + self.dir.y * ARROW_LENGTH_CELLS) * cell_size.y;
+        let tip_x: f32 = (self.pos.x + self.dir.x * ARROW_LENGTH_CELLS) * cs.x;
+        let tip_y: f32 = (self.pos.y + self.dir.y * ARROW_LENGTH_CELLS) * cs.y;
         //where the mouse actually is
         //drawing the line
         draw_line(start_x, start_y, tip_x, tip_y, 2.0, RED);
     }
     ///this is for testing purpose only
     /// todo remove this when done
-    fn draw_direction_arrow_testing(&self, cell_size: &Vec2) {
-        let start_x: f32 = self.pos.x * cell_size.x;
-        let start_y: f32 = self.pos.y * cell_size.y;
+    fn draw_direction_arrow_testing(&self) {
+        let cs = cell_size();
+        let start_x: f32 = self.pos.x * cs.x;
+        let start_y: f32 = self.pos.y * cs.y;
         draw_line(start_x, start_y, self.dir.x, self.dir.y, 2.0, RED);
     }
 }

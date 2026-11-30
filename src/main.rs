@@ -1,5 +1,5 @@
-mod player;
 mod map;
+mod player;
 
 use macroquad::prelude::*;
 use player::Player;
@@ -9,31 +9,28 @@ const MAP_HEIGHT: usize = 18;
 async fn main() {
     let mut map: Vec<Vec<u8>> = make_the_beautiful_map(MAP_WIDTH, MAP_HEIGHT, 00000000);
     let mut player: Player = Player::new(Vec2::new(2.5, 3.5), Vec2::new(1.0, 0.0));
-    let mut cell_size: Vec2 = Vec2::new(
-        screen_width() / MAP_WIDTH as f32,
-        screen_height() / MAP_HEIGHT as f32,
-    );
     loop {
         let delta_time = get_frame_time();
         //todo logic
         player.update(delta_time);
         clear_background(Color::from(BLACK));
         //todo drawing
-        draw_grid(&mut cell_size, &map);
-        player.draw(&cell_size);
+        draw_grid(&map);
+        player.draw();
         next_frame().await;
     }
 }
-fn draw_grid(cell_size: &mut Vec2, map: &Vec<Vec<u8>>) {
+fn draw_grid(map: &Vec<Vec<u8>>) {
+    let cs = map::cell_size();
     for row in 0..MAP_HEIGHT {
         for column in 0..MAP_WIDTH {
-            let screen_x: f32 = column as f32 * cell_size.x;
-            let screen_y: f32 = row as f32 * cell_size.y;
+            let screen_x: f32 = column as f32 * cs.x;
+            let screen_y: f32 = row as f32 * cs.y;
             draw_rectangle(
                 screen_x,
                 screen_y,
-                cell_size.x,
-                cell_size.y,
+                cs.x,
+                cs.y,
                 if map[row][column] == 1 { WHITE } else { BROWN },
             );
         }
