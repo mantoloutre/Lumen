@@ -10,6 +10,7 @@ pub struct Player {
 }
 impl Player {
     pub(crate) const PLAYER_SIZE: f32 = 24.0;
+    pub(crate) const PLAYER_SPEED: f32 = 350.0;
     pub fn new(pos: Vec2, dir: Vec2) -> Self {
         Player { pos, dir }
     }
