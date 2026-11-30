@@ -32,11 +32,6 @@ impl Player {
         dir
     }
     ///todo change this cuz its not good
-    fn input_looking_direction() -> Vec2 {
-        let mut dir: Vec2 = Vec2::ZERO;
-        let (mouse_pos_x, mouse_pos_y): (f32, f32) = mouse_position();
-        Vec2::new(mouse_pos_x, mouse_pos_y)
-    }
     fn input_looking_direction_v2(&self) -> Vec2 {
         let mut dir: Vec2 = Vec2::ZERO;
         let cs: Vec2 = cell_size();
@@ -48,7 +43,7 @@ impl Player {
     pub fn update(&mut self, delta_time: f32) {
         let moving_direction: Vec2 = Self::input_moving_direction();
         //modify where he looking at
-        self.dir = Self::input_looking_direction();
+        self.dir = crate::map::input_looking_direction();
         let move_direction = if moving_direction.length() > 0.0 {
             moving_direction.normalize()
         } else {
@@ -65,7 +60,9 @@ impl Player {
     ///function to draw the player & where he looking
     pub fn draw(&self) {
         self.draw_player();
-        self.draw_direction_arrow();
+        if is_mouse_button_down(MouseButton::Right) {
+            self.draw_direction_arrow_testing();
+        }
     }
     ///function to draw the player
     fn draw_player(&self) {
@@ -94,5 +91,17 @@ impl Player {
         let start_x: f32 = self.pos.x * cs.x;
         let start_y: f32 = self.pos.y * cs.y;
         draw_line(start_x, start_y, self.dir.x, self.dir.y, 2.0, RED);
+        draw_triangle(
+            Vec2::new(start_x, start_y),
+            Vec2::new(200.0, 200.0),
+            Vec2::new(800.0, 300.0),
+            BLUE,
+        )
+    }
+    fn draw_triangle_view(&self) {
+        const LENGTH_IN_CELL: f32 = 1.5;
+        let cs: Vec2 = cell_size();
+        let player_x: f32 = self.pos.x * cs.x;
+        let player_y: f32 = self.pos.y * cs.y;
     }
 }

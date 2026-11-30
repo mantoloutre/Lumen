@@ -31,7 +31,11 @@ fn draw_grid(map: &Vec<Vec<u8>>) {
                 screen_y,
                 cs.x,
                 cs.y,
-                if map[row][column] == 1 { WHITE } else { BROWN },
+                if map[row][column] == 1 {
+                    DARKGRAY
+                } else {
+                    BROWN
+                },
             );
         }
     }
