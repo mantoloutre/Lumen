@@ -31,11 +31,17 @@ impl Player {
         }
         dir
     }
+    ///todo change this cuz its not good
     fn input_looking_direction() -> Vec2 {
         let mut dir: Vec2 = Vec2::ZERO;
         let (mouse_pos_x, mouse_pos_y): (f32, f32) = mouse_position();
-        println!("Valeur x {}, y {}", mouse_pos_x, mouse_pos_y);
         Vec2::new(mouse_pos_x, mouse_pos_y)
+    }
+    fn input_looking_direction_v2(&self, cell_size: &Vec2) -> Vec2 {
+        let mut dir: Vec2 = Vec2::ZERO;
+        let mouse_x: f32 = self.pos.x * cell_size.x;
+        let mouse_y: f32 = self.pos.y * cell_size.y;
+        Vec2::new(mouse_x, mouse_y)
     }
     ///update the player
     pub fn update(&mut self, delta_time: f32) {
@@ -74,7 +80,15 @@ impl Player {
         //the end of the arrow
         let tip_x: f32 = (self.pos.x + self.dir.x * ARROW_LENGTH_CELLS) * cell_size.x;
         let tip_y: f32 = (self.pos.y + self.dir.y * ARROW_LENGTH_CELLS) * cell_size.y;
+        //where the mouse actually is
         //drawing the line
         draw_line(start_x, start_y, tip_x, tip_y, 2.0, RED);
+    }
+    ///this is for testing purpose only
+    /// todo remove this when done
+    fn draw_direction_arrow_testing(&self, cell_size: &Vec2) {
+        let start_x: f32 = self.pos.x * cell_size.x;
+        let start_y: f32 = self.pos.y * cell_size.y;
+        draw_line(start_x, start_y, self.dir.x, self.dir.y, 2.0, RED);
     }
 }

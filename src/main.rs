@@ -1,4 +1,5 @@
 mod player;
+mod map;
 
 use macroquad::prelude::*;
 use player::Player;
