@@ -111,7 +111,6 @@ impl Player {
             i += 0.05; //TODO maybe make this 0.1 instead?
         }
         let tip = tip_world * s + off;
-
         //drawing the line
         draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
     }

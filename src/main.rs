@@ -20,8 +20,8 @@ async fn main() {
         clear_background(Color::from(GRAY));
         //todo drawing
         draw_grid(&map);
-        player.draw();
         player.ray_testing(&map);
+        player.draw();
         next_frame().await;
     }
 }
