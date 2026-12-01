@@ -1,4 +1,4 @@
-use crate::map::{cell_size, is_wall};
+use crate::map::{cell_size, GameMap};
 use macroquad::prelude::*;
 pub struct Player {
     /// position on the grid, not in pixels
@@ -39,11 +39,17 @@ impl Player {
         let mouse_y: f32 = self.pos.y * cs.y;
         Vec2::new(mouse_x, mouse_y)
     }
+    ///function to get the direction the mouse is
+    pub fn input_looking_direction() -> Vec2 {
+        let mut dir: Vec2 = Vec2::ZERO;
+        let (mouse_pos_x, mouse_pos_y): (f32, f32) = mouse_position();
+        Vec2::new(mouse_pos_x, mouse_pos_y)
+    }
     ///update the player
-    pub fn update(&mut self, delta_time: f32, map: &Vec<Vec<u8>>) {
+    pub fn update(&mut self, delta_time: f32, map: &GameMap) {
         let moving_direction: Vec2 = Self::input_moving_direction();
         //modify where he's looking at
-        self.dir = crate::map::input_looking_direction();
+        self.dir = Self::input_looking_direction();
         let move_direction = if moving_direction.length() > 0.0 {
             moving_direction.normalize()
         } else {
@@ -65,10 +71,10 @@ impl Player {
             self.draw_direction_arrow_testing();
         }
     }
-    fn try_moving(&mut self, map: &Vec<Vec<u8>>) {
+    fn try_moving(&mut self, map: &GameMap) {
         let tile_x = (self.pos.x / cell_size().x) as usize;
         let tile_y = (self.pos.y / cell_size().y) as usize;
-        if is_wall(tile_x, tile_y, map) {}
+        if map.is_wall(tile_x, tile_y) {}
     }
     ///function to draw the player
     fn draw_player(&self) {

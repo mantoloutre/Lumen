@@ -3,12 +3,13 @@ mod map;
 mod player;
 
 use macroquad::prelude::*;
+use map::GameMap;
 use player::Player;
 const MAP_WIDTH: usize = 24;
 const MAP_HEIGHT: usize = 18;
 #[macroquad::main(window_configuration)]
 async fn main() {
-    let mut map: Vec<Vec<u8>> = map::make_the_beautiful_map(MAP_WIDTH, MAP_HEIGHT, 00000000);
+    let mut map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(Vec2::new(2.5, 3.5), Vec2::new(1.0, 0.0));
     loop {
         let delta_time = get_frame_time();
@@ -22,7 +23,7 @@ async fn main() {
         next_frame().await;
     }
 }
-fn draw_grid(map: &Vec<Vec<u8>>) {
+fn draw_grid(map: &GameMap) {
     let cs = map::cell_size();
     for row in 0..MAP_HEIGHT {
         for column in 0..MAP_WIDTH {
@@ -33,7 +34,7 @@ fn draw_grid(map: &Vec<Vec<u8>>) {
                 screen_y,
                 cs.x,
                 cs.y,
-                if map[row][column] == 1 {
+                if map.tiles[row][column] == 1 {
                     DARKGRAY
                 } else {
                     BROWN
