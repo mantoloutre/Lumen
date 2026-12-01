@@ -23,6 +23,8 @@ most game treat light as simply rendering, well ive taken this a bit farther. In
 the game.
 Lanterns drain, darkness likes that cuz it want to get to you. Wether that end up fun is exactly
 what me building it is supposed to find out :D!
+
+
 ---
 todo:
 
