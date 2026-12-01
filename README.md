@@ -8,7 +8,7 @@ darkness :3.
 It's very much early days for the game. It runs, you can move, and the raycaster cast
 rays... <br>
 That's about it...
-> Everything else is in the TODO list where it belong this early in developement U_U
+> Everything else is in the TODO list where it belong this early in developement O-O
 
 ## what's here so far:
 
@@ -17,9 +17,9 @@ That's about it...
 
 ## the idea behind it
 
-as everyone would say, i wanted something pretty unique so i came up with this.
+As everyone would say, i wanted something pretty unique so i came up with this.
 
-most game treat light as simply rendering, well ive taken this a bit farther. In the game, light is
+Most game treat light as simply rendering, well ive taken this a bit farther. In the game, light is
 the game.
 Lanterns drain, darkness likes that cuz it want to get to you. Wether that end up fun is exactly
 what me building it is supposed to find out :D!
