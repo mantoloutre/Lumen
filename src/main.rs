@@ -24,22 +24,24 @@ async fn main() {
     }
 }
 fn draw_grid(map: &GameMap) {
-    let cs = map::cell_size();
+    let s = scale();
+    let offset = offset();
     for row in 0..MAP_HEIGHT {
         for column in 0..MAP_WIDTH {
-            let screen_x: f32 = column as f32 * cs.x;
-            let screen_y: f32 = row as f32 * cs.y;
-            draw_rectangle(
+            let screen_x: f32 = column as f32 * s + offset.x;
+            let screen_y: f32 = row as f32 * s + offset.y;
+            draw_rectangle_lines(
                 screen_x,
                 screen_y,
-                cs.x,
-                cs.y,
-                if map.tiles[row][column] == 1 {
+                s,
+                s,
+                1.0,
+                if map.tiles[row][column] == GameMap::WALL {
                     DARKGRAY
                 } else {
                     BROWN
                 },
-            );
+            )
         }
     }
 }
@@ -53,4 +55,16 @@ fn window_configuration() -> Conf {
         window_height: 480,
         ..Default::default()
     }
+}
+/// size of a cell on the screen, square
+fn scale() -> f32 {
+    (screen_width() / MAP_WIDTH as f32).min(screen_height() / MAP_HEIGHT as f32)
+}
+/// offset to center the game in the middle of the screen if the window is bigger
+fn offset() -> Vec2 {
+    let s = scale();
+    vec2(
+        (screen_width() - s * MAP_WIDTH as f32) * 0.5,
+        (screen_height() - s * MAP_HEIGHT as f32) * 0.5,
+    )
 }

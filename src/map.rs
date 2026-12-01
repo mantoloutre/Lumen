@@ -10,6 +10,7 @@ pub struct GameMap {
     seed: u64,
 }
 impl GameMap {
+    pub(crate) const WALL: u8 = 1;
     pub fn new(width: usize, height: usize, seed: u64) -> Self {
         GameMap {
             tiles: Self::make_the_beautiful_map(width, height, seed),
@@ -43,13 +44,6 @@ impl GameMap {
     }
     ///function to know if a certain location is a wall or no
     pub fn is_wall(&self, pos_x: usize, pos_y: usize) -> bool {
-        self.tiles[pos_x][pos_y] == 1
+        self.tiles[pos_y][pos_x] == 1
     }
-}
-///function to get the cell_size ( dynamic )
-pub fn cell_size() -> Vec2 {
-    Vec2::new(
-        screen_width() / MAP_WIDTH as f32,
-        screen_height() / MAP_HEIGHT as f32,
-    )
 }
