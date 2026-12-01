@@ -1,3 +1,4 @@
+mod camera;
 mod light;
 mod map;
 mod player;
@@ -20,6 +21,7 @@ async fn main() {
         //todo drawing
         draw_grid(&map);
         player.draw();
+        player.ray_testing(&map);
         next_frame().await;
     }
 }
