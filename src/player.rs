@@ -1,6 +1,8 @@
-use crate::map::{cell_size, GameMap};
+use crate::map::{GameMap, cell_size};
 use macroquad::prelude::*;
 pub struct Player {
+    ///size of the player ( not const )
+    size: Vec2,
     /// position on the grid, not in pixels
     pos: Vec2,
     /// direction the player is facing
@@ -9,10 +11,20 @@ pub struct Player {
     //lumens: f32 // for economy //TODO
 }
 impl Player {
-    pub(crate) const PLAYER_SIZE: f32 = 24.0;
     pub(crate) const PLAYER_SPEED: f32 = 4.0;
     pub fn new(pos: Vec2, dir: Vec2) -> Self {
-        Player { pos, dir }
+        Player {
+            size: Self::get_player_size(),
+            pos,
+            dir,
+        }
+    }
+    ///function to get the player size depending
+    /// on how big a cell is
+    pub fn get_player_size() -> Vec2 {
+        let width: f32 = cell_size().x / 0.6;
+        let height: f32 = cell_size().y / 0.6;
+        Vec2::new(width, height)
     }
     ///function to handle the input for moving and looking
     fn input_moving_direction() -> Vec2 {
@@ -58,8 +70,8 @@ impl Player {
         //TODO put the try_moving
         self.pos += move_direction * Self::PLAYER_SPEED * delta_time;
         //clamping to screen
-        self.pos.x = self.pos.x.clamp(0.0, screen_width() - Self::PLAYER_SIZE);
-        self.pos.y = self.pos.y.clamp(0.0, screen_height() - Self::PLAYER_SIZE);
+        self.pos.x = self.pos.x.clamp(0.0, screen_width() - self.size.x);
+        self.pos.y = self.pos.y.clamp(0.0, screen_height() - self.size.y);
     }
     pub fn camera_direction(&self) {
         //TODO

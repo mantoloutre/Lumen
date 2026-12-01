@@ -4,7 +4,7 @@ use macroquad::prelude::*;
 pub struct GameMap {
     ///the vec containing all tiles
     pub(crate) tiles: Vec<Vec<u8>>,
-    ///the cell size
+    ///the cell number
     width: usize,
     height: usize,
     seed: u64,
