@@ -1,4 +1,4 @@
-use crate::map::cell_size;
+use crate::map::{cell_size, is_wall};
 use macroquad::prelude::*;
 pub struct Player {
     /// position on the grid, not in pixels
@@ -40,15 +40,16 @@ impl Player {
         Vec2::new(mouse_x, mouse_y)
     }
     ///update the player
-    pub fn update(&mut self, delta_time: f32) {
+    pub fn update(&mut self, delta_time: f32, map: &Vec<Vec<u8>>) {
         let moving_direction: Vec2 = Self::input_moving_direction();
-        //modify where he looking at
+        //modify where he's looking at
         self.dir = crate::map::input_looking_direction();
         let move_direction = if moving_direction.length() > 0.0 {
             moving_direction.normalize()
         } else {
             Vec2::ZERO
         };
+        //TODO put the try_moving
         self.pos += move_direction * Self::PLAYER_SPEED * delta_time;
         //clamping to screen
         self.pos.x = self.pos.x.clamp(0.0, screen_width() - Self::PLAYER_SIZE);
@@ -63,6 +64,11 @@ impl Player {
         if is_mouse_button_down(MouseButton::Right) {
             self.draw_direction_arrow_testing();
         }
+    }
+    fn try_moving(&mut self, map: &Vec<Vec<u8>>) {
+        let tile_x = (self.pos.x / cell_size().x) as usize;
+        let tile_y = (self.pos.y / cell_size().y) as usize;
+        if is_wall(tile_x, tile_y, map) {}
     }
     ///function to draw the player
     fn draw_player(&self) {
@@ -91,12 +97,15 @@ impl Player {
         let start_x: f32 = self.pos.x * cs.x;
         let start_y: f32 = self.pos.y * cs.y;
         draw_line(start_x, start_y, self.dir.x, self.dir.y, 2.0, RED);
+        /* TODO maybe to this? its the triangle for the view of the player
+        //todo or make it a circle cuz its a lamp
         draw_triangle(
             Vec2::new(start_x, start_y),
             Vec2::new(200.0, 200.0),
             Vec2::new(800.0, 300.0),
             BLUE,
         )
+         */
     }
     fn draw_triangle_view(&self) {
         const LENGTH_IN_CELL: f32 = 1.5;
