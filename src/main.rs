@@ -16,7 +16,7 @@ async fn main() {
         //todo logic
         //TODO remove map cuz i dont like that using it like this
         player.update(delta_time, &map);
-        clear_background(Color::from(BLACK));
+        clear_background(Color::from(GRAY));
         //todo drawing
         draw_grid(&map);
         player.draw();

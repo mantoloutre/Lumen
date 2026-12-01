@@ -15,7 +15,7 @@ impl Player {
     pub(crate) const PLAYER_SPEED: f32 = 4.0;
     pub fn new(pos: Vec2, dir: Vec2) -> Self {
         Player {
-            radius: 0.6,
+            radius: 0.4,
             pos,
             dir,
         }
@@ -57,9 +57,6 @@ impl Player {
         let wanted_position = self.pos + move_direction * Self::PLAYER_SPEED * delta_time;
         self.try_moving(map, wanted_position)
     }
-    pub fn camera_direction(&self) {
-        //TODO
-    }
     ///function to draw the player & where he looking
     pub fn draw(&self) {
         self.draw_player();
@@ -68,8 +65,18 @@ impl Player {
         }
     }
     fn try_moving(&mut self, map: &GameMap, wp: Vec2) {
-        //todo do this
-        if map.tiles[wp.y][wp.x] == GameMap::WALL {}
+        if !self.collide_at(map, wp) {
+            self.pos = wp;
+        }
+    }
+    fn collide_at(&self, map: &GameMap, position: Vec2) -> bool {
+        let rad = self.radius;
+        for (offx, offy) in [(rad, rad), (-rad, rad), (rad, -rad), (-rad, -rad)] {
+            if map.is_wall_at(position.x + offx, position.y + offy) {
+                return true;
+            }
+        }
+        false
     }
     ///function to draw the player
     fn draw_player(&self) {

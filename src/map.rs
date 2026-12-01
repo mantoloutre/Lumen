@@ -43,7 +43,12 @@ impl GameMap {
         map
     }
     ///function to know if a certain location is a wall or no
-    pub fn is_wall(&self, pos_x: usize, pos_y: usize) -> bool {
-        self.tiles[pos_y][pos_x] == 1
+    pub fn is_wall_at(&self, world_x: f32, world_y: f32) -> bool {
+        let tx = world_x as i32;
+        let ty = world_y as i32;
+        if tx < 0 || ty < 0 || tx >= self.width as i32 || ty >= self.height as i32 {
+            return true;
+        }
+        self.tiles[ty as usize][tx as usize] == GameMap::WALL
     }
 }
