@@ -1,7 +1,7 @@
 use crate::map::GameMap;
 use crate::player::Player;
 use crate::{offset, scale};
-use macroquad::color::PURPLE;
+use macroquad::color::{DARKBROWN, PURPLE};
 use macroquad::math::Vec2;
 use macroquad::prelude::draw_line;
 use std::f32::consts::PI;
@@ -34,7 +34,7 @@ impl RayHit {
     pub fn draw(&self, start: &Vec2) {
         if self.hit {
             let tip = self.impact_point * scale() + offset();
-            draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+            draw_line(start.x, start.y, tip.x, tip.y, 2.0, DARKBROWN);
         }
     }
 }
@@ -69,16 +69,14 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
     let off: Vec2 = offset();
     let start: Vec2 = player.pos * s + off;
     //casting the ray ( front ray )
-    /*
     {
         let ray_front: RayHit = cast_ray(player.pos, player.dir, map);
         if ray_front.hit {
             let tip: Vec2 = ray_front.impact_point * s + off;
-            draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+            draw_line(start.x, start.y, tip.x, tip.y, 2.0, DARKBROWN);
         }
     }
 
-     */
     //testing a diagonal ray
     /*
     {
