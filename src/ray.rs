@@ -53,15 +53,26 @@ pub fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
     }
 }
 pub fn ray_testing_v2(player: &Player, map: &GameMap) {
+    //useful variables for all ray
+    let s: f32 = scale();
+    let off: Vec2 = offset();
+    let start: Vec2 = player.pos * s + off;
     //casting the ray
-    let ray: RayHit = cast_ray(player.pos, player.dir, map);
-    //doing the rest only if the ray actually hit something
-    if ray.hit {
-        let s: f32 = scale();
-        let off: Vec2 = offset();
-        let start: Vec2 = player.pos * s + off;
-        let tip: Vec2 = ray.impact_point * s + off;
-        draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+    {
+        let ray_front: RayHit = cast_ray(player.pos, player.dir, map);
+        if ray_front.hit {
+            let tip: Vec2 = ray_front.impact_point * s + off;
+            draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+        }
+    }
+    {
+        let player_dir_left: Vec2 = Vec2::new(-player.dir.x, -player.dir.y);
+        let ray_left: RayHit = cast_ray(player.pos, player_dir_left, map);
+        //doing the rest only if the ray actually hit something
+        if ray_left.hit {
+            let tip: Vec2 = ray_left.impact_point * s + off;
+            draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+        }
     }
 }
 /// function to make one single ray for testing purpose
