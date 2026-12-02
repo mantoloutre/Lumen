@@ -3,11 +3,11 @@ use crate::{offset, scale};
 use macroquad::prelude::*;
 pub struct Player {
     ///size of the player ( not const ) ( in cell size )
-    radius: f32,
+    pub(crate) radius: f32,
     /// position on the grid, not in pixels
-    pos: Vec2,
+    pub(crate) pos: Vec2,
     /// direction the player is facing
-    dir: Vec2,
+    pub(crate) dir: Vec2,
     //lamp: f32, // for the health // TODO
     //lumens: f32 // for economy //TODO
 }
@@ -98,22 +98,7 @@ impl Player {
         //drawing the line
         draw_line(start.x, start.y, tip.x, tip.y, 2.0, RED);
     }
-    pub fn ray_testing(&self, map: &GameMap) {
-        let s: f32 = scale();
-        let off: Vec2 = offset();
-        //the start ( the player )
-        let start: Vec2 = self.pos * s + off;
-        //the end of the arrow
-        let mut tip_world: Vec2 = self.pos + self.dir;
-        let mut i: f32 = 1.0;
-        while !GameMap::is_wall_at(map, tip_world.x, tip_world.y) {
-            tip_world = self.pos + (self.dir * i);
-            i += 0.05; //TODO maybe make this 0.1 instead?
-        }
-        let tip = tip_world * s + off;
-        //drawing the line
-        draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
-    }
+
     fn draw_triangle_view(&self) {
         const LENGTH_IN_CELL: f32 = 1.5;
         let s = crate::scale();

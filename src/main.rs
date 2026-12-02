@@ -2,6 +2,7 @@ mod camera;
 mod light;
 mod map;
 mod player;
+mod ray;
 
 use macroquad::prelude::*;
 use map::GameMap;
@@ -20,7 +21,7 @@ async fn main() {
         clear_background(Color::from(GRAY));
         //todo drawing
         draw_grid(&map);
-        player.ray_testing(&map);
+        ray::ray_testing(&player, &map);
         player.draw();
         next_frame().await;
     }
@@ -32,12 +33,11 @@ fn draw_grid(map: &GameMap) {
         for column in 0..MAP_WIDTH {
             let screen_x: f32 = column as f32 * s + offset.x;
             let screen_y: f32 = row as f32 * s + offset.y;
-            draw_rectangle_lines(
+            draw_rectangle(
                 screen_x,
                 screen_y,
                 s,
                 s,
-                1.0,
                 if map.tiles[row][column] == GameMap::WALL {
                     DARKGRAY
                 } else {

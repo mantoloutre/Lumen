@@ -1,0 +1,45 @@
+use crate::map::GameMap;
+use crate::player::Player;
+use crate::{offset, scale};
+use macroquad::color::PURPLE;
+use macroquad::math::Vec2;
+use macroquad::prelude::draw_line;
+use std::ptr::null;
+pub struct RayHit {
+    ///did the ray hit something?
+    hit: bool,
+    ///the distance it hit something
+    distance: f32,
+    ///the point on the map it touched something
+    impact_point: Vec2,
+    ///the type of tiles it touched
+    tile: u8,
+}
+impl RayHit {}
+pub fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
+    let mut pt = origin;
+    let mut dist = 0.0;
+
+    //going foward lil by lil
+    while !GameMap::is_wall_at(map, tip_world.x, tip_world.y) {
+        tip_world = player.pos + (player.dir * i);
+        i += 0.05;
+    }
+}
+/// function to make one single ray for testing purpose
+pub fn ray_testing(player: &Player, map: &GameMap) {
+    let s: f32 = scale();
+    let off: Vec2 = offset();
+    //the start ( the player )
+    let start: Vec2 = player.pos * s + off;
+    //the end of the arrow
+    let mut tip_world: Vec2 = player.pos + player.dir;
+    let mut i: f32 = 1.0;
+    while !GameMap::is_wall_at(map, tip_world.x, tip_world.y) {
+        tip_world = player.pos + (player.dir * i);
+        i += 0.05;
+    }
+    let tip = tip_world * s + off;
+    //drawing the line
+    draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+}
