@@ -4,6 +4,7 @@ mod map;
 mod player;
 mod ray;
 
+use camera::Camera;
 use macroquad::prelude::*;
 use map::GameMap;
 use player::Player;
@@ -13,12 +14,14 @@ const MAP_HEIGHT: usize = 18;
 async fn main() {
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(Vec2::new(2.5, 3.5), Vec2::new(1.0, 0.0));
+    let mut camera: Camera = Camera::new();
     let mut minimap_shown: bool = false;
     loop {
         let delta_time = get_frame_time();
         //todo logic
         //TODO remove map cuz i dont like that using it like this
         player.update(delta_time, &map);
+        camera.follow(&player, &map);
         clear_background(Color::from(GRAY));
         if is_key_pressed(KeyCode::Tab) {
             minimap_shown = !minimap_shown;
@@ -28,10 +31,15 @@ async fn main() {
             draw_grid(&map);
             ray::ray_testing_v2(&player, &map);
             player.draw();
+        } else {
+            draw_3d_view(&camera, &map);
         }
         next_frame().await;
     }
 }
+///function to draw the grid in the map
+///
+/// it's not really a grid tho, just saying
 fn draw_grid(map: &GameMap) {
     let s = scale();
     let offset = offset();
@@ -53,8 +61,32 @@ fn draw_grid(map: &GameMap) {
         }
     }
 }
-fn making_ray_for_colum(x: usize) {
-    //TODO
+/// function to draw the view in 3d :D
+///
+/// # parameters
+///
+/// - camera : the camera ( self-explanatory )
+/// - map : the map ( self-explanatory )
+pub fn draw_3d_view(camera: &Camera, map: &GameMap) {
+    let screen_h = screen_height();
+    let screen_w = screen_height();
+    // drawing the celing and floor,
+    draw_rectangle(0.0, 0.0, screen_w, screen_h, DARKGRAY); //ceiling
+    draw_rectangle(0.0, screen_h, screen_w, screen_h, BLACK); //floor
+    //one ray for each column
+    for x in 0..screen_w as usize {
+        let ray_dir = camera.ray_dir_for_column(x as f32);
+        let hit = ray::cast_ray(camera.pos, ray_dir, map);
+
+        //TODO think if i remove it or nah
+        if !hit.hit {
+            continue; //maybe useless since the room is made of walls... todo
+        }
+
+        //distance -> wall height cuz farther mean smoller
+        let line_height = screen_h / hit.distance;
+        let y_start = (screen_h - line_height) * 0.5;
+    }
 }
 fn window_configuration() -> Conf {
     Conf {

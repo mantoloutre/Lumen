@@ -7,13 +7,13 @@ use macroquad::prelude::draw_line;
 use std::f32::consts::PI;
 pub struct RayHit {
     ///did the ray hit something?
-    hit: bool,
+    pub(crate) hit: bool,
     ///the distance it hit something
-    distance: f32,
+    pub(crate) distance: f32,
     ///the point on the map it touched something
-    impact_point: Vec2,
+    pub(crate) impact_point: Vec2,
     ///the type of tiles it touched
-    tile: u8,
+    pub(crate) tile: u8,
 }
 
 impl RayHit {
