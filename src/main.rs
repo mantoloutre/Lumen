@@ -86,6 +86,8 @@ pub fn draw_3d_view(camera: &Camera, map: &GameMap) {
         //distance -> wall height cuz farther mean smoller
         let line_height = screen_h / hit.distance;
         let y_start = (screen_h - line_height) * 0.5;
+
+        draw_rectangle(x as f32, y_start, 1.0, line_height, GRAY);
     }
 }
 fn window_configuration() -> Conf {
