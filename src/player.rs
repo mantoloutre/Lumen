@@ -47,11 +47,17 @@ impl Player {
         //direction of the player to the mouse and normalized
         (mouse_world - self.pos).normalize_or_zero()
     }
+    pub fn input_good_looking_direction(&self) -> Vec2 {
+        //mouse in screen pixel
+        let mouse_delta = mouse_delta_position();
+        let mouse_world = (mouse_delta - offset()) / scale();
+        (mouse_world - self.pos).normalize_or_zero()
+    }
     ///update the player
     pub fn update(&mut self, delta_time: f32, map: &GameMap) {
         let moving_direction: Vec2 = Self::input_moving_direction();
         //modify where he's looking at
-        self.dir = self.input_looking_direction();
+        self.dir = self.input_good_looking_direction();
         let move_direction = moving_direction.normalize_or_zero();
         let wanted_position = self.pos + move_direction * Self::PLAYER_SPEED * delta_time;
         self.try_moving(map, wanted_position)

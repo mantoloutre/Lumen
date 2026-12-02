@@ -1,4 +1,4 @@
-use crate::{MAP_HEIGHT, MAP_WIDTH};
+use crate::{MAP_HEIGHT, MAP_WIDTH, offset, scale};
 use macroquad::prelude::*;
 
 pub struct GameMap {
@@ -51,5 +51,29 @@ impl GameMap {
             return true;
         }
         self.tiles[ty as usize][tx as usize] == GameMap::WALL
+    }
+    ///function to draw the grid in the map
+    ///
+    /// it's not really a grid tho, just saying
+    pub fn draw_grid(&self) {
+        let s = scale();
+        let offset = offset();
+        for row in 0..MAP_HEIGHT {
+            for column in 0..MAP_WIDTH {
+                let screen_x: f32 = column as f32 * s + offset.x;
+                let screen_y: f32 = row as f32 * s + offset.y;
+                draw_rectangle(
+                    screen_x,
+                    screen_y,
+                    s,
+                    s,
+                    if self.tiles[row][column] == GameMap::WALL {
+                        DARKGRAY
+                    } else {
+                        BROWN
+                    },
+                )
+            }
+        }
     }
 }
