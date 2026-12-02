@@ -69,6 +69,7 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
     let off: Vec2 = offset();
     let start: Vec2 = player.pos * s + off;
     //casting the ray ( front ray )
+    /*
     {
         let ray_front: RayHit = cast_ray(player.pos, player.dir, map);
         if ray_front.hit {
@@ -76,6 +77,8 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
             draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
         }
     }
+
+     */
     //testing a diagonal ray
     /*
     {
@@ -118,7 +121,7 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
             let angle = transition * CONE_SPREAD;
             let ray = Vec2::new(
                 player.dir.x * angle.cos() - player.dir.y * angle.sin(),
-                player.dir.x * angle.sin() - player.dir.y * angle.cos(),
+                player.dir.x * angle.sin() + player.dir.y * angle.cos(),
             );
             let ray_hit = cast_ray(player.pos, ray, map);
             ray_hit.draw(&start);
