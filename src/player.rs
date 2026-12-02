@@ -53,22 +53,30 @@ impl Player {
         //modify where he's looking at
         self.dir = self.input_looking_direction();
         let move_direction = moving_direction.normalize_or_zero();
-        //TODO put the try_moving
         let wanted_position = self.pos + move_direction * Self::PLAYER_SPEED * delta_time;
         self.try_moving(map, wanted_position)
     }
     ///function to draw the player & where he looking
+    ///
+    /// if player is clicking mouse button right,
+    /// will call draw_direction_arrow() to get
+    /// the red line
     pub fn draw(&self) {
         self.draw_player();
         if is_mouse_button_down(MouseButton::Right) {
             self.draw_direction_arrow();
         }
     }
+    ///function to see if a move is legal or not.
+    ///
+    /// If it's out of bound, the position of the player
+    /// will not change.
     fn try_moving(&mut self, map: &GameMap, wp: Vec2) {
         if !self.collide_at(map, wp) {
             self.pos = wp;
         }
     }
+    ///check if a move would happen, if it would hit a wall or not
     fn collide_at(&self, map: &GameMap, position: Vec2) -> bool {
         let rad = self.radius;
         for (offx, offy) in [(rad, rad), (-rad, rad), (rad, -rad), (-rad, -rad)] {
@@ -85,6 +93,8 @@ impl Player {
         let screen = self.pos * s + offset;
         draw_circle(screen.x, screen.y, self.radius * s, BLUE)
     }
+    ///function to draw the red line of where the
+    /// player is facing
     fn draw_direction_arrow(&self) {
         const ARROW_LENGTH_CELLS: f32 = 1.5;
         let s = scale();

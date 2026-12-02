@@ -4,7 +4,7 @@ use crate::{offset, scale};
 use macroquad::color::PURPLE;
 use macroquad::math::Vec2;
 use macroquad::prelude::draw_line;
-use std::ptr::null;
+use std::f32::consts::PI;
 pub struct RayHit {
     ///did the ray hit something?
     hit: bool,
@@ -75,12 +75,31 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
             draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
         }
     }
+    //testing a diagonal ray
     {
-        let player_dir_left: Vec2 = Vec2::new(-player.dir.y, player.dir.x);
-        let ray_left: RayHit = cast_ray(player.pos, player_dir_left, map);
-        if ray_left.hit {
-            let tip: Vec2 = ray_left.impact_point * s + off;
+        let player_diagonal_left_behind: Vec2 = Vec2::new(-player.dir.x, -player.dir.y);
+        let ray_diagonal_behind: RayHit = cast_ray(player.pos, player_diagonal_left_behind, map);
+        if ray_diagonal_behind.hit {
+            let tip: Vec2 = ray_diagonal_behind.impact_point * s + off;
             draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+        }
+    }
+    {
+        ///the number of ray I want to cast
+        const number_of_rays: u8 = 8;
+        for i in 0..number_of_rays {
+            //rotation angle
+            //let rt = i as f32 * (0.1 * PI / number_of_rays as f32);
+            let rt = i as f32 * (-5.0_f32).to_radians();
+            let ray_dir_diagonal = Vec2::new(
+                player.dir.x * rt.cos() - player.dir.y * rt.sin(),
+                player.dir.x * rt.sin() + player.dir.y * rt.cos(),
+            );
+            let test_diag_ray: RayHit = cast_ray(player.pos, ray_dir_diagonal, map);
+            if test_diag_ray.hit {
+                let tip: Vec2 = test_diag_ray.impact_point * s + off;
+                draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+            }
         }
     }
 }
