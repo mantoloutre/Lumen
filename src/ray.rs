@@ -5,7 +5,7 @@ use macroquad::color::{DARKBROWN, PURPLE};
 use macroquad::math::Vec2;
 use macroquad::prelude::draw_line;
 use std::f32::consts::PI;
-pub struct RayHit {
+pub(crate) struct RayHit {
     ///did the ray hit something?
     pub(crate) hit: bool,
     ///the distance it hit something
@@ -38,7 +38,7 @@ impl RayHit {
         }
     }
 }
-pub fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
+pub(crate) fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
     ///the steps to move forward
     const STEP: f32 = 0.05;
     let mut pt = origin;
@@ -63,7 +63,7 @@ pub fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
         }
     }
 }
-pub fn ray_testing_v2(player: &Player, map: &GameMap) {
+pub(crate) fn ray_testing_v2(player: &Player, map: &GameMap) {
     //useful variables for all ray
     let s: f32 = scale();
     let off: Vec2 = offset();
@@ -127,7 +127,7 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
     }
 }
 /// function to make one single ray for testing purpose
-pub fn ray_testing(player: &Player, map: &GameMap) {
+pub(crate) fn ray_testing(player: &Player, map: &GameMap) {
     let s: f32 = scale();
     let off: Vec2 = offset();
     //the start ( the player )

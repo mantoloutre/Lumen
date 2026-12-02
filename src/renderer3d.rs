@@ -17,7 +17,7 @@ use macroquad::prelude::{draw_rectangle, screen_height, screen_width};
 ///
 /// - camera : the camera ( self-explanatory )
 /// - map : the map ( self-explanatory )
-pub fn draw_3d_view(camera: &Camera, map: &GameMap) {
+pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap) {
     let screen_h = screen_height();
     let screen_w = screen_width();
     // drawing the celing and floor,

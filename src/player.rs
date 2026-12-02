@@ -1,28 +1,38 @@
 use crate::map::GameMap;
 use crate::{offset, scale};
 use macroquad::prelude::*;
-pub struct Player {
+pub(crate) struct Player {
     ///size of the player ( not const ) ( in cell size )
     pub(crate) radius: f32,
     /// position on the grid, not in pixels
     pub(crate) pos: Vec2,
     /// direction the player is facing
     pub(crate) dir: Vec2,
+    /// if the minimap is open or no TODO maybe remove this idk?
+    pub(crate) mini_open: bool,
     //lamp: f32, // for the health // TODO
     //lumens: f32 // for economy //TODO
 }
 impl Player {
     pub(crate) const PLAYER_SPEED: f32 = 4.0;
-    pub fn new(pos: Vec2, dir: Vec2) -> Self {
+    pub(crate) fn new(pos: Vec2, dir: Vec2) -> Self {
         Player {
             radius: 0.4,
             pos,
             dir,
+            mini_open: false,
         }
     }
+    pub(crate) fn open_or_close_minimap(&mut self) {
+        self.mini_open = !self.mini_open;
+    }
     ///function to handle the input for moving and looking
+    ///
+    /// it handles if the player is either in small map ( for debug purpose )
+    /// or if the player is in full map
     fn input_moving_direction() -> Vec2 {
         let mut dir: Vec2 = Vec2::ZERO;
+
         if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
             dir.y -= 1.0;
         }
@@ -38,7 +48,7 @@ impl Player {
         dir
     }
     ///function to get the direction the mouse is
-    pub fn input_looking_direction(&self) -> Vec2 {
+    pub(crate) fn input_looking_direction(&self) -> Vec2 {
         //mouse in screen pixel
         let (mx, my) = mouse_position();
         let mouse_screen = vec2(mx, my);
@@ -47,14 +57,14 @@ impl Player {
         //direction of the player to the mouse and normalized
         (mouse_world - self.pos).normalize_or_zero()
     }
-    pub fn input_good_looking_direction(&self) -> Vec2 {
+    pub(crate) fn input_good_looking_direction(&self) -> Vec2 {
         //mouse in screen pixel
         let mouse_delta = mouse_delta_position();
         let mouse_world = (mouse_delta - offset()) / scale();
         (mouse_world - self.pos).normalize_or_zero()
     }
     ///update the player
-    pub fn update(&mut self, delta_time: f32, map: &GameMap) {
+    pub(crate) fn update(&mut self, delta_time: f32, map: &GameMap) {
         let moving_direction: Vec2 = Self::input_moving_direction();
         //modify where he's looking at
         self.dir = self.input_good_looking_direction();
@@ -67,7 +77,7 @@ impl Player {
     /// if player is clicking mouse button right,
     /// will call draw_direction_arrow() to get
     /// the red line
-    pub fn draw(&self) {
+    pub(crate) fn draw(&self) {
         self.draw_player();
         if is_mouse_button_down(MouseButton::Right) {
             self.draw_direction_arrow();

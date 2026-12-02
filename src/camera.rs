@@ -1,7 +1,7 @@
 use crate::GameMap;
 use crate::Player;
 use macroquad::prelude::*;
-pub struct Camera {
+pub(crate) struct Camera {
     /// the position of the Camera
     pub(crate) pos: Vec2,
     /// the direction the Camera is facing
@@ -10,7 +10,7 @@ pub struct Camera {
     pub(crate) plane: Vec2,
 }
 impl Camera {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let empty_vec = Vec2::new(0.0, 0.0);
         Camera {
             pos: empty_vec,
@@ -21,7 +21,7 @@ impl Camera {
     /// Update the camera to match the player at every single frame
     ///
     /// It gives a field of view of 66 degrees
-    pub fn follow(&mut self, player: &Player, map: &GameMap) {
+    pub(crate) fn follow(&mut self, player: &Player, map: &GameMap) {
         // camera is where the player is ( ofc )
         self.pos = player.pos;
         // aiming for there the player is looking
@@ -33,7 +33,7 @@ impl Camera {
     /// the direction of ray for a single vertical column on screen
     ///
     /// x goes from 0 ( left edge ) to screen_width() ( right edge )
-    pub fn ray_dir_for_column(&self, x: f32) -> Vec2 {
+    pub(crate) fn ray_dir_for_column(&self, x: f32) -> Vec2 {
         // cam: -1.0 at left edge, 0.0 at middle, +1.0 right side
         let camera_x = 2.0 * (x / screen_width()) - 1.0;
         //the ray: a bit of forward and a bit of sideways

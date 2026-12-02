@@ -16,18 +16,15 @@ async fn main() {
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(Vec2::new(2.5, 3.5), Vec2::new(1.0, 0.0));
     let mut camera: Camera = Camera::new();
-    let mut minimap_shown: bool = false;
     loop {
         let delta_time = get_frame_time();
-        //todo logic
-        //TODO remove map cuz i dont like that using it like this
         player.update(delta_time, &map);
         camera.follow(&player, &map);
         clear_background(Color::from(GRAY));
         if is_key_pressed(KeyCode::Tab) {
-            minimap_shown = !minimap_shown;
+            player.open_or_close_minimap();
         }
-        if minimap_shown {
+        if player.mini_open {
             map.draw_grid();
             ray::ray_testing_v2(&player, &map);
             player.draw();
