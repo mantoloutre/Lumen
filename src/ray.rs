@@ -15,9 +15,10 @@ pub struct RayHit {
     ///the type of tiles it touched
     tile: u8,
 }
+
 impl RayHit {
-    ///function that return a rayhit with false as the hit value
-    pub fn no_hit() -> Self {
+    ///function that return a ray hit with false as the hit value
+    pub fn no_hit() -> RayHit {
         RayHit {
             hit: false,
             distance: 0.0,
@@ -45,6 +46,10 @@ pub fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
                 tile: GameMap::WALL,
             };
         }
+        //guard clause
+        if dist > 26.0 {
+            return RayHit::no_hit();
+        }
     }
 }
 pub fn ray_testing_v2(player: &Player, map: &GameMap) {
@@ -55,14 +60,8 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
         let s: f32 = scale();
         let off: Vec2 = offset();
         let start: Vec2 = player.pos * s + off;
-        draw_line(
-            start.x,
-            start.y,
-            ray.impact_point.x,
-            ray.impact_point.y,
-            2.0,
-            PURPLE,
-        );
+        let tip: Vec2 = ray.impact_point * s + off;
+        draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
     }
 }
 /// function to make one single ray for testing purpose
