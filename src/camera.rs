@@ -16,6 +16,12 @@ impl Camera {
         }
     }
     pub fn follow(&mut self, player: &Player, map: &GameMap) {
-        //TODO
+        // camera is where the player is ( ofc )
+        self.pos = player.pos;
+        // aiming for there the player is looking
+        self.dir = player.dir;
+        //camera plan rotated 90 degrees and scaled by tan (FOV/2)
+        // 0.66 is around tan(33 degrees) so 66 degres FOV
+        self.plane = Vec2::new(-player.dir.x, player.dir.y) * 0.66;
     }
 }
