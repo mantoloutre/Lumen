@@ -13,20 +13,22 @@ const MAP_HEIGHT: usize = 18;
 async fn main() {
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(Vec2::new(2.5, 3.5), Vec2::new(1.0, 0.0));
+    let mut minimap_shown: bool = false;
     loop {
         let delta_time = get_frame_time();
         //todo logic
         //TODO remove map cuz i dont like that using it like this
         player.update(delta_time, &map);
         clear_background(Color::from(GRAY));
-        //if is_key_down(KeyCode::Tab) {
-        //todo drawing
-        draw_grid(&map);
-        ray::ray_testing_v2(&player, &map);
-        player.draw();
-        //} else {
-        //todo
-        //}
+        if is_key_pressed(KeyCode::Tab) {
+            minimap_shown = !minimap_shown;
+        }
+        if minimap_shown {
+            //todo drawing
+            draw_grid(&map);
+            ray::ray_testing_v2(&player, &map);
+            player.draw();
+        }
         next_frame().await;
     }
 }
