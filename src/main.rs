@@ -21,7 +21,7 @@ async fn main() {
         clear_background(Color::from(GRAY));
         //todo drawing
         draw_grid(&map);
-        ray::ray_testing(&player, &map);
+        ray::ray_testing_v2(&player, &map);
         player.draw();
         next_frame().await;
     }

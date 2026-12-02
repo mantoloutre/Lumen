@@ -15,15 +15,54 @@ pub struct RayHit {
     ///the type of tiles it touched
     tile: u8,
 }
-impl RayHit {}
+impl RayHit {
+    ///function that return a rayhit with false as the hit value
+    pub fn no_hit() -> Self {
+        RayHit {
+            hit: false,
+            distance: 0.0,
+            impact_point: Vec2::ZERO,
+            tile: 0,
+        }
+    }
+}
 pub fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
+    ///the steps to move forward
+    const STEP: f32 = 0.05;
     let mut pt = origin;
     let mut dist = 0.0;
 
     //going foward lil by lil
-    while !GameMap::is_wall_at(map, tip_world.x, tip_world.y) {
-        tip_world = player.pos + (player.dir * i);
-        i += 0.05;
+    loop {
+        dist += STEP;
+        pt += dir * STEP;
+        if map.is_wall_at(pt.x, pt.y) {
+            //if it's a wall we make the rayHit and return
+            return RayHit {
+                hit: true,
+                distance: dist,
+                impact_point: pt,
+                tile: GameMap::WALL,
+            };
+        }
+    }
+}
+pub fn ray_testing_v2(player: &Player, map: &GameMap) {
+    //casting the ray
+    let ray: RayHit = cast_ray(player.pos, player.dir, map);
+    //doing the rest only if the ray actually hit something
+    if ray.hit {
+        let s: f32 = scale();
+        let off: Vec2 = offset();
+        let start: Vec2 = player.pos * s + off;
+        draw_line(
+            start.x,
+            start.y,
+            ray.impact_point.x,
+            ray.impact_point.y,
+            2.0,
+            PURPLE,
+        );
     }
 }
 /// function to make one single ray for testing purpose
@@ -34,7 +73,7 @@ pub fn ray_testing(player: &Player, map: &GameMap) {
     let start: Vec2 = player.pos * s + off;
     //the end of the arrow
     let mut tip_world: Vec2 = player.pos + player.dir;
-    let mut i: f32 = 1.0;
+    let mut i: f32 = 0.0;
     while !GameMap::is_wall_at(map, tip_world.x, tip_world.y) {
         tip_world = player.pos + (player.dir * i);
         i += 0.05;
