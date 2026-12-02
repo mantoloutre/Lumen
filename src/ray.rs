@@ -57,7 +57,7 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
     let s: f32 = scale();
     let off: Vec2 = offset();
     let start: Vec2 = player.pos * s + off;
-    //casting the ray
+    //casting the ray ( front ray )
     {
         let ray_front: RayHit = cast_ray(player.pos, player.dir, map);
         if ray_front.hit {
@@ -65,10 +65,19 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
             draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
         }
     }
+    //testing ray left ( turns out to be behind )
     {
-        let player_dir_left: Vec2 = Vec2::new(-player.dir.x, -player.dir.y);
-        let ray_left: RayHit = cast_ray(player.pos, player_dir_left, map);
+        let player_dir_behind: Vec2 = Vec2::new(-player.dir.x, -player.dir.y);
+        let ray_behind: RayHit = cast_ray(player.pos, player_dir_behind, map);
         //doing the rest only if the ray actually hit something
+        if ray_behind.hit {
+            let tip: Vec2 = ray_behind.impact_point * s + off;
+            draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+        }
+    }
+    {
+        let player_dir_left: Vec2 = Vec2::new(-player.dir.y, player.dir.x);
+        let ray_left: RayHit = cast_ray(player.pos, player_dir_left, map);
         if ray_left.hit {
             let tip: Vec2 = ray_left.impact_point * s + off;
             draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
