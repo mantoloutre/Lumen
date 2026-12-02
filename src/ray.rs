@@ -26,6 +26,17 @@ impl RayHit {
             tile: 0,
         }
     }
+    /// function to draw a ray on the map
+    ///
+    /// # paramaters
+    ///
+    /// - start: the start of the ray  ( need to be player.pos * scale() + offset() )
+    pub fn draw(&self, start: &Vec2) {
+        if self.hit {
+            let tip = self.impact_point * scale() + offset();
+            draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+        }
+    }
 }
 pub fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
     ///the steps to move forward
@@ -65,17 +76,8 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
             draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
         }
     }
-    //testing ray left ( turns out to be behind )
-    {
-        let player_dir_behind: Vec2 = Vec2::new(-player.dir.x, -player.dir.y);
-        let ray_behind: RayHit = cast_ray(player.pos, player_dir_behind, map);
-        //doing the rest only if the ray actually hit something
-        if ray_behind.hit {
-            let tip: Vec2 = ray_behind.impact_point * s + off;
-            draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
-        }
-    }
     //testing a diagonal ray
+    /*
     {
         let player_diagonal_left_behind: Vec2 = Vec2::new(-player.dir.x, -player.dir.y);
         let ray_diagonal_behind: RayHit = cast_ray(player.pos, player_diagonal_left_behind, map);
@@ -84,10 +86,13 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
             draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
         }
     }
+
+     */
     {
+        /*
         ///the number of ray I want to cast
-        const number_of_rays: u8 = 8;
-        for i in 0..number_of_rays {
+        const NUMBER_OF_RAYS: u8 = 8;
+        for i in 0..NUMBER_OF_RAYS {
             //rotation angle
             //let rt = i as f32 * (0.1 * PI / number_of_rays as f32);
             let rt = i as f32 * (-5.0_f32).to_radians();
@@ -100,6 +105,23 @@ pub fn ray_testing_v2(player: &Player, map: &GameMap) {
                 let tip: Vec2 = test_diag_ray.impact_point * s + off;
                 draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
             }
+        }
+
+         */
+    }
+    {
+        const NUMBER_OF_RAYS: u8 = 8;
+        ///the spread on each side for the cone
+        const CONE_SPREAD: f32 = 0.5;
+        for i in 0..NUMBER_OF_RAYS {
+            let transition = (i as f32 / (NUMBER_OF_RAYS - 1) as f32) * 2.0 - 1.0;
+            let angle = transition * CONE_SPREAD;
+            let ray = Vec2::new(
+                player.dir.x * angle.cos() - player.dir.y * angle.sin(),
+                player.dir.x * angle.sin() - player.dir.y * angle.cos(),
+            );
+            let ray_hit = cast_ray(player.pos, ray, map);
+            ray_hit.draw(&start);
         }
     }
 }
