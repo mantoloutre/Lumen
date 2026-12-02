@@ -11,7 +11,7 @@ const MAP_WIDTH: usize = 24;
 const MAP_HEIGHT: usize = 18;
 #[macroquad::main(window_configuration)]
 async fn main() {
-    let mut map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
+    let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(Vec2::new(2.5, 3.5), Vec2::new(1.0, 0.0));
     loop {
         let delta_time = get_frame_time();
@@ -19,10 +19,14 @@ async fn main() {
         //TODO remove map cuz i dont like that using it like this
         player.update(delta_time, &map);
         clear_background(Color::from(GRAY));
+        //if is_key_down(KeyCode::Tab) {
         //todo drawing
         draw_grid(&map);
         ray::ray_testing_v2(&player, &map);
         player.draw();
+        //} else {
+        //todo
+        //}
         next_frame().await;
     }
 }

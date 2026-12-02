@@ -30,7 +30,8 @@ impl GameMap {
         let mut map = vec![vec![1u8; width]; height];
         //creating the rooms
         //size is 24 width by 18 height
-        let rooms = [(2, 2, 8, 6)];
+        //room is position_x, position_y, length going right, height going down
+        let rooms = [(2, 2, 8, 6), (11, 4, 8, 2), (6, 8, 10, 2), (10, 6, 4, 2)];
         //putting room in map
         for &(room_x, room_y, room_width, room_height) in &rooms {
             for y in room_y..room_y + room_height {
