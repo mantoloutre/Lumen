@@ -132,14 +132,40 @@ impl Player {
     ///check if a move would happen, if it would hit a wall or not
     fn collide_at(&self, map: &GameMap, position: Vec2) -> (bool, bool) {
         let rad = self.radius;
-        for (off_x, off_y) in [(rad, rad), (-rad, rad), (rad, -rad), (-rad, -rad)] {
-            
-        }
-        for (off_x
-        (false, false)
+        let distance_x = position.x - self.pos.x;
+        let distance_y = position.y - self.pos.y;
+        //testing the x position
+        let blocked_x = if distance_x == 0.0 {
+            // there ain't no x movement so no need to test anything
+            false
+        } else {
+            //either - or +
+            let side = distance_x.signum() * rad;
+            Self::verify_corner(
+                map,
+                (position.x + side, self.pos.y - rad), // top corner
+                (position.x + side, self.pos.y + rad), // bottom corner
+            )
+        };
+        //we correct the x position before doing the test for the y position
+        let corrected_x = if blocked_x { self.pos.x } else { position.x };
+
+        // testing the y position
+        let blocked_y = if distance_y == 0.0 {
+            // there ain't no y movement so no need to test anything
+            false
+        } else {
+            let side = distance_y.signum() * rad;
+            Self::verify_corner(
+                map,
+                (corrected_x - rad, position.y + side), // left corner
+                (corrected_x + rad, position.y + side), // right corner
+            )
+        };
+        (blocked_x, blocked_y)
     }
-    fn verify_corner(corner1: (f32, f32)){
-        
+    fn verify_corner(map: &GameMap, corner1: (f32, f32), corner2: (f32, f32)) -> bool {
+        map.is_wall_at(corner1.0, corner1.1) || map.is_wall_at(corner2.0, corner2.1)
     }
     ///function to draw the player
     fn draw_player(&self) {
