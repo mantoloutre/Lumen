@@ -27,8 +27,8 @@ impl Camera {
         // aiming for there the player is looking
         self.dir = player.dir;
         //camera plan rotated 90 degrees and scaled by tan (FOV/2)
-        // 0.66 is around tan(33 degrees) so 66 degres FOV
-        self.plane = Vec2::new(-player.dir.x, player.dir.y) * 0.66;
+        // 0.66 is around tan(33 degrees) so 66 degrees FOV
+        self.plane = Vec2::new(-player.dir.y, player.dir.x) * 0.66;
     }
     /// the direction of ray for a single vertical column on screen
     ///

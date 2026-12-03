@@ -26,9 +26,12 @@ impl Player {
             angle: 1.0, //random angle ( has to change )
         }
     }
+    /// function to open or close the minimap by setting
+    /// the mini_open from the Player to either true or false
     pub(crate) fn open_or_close_minimap(&mut self) {
         self.mini_open = !self.mini_open;
     }
+
     ///function to handle the input for moving and looking
     ///
     /// it handles if the player is either in small map ( for debug purpose )
@@ -84,7 +87,7 @@ impl Player {
         let wanted_position = self.pos + move_direction * Self::PLAYER_SPEED * delta_time;
         self.try_moving(map, wanted_position);
     }
-    ///function to draw the player & where he looking
+    ///function to draw the player & where he's looking
     ///
     /// if player is clicking mouse button right,
     /// will call draw_direction_arrow() to get
@@ -107,8 +110,8 @@ impl Player {
     ///check if a move would happen, if it would hit a wall or not
     fn collide_at(&self, map: &GameMap, position: Vec2) -> bool {
         let rad = self.radius;
-        for (offx, offy) in [(rad, rad), (-rad, rad), (rad, -rad), (-rad, -rad)] {
-            if map.is_wall_at(position.x + offx, position.y + offy) {
+        for (off_x, off_y) in [(rad, rad), (-rad, rad), (rad, -rad), (-rad, -rad)] {
+            if map.is_wall_at(position.x + off_x, position.y + off_y) {
                 return true;
             }
         }
