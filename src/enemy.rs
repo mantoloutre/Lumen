@@ -43,7 +43,7 @@ impl Enemy {
     }
     ///function that will make the enemy take the shortest path toward the player
     pub(crate) fn move_to_player(player: &Player, map: &GameMap) {
-        //TODO
+        //TODO if i want to do it
     }
     ///function to draw the enemy on the map
     ///
@@ -52,5 +52,25 @@ impl Enemy {
         let s = scale();
         let screen_pos = self.pos * s + offset();
         draw_circle(screen_pos.x, screen_pos.y, self.radius * s, RED);
+    }
+    ///function to draw a line from ennemy to player
+    ///
+    /// TODO fix this
+    pub(crate) fn line_to_player(&mut self, map: &GameMap, player: &Player) {
+        let s: f32 = scale();
+        let off: Vec2 = offset();
+        //the start ( the player )
+        let start: Vec2 = self.pos * s + off;
+        self.dir = player.pos;
+        //the end of the arrow
+        let mut tip_world: Vec2 = self.dir;
+        let mut i: f32 = 0.0;
+        while !GameMap::is_wall_at(map, tip_world.x, tip_world.y) {
+            tip_world = self.pos + (self.dir * i);
+            i += 0.05;
+        }
+        let tip = tip_world * s + off;
+        //drawing the line
+        draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
     }
 }

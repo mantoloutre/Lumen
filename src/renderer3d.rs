@@ -21,7 +21,7 @@ use macroquad::prelude::{draw_rectangle, screen_height, screen_width};
 pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32) {
     let screen_h = screen_height();
     let screen_w = screen_width();
-    // drawing the celing and floor,
+    // drawing the ceiling and floor,
     draw_rectangle(0.0, 0.0, screen_w, screen_h * 0.5, BLACK); //ceiling
     draw_rectangle(0.0, screen_h * 0.5, screen_w, screen_h * 0.5, BLACK); //floor
     //one ray for each column
