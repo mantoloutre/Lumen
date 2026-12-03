@@ -61,10 +61,10 @@ impl Player {
             dir -= self.dir;
         }
         if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
-            dir += vec2(-self.dir.y, self.dir.x);
+            dir += vec2(self.dir.y, -self.dir.x);
         }
         if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
-            dir += vec2(self.dir.y, -self.dir.x);
+            dir += vec2(-self.dir.y, self.dir.x);
         }
         dir
     }
@@ -87,7 +87,7 @@ impl Player {
             let distance = mouse_delta_position();
             //simple little guard against one frame spikes
             let distance_x = distance.x.clamp(-50.0, 50.0);
-            self.angle += distance_x * MOUSE_SENSITIVITY;
+            self.angle -= distance_x * MOUSE_SENSITIVITY;
             self.dir = vec2(self.angle.cos(), self.angle.sin());
         } else {
             //this is for minimap looking
