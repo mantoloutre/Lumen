@@ -1,3 +1,7 @@
+# RustRover stuff
 /target
 .idea/
+# wakatime project file for time tracking
 .wakatime-project
+# this contains the map in a .drawio file
+other/

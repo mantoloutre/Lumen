@@ -31,7 +31,21 @@ impl GameMap {
         //creating the rooms
         //size is 24 width by 18 height
         //room is position_x, position_y, length going right, height going down
-        let rooms = [(2, 2, 8, 6), (11, 4, 8, 2), (6, 8, 10, 2), (10, 6, 4, 2)];
+        let rooms = [
+            (1, 1, 8, 6),   //top left
+            (15, 1, 8, 6),  //top right
+            (1, 13, 8, 6),  //bottom left
+            (15, 13, 8, 6), //bottom right
+            (10, 6, 4, 8),  //middle room
+            (9, 3, 6, 2),   //corridor between top left & top right
+            (9, 15, 6, 2),  //corridor between bottom left & bottom right
+            (4, 7, 2, 6),   //corridor between top left & bottom left
+            (18, 7, 2, 8),  //corridor between top right && bottom right
+            (6, 9, 4, 2),   //corridor between left corridor & middle
+            (14, 9, 4, 2),  //corridor between right corridor & middle
+            (11, 14, 2, 1), //corridor between bottom corridor & middle
+            (11, 5, 2, 1),  //corridor between top corridor & middle
+        ];
         //putting room in map
         for &(room_x, room_y, room_width, room_height) in &rooms {
             for y in room_y..room_y + room_height {
