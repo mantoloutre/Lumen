@@ -1,6 +1,7 @@
 mod camera;
 mod light;
 mod map;
+mod menu;
 mod player;
 mod ray;
 mod renderer3d;
@@ -18,24 +19,30 @@ async fn main() {
     let mut camera: Camera = Camera::new();
     loop {
         let delta_time = get_frame_time();
-        player.update(delta_time, &map);
-        camera.follow(&player, &map);
-        clear_background(Color::from(GRAY));
-        if is_key_pressed(KeyCode::Tab) {
-            player.open_or_close_minimap();
+        //updating data
+        {
+            player.update(delta_time, &map);
+            camera.follow(&player, &map);
         }
-        if player.mini_open {
-            // showing the cursor & releasing it
-            set_cursor_grab(false);
-            show_mouse(true);
-            map.draw_grid();
-            ray::ray_testing_v2(&player, &map);
-            player.draw();
-        } else {
-            // hiding the cursor & grabbing it
-            set_cursor_grab(true);
-            show_mouse(false);
-            renderer3d::draw_3d_view(&camera, &map);
+        //updating screen
+        {
+            clear_background(Color::from(GRAY));
+            if is_key_pressed(KeyCode::Tab) {
+                player.open_or_close_minimap();
+            }
+            if player.mini_open {
+                // showing the cursor & releasing it
+                set_cursor_grab(false);
+                show_mouse(true);
+                map.draw_grid();
+                ray::ray_testing_v2(&player, &map);
+                player.draw();
+            } else {
+                // hiding the cursor & grabbing it
+                set_cursor_grab(true);
+                show_mouse(false);
+                renderer3d::draw_3d_view(&camera, &map, &player.lamp_radius);
+            }
         }
         next_frame().await;
     }

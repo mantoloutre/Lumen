@@ -8,7 +8,7 @@
 use crate::camera::Camera;
 use crate::map::GameMap;
 use crate::ray;
-use macroquad::color::{BLACK, DARKGRAY, GRAY};
+use macroquad::color::{BLACK, Color, DARKGRAY, GRAY};
 use macroquad::prelude::{draw_rectangle, screen_height, screen_width};
 
 /// function to draw the view in 3d :D
@@ -17,18 +17,26 @@ use macroquad::prelude::{draw_rectangle, screen_height, screen_width};
 ///
 /// - camera : the camera ( self-explanatory )
 /// - map : the map ( self-explanatory )
-pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap) {
+/// - lamp_radius ( the lamp radius from the player )
+pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32) {
     let screen_h = screen_height();
     let screen_w = screen_width();
     // drawing the celing and floor,
-    draw_rectangle(0.0, 0.0, screen_w, screen_h * 0.5, DARKGRAY); //ceiling
+    draw_rectangle(0.0, 0.0, screen_w, screen_h * 0.5, BLACK); //ceiling
     draw_rectangle(0.0, screen_h * 0.5, screen_w, screen_h * 0.5, BLACK); //floor
     //one ray for each column
     for x in 0..screen_w as usize {
         let ray_dir = camera.ray_dir_for_column(x as f32);
         let hit = ray::cast_ray(camera.pos, ray_dir, map);
-
-        //TODO think if i remove it or nah
+        //the shade
+        let shade = 1.0 - (hit.distance / lamp_radius).clamp(0.0, 1.0);
+        let base_color = Color::from_rgba(128, 128, 128, 255);
+        let color_shaded = Color::new(
+            base_color.r * shade,
+            base_color.g * shade,
+            base_color.b * shade,
+            1.0, //we want it mate, not transparent :D
+        );
         if !hit.hit {
             continue; //maybe useless since the room is made of walls... todo
         }
@@ -37,6 +45,6 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap) {
         let line_height = screen_h / hit.distance;
         let y_start = (screen_h - line_height) * 0.5;
 
-        draw_rectangle(x as f32, y_start, 1.0, line_height, GRAY);
+        draw_rectangle(x as f32, y_start, 1.0, line_height, color_shaded);
     }
 }

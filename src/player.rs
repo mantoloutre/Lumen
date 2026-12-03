@@ -12,6 +12,8 @@ pub(crate) struct Player {
     pub(crate) mini_open: bool,
     /// the angle player is looking at ( in radians )
     pub(crate) angle: f32,
+    ///the light radius
+    pub(crate) lamp_radius: f32,
     //lamp: f32, // for the health // TODO
     //lumens: f32 // for economy //TODO
 }
@@ -24,6 +26,7 @@ impl Player {
             dir,
             mini_open: false,
             angle: 1.0, //random angle ( has to change )
+            lamp_radius: 8.0,
         }
     }
     /// function to open or close the minimap by setting
