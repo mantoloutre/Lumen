@@ -122,11 +122,11 @@ impl Player {
         let (cant_move_x, cant_move_y) = self.collide_at(map, wp);
         //move on x axis or not
         if !cant_move_x {
-            self.pos.x += wp.x;
+            self.pos.x = wp.x;
         }
         //move on y axis or not
         if !cant_move_y {
-            self.pos.y += wp.y;
+            self.pos.y = wp.y;
         }
     }
     ///check if a move would happen, if it would hit a wall or not
@@ -137,7 +137,6 @@ impl Player {
             let (wall_x, wall_y) = map.is_wall_at_v2(position.x + off_x, position.y + off_y);
             wall_at_x = wall_x;
             wall_at_y = wall_y;
-            return (wall_at_x, wall_at_y);
         }
         (wall_at_x, wall_at_y)
     }
