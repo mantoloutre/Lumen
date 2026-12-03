@@ -36,67 +36,64 @@ impl Player {
     ///
     /// it handles if the player is either in small map ( for debug purpose )
     /// or if the player is in full map
-    fn input_moving_direction() -> Vec2 {
-        let mut dir: Vec2 = Vec2::ZERO;
-        if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
-            dir.y -= 1.0;
-        }
-        if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
-            dir.y += 1.0;
-        }
-        if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
-            dir.x -= 1.0;
-        }
-        if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
-            dir.x += 1.0;
-        }
-        dir
-    }
-    fn input_moving_direction_v2(&self) -> Vec2 {
+    fn input_moving_direction(&self) -> Vec2 {
         let mut dir = Vec2::ZERO;
-        if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
-            dir += self.dir;
-        }
-        if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
-            dir -= self.dir;
-        }
-        if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
-            dir += vec2(self.dir.y, -self.dir.x);
-        }
-        if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
-            dir += vec2(-self.dir.y, self.dir.x);
+        if self.mini_open {
+            if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
+                dir.y -= 1.0;
+            }
+            if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
+                dir.y += 1.0;
+            }
+            if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
+                dir.x -= 1.0;
+            }
+            if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
+                dir.x += 1.0;
+            }
+        } else {
+            if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
+                dir += self.dir;
+            }
+            if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
+                dir -= self.dir;
+            }
+            if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
+                dir += vec2(self.dir.y, -self.dir.x);
+            }
+            if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
+                dir += vec2(-self.dir.y, self.dir.x);
+            }
         }
         dir
-    }
-    ///function to get the direction the mouse is
-    pub(crate) fn input_looking_direction(&self) -> Vec2 {
-        //mouse in screen pixel
-        let (mx, my) = mouse_position();
-        let mouse_screen = vec2(mx, my);
-        //pixel to screen cells
-        let mouse_world = (mouse_screen - offset()) / scale();
-        //direction of the player to the mouse and normalized
-        (mouse_world - self.pos).normalize_or_zero()
     }
     /// function to be able to move the camera around
     fn input_good_looking_direction(&mut self) {
-        // camera section
-        //the first part is for fps mode
-        if !self.mini_open {
+        if self.mini_open {
+            /*
+            //mouse in screen pixel
+            let (mx, my) = mouse_position();
+            let mouse_screen = vec2(mx, my);
+            //pixel to screen cells
+            let mouse_world = (mouse_screen - offset()) / scale();
+            //direction of the player to the mouse and normalized
+            se
+            lf.dir = (mouse_world - self.pos).normalize_or_zero();
+             */
+        } else {
+            // camera section
+            //the first part is for fps mode
             const MOUSE_SENSITIVITY: f32 = 0.3; // radians per pixel
             let distance = mouse_delta_position();
             //simple little guard against one frame spikes
             let distance_x = distance.x.clamp(-50.0, 50.0);
             self.angle -= distance_x * MOUSE_SENSITIVITY;
             self.dir = vec2(self.angle.cos(), self.angle.sin());
-        } else {
-            //this is for minimap looking
-            self.angle = self.dir.y.atan2(self.dir.x);
         }
     }
     ///update the player and everything associate to the player
     pub(crate) fn update(&mut self, delta_time: f32, map: &GameMap) {
-        let moving_direction: Vec2 = Self::input_moving_direction_v2(self);
+        let moving_direction: Vec2 = Self::input_moving_direction(self);
         //modify where he's looking at
         self.input_good_looking_direction();
         let move_direction = moving_direction.normalize_or_zero();
