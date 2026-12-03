@@ -6,7 +6,7 @@ pub(crate) struct Camera {
     pub(crate) pos: Vec2,
     /// the direction the Camera is facing
     pub(crate) dir: Vec2,
-    /// the plane ( cuz of we flying a place )
+    /// the plane ( cuz ofc we flying a place )
     pub(crate) plane: Vec2,
 }
 impl Camera {

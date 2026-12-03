@@ -25,10 +25,16 @@ async fn main() {
             player.open_or_close_minimap();
         }
         if player.mini_open {
+            // showing the cursor & releasing it
+            set_cursor_grab(false);
+            show_mouse(true);
             map.draw_grid();
             ray::ray_testing_v2(&player, &map);
             player.draw();
         } else {
+            // hiding the cursor & grabbing it
+            set_cursor_grab(true);
+            show_mouse(false);
             renderer3d::draw_3d_view(&camera, &map);
         }
         next_frame().await;

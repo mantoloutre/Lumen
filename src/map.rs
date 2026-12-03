@@ -11,7 +11,7 @@ pub struct GameMap {
 }
 impl GameMap {
     pub(crate) const WALL: u8 = 1;
-    pub fn new(width: usize, height: usize, seed: u64) -> Self {
+    pub(crate) fn new(width: usize, height: usize, seed: u64) -> Self {
         GameMap {
             tiles: Self::make_the_beautiful_map(width, height, seed),
             width,
@@ -44,7 +44,7 @@ impl GameMap {
         map
     }
     ///function to know if a certain location is a wall or no
-    pub fn is_wall_at(&self, world_x: f32, world_y: f32) -> bool {
+    pub(crate) fn is_wall_at(&self, world_x: f32, world_y: f32) -> bool {
         let tx = world_x as i32;
         let ty = world_y as i32;
         if tx < 0 || ty < 0 || tx >= self.width as i32 || ty >= self.height as i32 {
@@ -55,7 +55,7 @@ impl GameMap {
     ///function to draw the grid in the map
     ///
     /// it's not really a grid tho, just saying
-    pub fn draw_grid(&self) {
+    pub(crate) fn draw_grid(&self) {
         let s = scale();
         let offset = offset();
         for row in 0..MAP_HEIGHT {

@@ -10,6 +10,8 @@ pub(crate) struct Player {
     pub(crate) dir: Vec2,
     /// if the minimap is open or no TODO maybe remove this idk?
     pub(crate) mini_open: bool,
+    /// the angle player is looking at ( in radians )
+    pub(crate) angle: f32,
     //lamp: f32, // for the health // TODO
     //lumens: f32 // for economy //TODO
 }
@@ -21,6 +23,7 @@ impl Player {
             pos,
             dir,
             mini_open: false,
+            angle: 1.0, //random angle ( has to change )
         }
     }
     pub(crate) fn open_or_close_minimap(&mut self) {
@@ -32,7 +35,6 @@ impl Player {
     /// or if the player is in full map
     fn input_moving_direction() -> Vec2 {
         let mut dir: Vec2 = Vec2::ZERO;
-
         if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
             dir.y -= 1.0;
         }
@@ -57,20 +59,30 @@ impl Player {
         //direction of the player to the mouse and normalized
         (mouse_world - self.pos).normalize_or_zero()
     }
-    pub(crate) fn input_good_looking_direction(&self) -> Vec2 {
-        //mouse in screen pixel
-        let mouse_delta = mouse_delta_position();
-        let mouse_world = (mouse_delta - offset()) / scale();
-        (mouse_world - self.pos).normalize_or_zero()
+    /// function to be able to move the camera around
+    fn input_good_looking_direction(&mut self) {
+        // camera section
+        //the first part is for fps mode
+        if !self.mini_open {
+            const MOUSE_SENSITIVITY: f32 = 0.3; // radians per pixel
+            let distance = mouse_delta_position();
+            //simple little guard against one frame spikes
+            let distance_x = distance.x.clamp(-50.0, 50.0);
+            self.angle += distance_x * MOUSE_SENSITIVITY;
+            self.dir = vec2(self.angle.cos(), self.angle.sin());
+        } else {
+            //this is for minimap looking
+            self.angle = self.dir.y.atan2(self.dir.x);
+        }
     }
-    ///update the player
+    ///update the player and everything associate to the player
     pub(crate) fn update(&mut self, delta_time: f32, map: &GameMap) {
         let moving_direction: Vec2 = Self::input_moving_direction();
         //modify where he's looking at
-        self.dir = self.input_good_looking_direction();
+        self.input_good_looking_direction();
         let move_direction = moving_direction.normalize_or_zero();
         let wanted_position = self.pos + move_direction * Self::PLAYER_SPEED * delta_time;
-        self.try_moving(map, wanted_position)
+        self.try_moving(map, wanted_position);
     }
     ///function to draw the player & where he looking
     ///
