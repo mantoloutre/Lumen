@@ -116,12 +116,17 @@ impl Player {
     }
     ///function to see if a move is legal or not.
     ///
-    /// If it's out of bound, the position of the player
-    /// will not change.
+    /// if for exemple x direction is out of bound but y direction isn't
+    /// the y direction will change but the x direction will not
     fn try_moving(&mut self, map: &GameMap, wp: Vec2) {
-        if !self.collide_at(map, wp) {
-            self.pos = wp;
-        } else {
+        let (cant_move_x, cant_move_y) = self.collide_at(map, wp);
+        //move on x axis or not
+        if !cant_move_x {
+            self.pos.x += wp.x;
+        }
+        //move on y axis or not
+        if !cant_move_y {
+            self.pos.y += wp.y;
         }
     }
     ///check if a move would happen, if it would hit a wall or not
