@@ -1,4 +1,6 @@
 mod camera;
+mod enemy;
+mod inventory;
 mod light;
 mod map;
 mod menu;
@@ -6,16 +8,20 @@ mod player;
 mod ray;
 mod renderer3d;
 
+use crate::enemy::Enemy;
 use camera::Camera;
 use macroquad::prelude::*;
 use map::GameMap;
 use player::Player;
+
 const MAP_WIDTH: usize = 24;
 const MAP_HEIGHT: usize = 20;
 #[macroquad::main(window_configuration)]
 async fn main() {
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(Vec2::new(2.5, 3.5), Vec2::new(1.0, 0.0));
+    //this ennemy is for testing purpose todo remove and find a way to implement it automatically
+    let mut enemy: Enemy = Enemy::new(Vec2::new(18.0, 16.0), Vec2::new(1.0, 0.0));
     let mut camera: Camera = Camera::new();
     loop {
         let delta_time = get_frame_time();
@@ -23,6 +29,7 @@ async fn main() {
         {
             player.update(delta_time, &map);
             camera.follow(&player, &map);
+            enemy.update(&player);
         }
         //updating screen
         {
@@ -37,6 +44,7 @@ async fn main() {
                 map.draw_grid();
                 ray::ray_testing_v2(&player, &map);
                 player.draw();
+                enemy.draw();
             } else {
                 // hiding the cursor & grabbing it
                 set_cursor_grab(true);

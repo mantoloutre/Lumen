@@ -189,9 +189,4 @@ impl Player {
         //drawing the line
         draw_line(start.x, start.y, tip.x, tip.y, 2.0, RED);
     }
-
-    fn draw_triangle_view(&self) {
-        const LENGTH_IN_CELL: f32 = 1.5;
-        let s = crate::scale();
-    }
 }
