@@ -10,7 +10,7 @@ use macroquad::prelude::*;
 use map::GameMap;
 use player::Player;
 const MAP_WIDTH: usize = 24;
-const MAP_HEIGHT: usize = 18;
+const MAP_HEIGHT: usize = 20;
 #[macroquad::main(window_configuration)]
 async fn main() {
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
