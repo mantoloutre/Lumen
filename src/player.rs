@@ -121,17 +121,20 @@ impl Player {
     fn try_moving(&mut self, map: &GameMap, wp: Vec2) {
         if !self.collide_at(map, wp) {
             self.pos = wp;
+        } else {
         }
     }
     ///check if a move would happen, if it would hit a wall or not
-    fn collide_at(&self, map: &GameMap, position: Vec2) -> bool {
+    fn collide_at(&self, map: &GameMap, position: Vec2) -> (bool, bool) {
+        let (mut wall_at_x, mut wall_at_y) = (false, false);
         let rad = self.radius;
         for (off_x, off_y) in [(rad, rad), (-rad, rad), (rad, -rad), (-rad, -rad)] {
-            if map.is_wall_at(position.x + off_x, position.y + off_y) {
-                return true;
-            }
+            let (wall_x, wall_y) = map.is_wall_at_v2(position.x + off_x, position.y + off_y);
+            wall_at_x = wall_x;
+            wall_at_y = wall_y;
+            return (wall_at_x, wall_at_y);
         }
-        false
+        (wall_at_x, wall_at_y)
     }
     ///function to draw the player
     fn draw_player(&self) {

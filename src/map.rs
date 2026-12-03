@@ -29,7 +29,7 @@ impl GameMap {
         //for now everything is wall ( 1 )
         let mut map = vec![vec![1u8; width]; height];
         //creating the rooms
-        //size is 24 width by 18 height
+        //size is 24 width by 20 height
         //room is position_x, position_y, length going right, height going down
         let rooms = [
             (1, 1, 8, 6),   //top left
@@ -65,6 +65,24 @@ impl GameMap {
             return true;
         }
         self.tiles[ty as usize][tx as usize] == GameMap::WALL
+    }
+    ///more detailed function to know if a certain location is a wall or no
+    ///
+    /// ## returns
+    ///
+    /// (world_at_x, world_at_y) the first one is to know if there is a wall
+    /// at the x position and the second to know if there is a wall at the y position
+    pub(crate) fn is_wall_at_v2(&self, world_x: f32, world_y: f32) -> (bool, bool) {
+        let (mut wall_at_x, mut wall_at_y) = (false, false);
+        let tx = world_x as i32;
+        let ty = world_y as i32;
+        if tx < 0 || tx >= self.width as i32 {
+            wall_at_x = true;
+        }
+        if ty < 0 || ty >= self.height as i32 {
+            wall_at_y = true;
+        }
+        (wall_at_x, wall_at_y)
     }
     ///function to draw the grid in the map
     ///
