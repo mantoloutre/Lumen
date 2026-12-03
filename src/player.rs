@@ -52,6 +52,22 @@ impl Player {
         }
         dir
     }
+    fn input_moving_direction_v2(&self) -> Vec2 {
+        let mut dir = Vec2::ZERO;
+        if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
+            dir += self.dir;
+        }
+        if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
+            dir -= self.dir;
+        }
+        if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
+            dir += vec2(-self.dir.y, self.dir.x);
+        }
+        if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
+            dir += vec2(self.dir.y, -self.dir.x);
+        }
+        dir
+    }
     ///function to get the direction the mouse is
     pub(crate) fn input_looking_direction(&self) -> Vec2 {
         //mouse in screen pixel
@@ -80,7 +96,7 @@ impl Player {
     }
     ///update the player and everything associate to the player
     pub(crate) fn update(&mut self, delta_time: f32, map: &GameMap) {
-        let moving_direction: Vec2 = Self::input_moving_direction();
+        let moving_direction: Vec2 = Self::input_moving_direction_v2(self);
         //modify where he's looking at
         self.input_good_looking_direction();
         let move_direction = moving_direction.normalize_or_zero();
