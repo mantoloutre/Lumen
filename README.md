@@ -46,7 +46,7 @@ It was not tested on a virtual machine so I cannot guarantee it works on a virtu
 
 ## Linux
 
-1. make sure you have the right library
+1. make sure you have the right library (usually those are already there )
     - libX11 and libXi (X11 windowing and XInput; works on Wayland via XWayland)
     - libGL (Mesa or proprietary GPU OpenGL drivers)
     - libasound (ALSA audio)
