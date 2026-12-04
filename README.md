@@ -29,6 +29,8 @@ what me building it is supposed to find out :D!
 
 ## Window
 
+It was not tested on a virtual machine so I cannot guarantee it works on a virtual machine.
+
 1. download the latest released .zip folder
 2. extract the .exe
 3. run the .exe
@@ -39,14 +41,16 @@ what me building it is supposed to find out :D!
 ## Linux
 
 1. make sure you have the right library
-2. download the latest released .tar.gz folder
-3. extract the executable file inside
-4. run the executable file
-5. enjoy!!!
-6. star this repo if you want to see the development :DDD
+   - libX11 and libXi (X11 windowing and XInput; works on Wayland via XWayland)
+   - libGL (Mesa or proprietary GPU OpenGL drivers)
+   - libasound (ALSA audio)
+3. download the latest released .tar.gz folder
+4. extract the executable file inside
+5. run the executable file
+6. enjoy!!!
+7. star this repo if you want to see the development :DDD
 ---
-todo:
 
+todo:
 - how to build from source
-- controls (in more details )
 - work in progress?
