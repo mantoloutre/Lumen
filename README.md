@@ -10,6 +10,10 @@ rays... <br>
 That's about it...
 > Everything else is in the TODO list where it belongs this early in developement O-O
 
+## what it looks like so far
+
+![Screenshot](screenshots/what_the_game_looks_like_right_now.png)
+
 ## what's here so far:
 
 - wasd / arrow key moving (the classic )
@@ -20,7 +24,8 @@ That's about it...
 
 As everyone would say, i wanted something pretty unique so I came up with this.
 
-Most games treat light as simply rendering, well, I’ve taken this a bit farther. In the game, light is
+Most games treat light as simply rendering, well, I’ve taken this a bit farther. In the game, light
+is
 the game.
 Lanterns drain, darkness likes that cuz it want to get to you. Wether that end up fun is exactly
 what me building it is supposed to find out :D!
@@ -34,23 +39,26 @@ It was not tested on a virtual machine so I cannot guarantee it works on a virtu
 1. download the latest released .zip folder
 2. extract the .exe
 3. run the .exe
-4. accept that I did not pay to sign the .exe so it’s not verified and the author is unknown even if I'm the author
+4. accept that I did not pay to sign the .exe so it’s not verified and the author is unknown even if
+   I'm the author
 5. enjoy the game!!!
 6. stars this repo if you want to see the development :DDD
 
 ## Linux
 
 1. make sure you have the right library
-   - libX11 and libXi (X11 windowing and XInput; works on Wayland via XWayland)
-   - libGL (Mesa or proprietary GPU OpenGL drivers)
-   - libasound (ALSA audio)
+    - libX11 and libXi (X11 windowing and XInput; works on Wayland via XWayland)
+    - libGL (Mesa or proprietary GPU OpenGL drivers)
+    - libasound (ALSA audio)
 3. download the latest released .tar.gz folder
 4. extract the executable file inside
 5. run the executable file
 6. enjoy!!!
 7. star this repo if you want to see the development :DDD
+
 ---
 
 todo:
+
 - how to build from source
 - work in progress?
