@@ -32,13 +32,13 @@ impl Enemy {
     pub(crate) fn update_v2(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
         let toward_player = vec2(player.pos.x - self.pos.x, player.pos.y - self.pos.y);
         // the disance between the player and the enemy
-        let dist_between = (toward_player.x.powi(2) + toward_player.y.powi(2)).sqrt();
+        let dist_between = ((toward_player.x.powi(2)) + (toward_player.y.powi(2))).sqrt();
         self.dir = vec2(
             toward_player.x / dist_between,
             toward_player.y / dist_between,
         );
         //now we go foward toward the player
-        self.pos = self.dir + self.dir * Self::ENEMY_SPEED * delta_time;
+        self.pos = self.pos + self.dir * Self::ENEMY_SPEED * delta_time;
     }
     /// function i'm testing to get the enemie direction depending on the player direction
     ///
