@@ -1,5 +1,6 @@
 use crate::{MAP_HEIGHT, MAP_WIDTH, offset, scale};
 use macroquad::prelude::*;
+use std::any::Any;
 
 pub struct GameMap {
     ///the vec containing all tiles
@@ -61,6 +62,22 @@ impl GameMap {
     pub(crate) fn get_tile_with_pos(pos: Vec2) -> Vec2 {
         vec2(pos.x.floor(), pos.y.floor())
     }
+    /// if i didn't do random stuff, this function should
+    /// return the tile up of the giving tile position
+    ///
+    /// ## note
+    ///
+    /// no need to give a tile position, just give any position and
+    /// this function will automatically convert it to a tile
+    pub(crate) fn get_tile_up(&self, tile: Vec2) -> (Vec2, u8) {
+        let the_tile = Self::get_tile_with_pos(tile);
+        // i really dont know what im doing, i'm juste testing out random stuff
+        let the_up_tile_pos = vec2(tile.x, tile.y - 1.0);
+        // y - 1 ( if i'm not dumb )
+        let tile_type: u8 = self.tiles[the_tile.y as usize - 1][the_tile.x as usize];
+        println!("{}", tile_type);
+        (the_up_tile_pos, tile_type)
+    }
     ///function to know if a certain location is a wall or no
     pub(crate) fn is_wall_at(&self, world_x: f32, world_y: f32) -> bool {
         let tx = world_x as i32;
@@ -93,5 +110,17 @@ impl GameMap {
                 )
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod map_test {
+    use super::*;
+
+    #[test]
+    fn get_tile_up_from_pos() {
+        let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 00000000);
+        let result = GameMap::get_tile_up(&map, vec2(2.0, 3.0));
+        assert_eq!(result, (vec2(2.0, 2.0), 0));
     }
 }
