@@ -21,7 +21,7 @@ impl Camera {
     /// Update the camera to match the player at every single frame
     ///
     /// It gives a field of view of 66 degrees
-    pub(crate) fn follow(&mut self, player: &Player, map: &GameMap) {
+    pub(crate) fn follow(&mut self, player: &Player) {
         // camera is where the player is ( ofc )
         self.pos = player.pos;
         // aiming for there the player is looking

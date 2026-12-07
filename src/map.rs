@@ -1,6 +1,5 @@
 use crate::{MAP_HEIGHT, MAP_WIDTH, offset, scale};
 use macroquad::prelude::*;
-use std::any::Any;
 
 pub struct GameMap {
     ///the vec containing all tiles

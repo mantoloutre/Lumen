@@ -8,7 +8,7 @@
 use crate::camera::Camera;
 use crate::map::GameMap;
 use crate::ray;
-use macroquad::color::{BLACK, Color, DARKGRAY, GRAY};
+use macroquad::color::{BLACK, Color};
 use macroquad::prelude::{draw_rectangle, screen_height, screen_width};
 
 /// function to draw the view in 3d :D
