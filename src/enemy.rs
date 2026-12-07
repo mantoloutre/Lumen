@@ -20,52 +20,29 @@ impl Enemy {
             radius: 0.4,
         }
     }
-    ///function to update the enemy position
+    /// function to update the enemy
     pub(crate) fn update(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
-        let goal = player.pos;
-        let pp = player.pos;
-        //normalizing the zero
-        let moving_direction = self.get_moving_direction(player).normalize_or_zero();
-        let wanted_position = self.pos + moving_direction * Self::ENEMY_SPEED + delta_time;
-        self.pos = wanted_position; //TODO correct this when ready
+        // toward the player position
+        let toward_player: Vec2 = vec2(player.pos.x - self.pos.x, player.pos.y - self.pos.y);
+        //we need to set the movement toward the player in the .dir of the enemy struct
+        self.get_movement_to_player(toward_player);
+        //now we go foward toward the player
+        self.pos = self.pos + self.dir * Self::ENEMY_SPEED * delta_time;
     }
-    pub(crate) fn update_v2(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
-        let toward_player = vec2(player.pos.x - self.pos.x, player.pos.y - self.pos.y);
+    ///function that will make the enemy take the shortest path toward the player
+    ///
+    /// the vec2 is stored in the enemy direction
+    ///
+    /// so like self.dir gets you it.
+    ///
+    /// This also means going through the walls
+    fn get_movement_to_player(&mut self, toward_player: Vec2) {
         // the disance between the player and the enemy
         let dist_between = ((toward_player.x.powi(2)) + (toward_player.y.powi(2))).sqrt();
         self.dir = vec2(
             toward_player.x / dist_between,
             toward_player.y / dist_between,
         );
-        //now we go foward toward the player
-        self.pos = self.pos + self.dir * Self::ENEMY_SPEED * delta_time;
-    }
-    /// function i'm testing to get the enemie direction depending on the player direction
-    ///
-    /// from my confused understanding of what im doing its moving by 0.01 cell
-    /// TODO change this comment when im less confused on what im even doing T-T
-    fn get_moving_direction(&self, player: &Player) -> Vec2 {
-        let mut direction = Vec2::ZERO;
-        let pp = player.pos;
-        if self.pos != player.pos {
-            if self.pos.x > pp.x {
-                direction.x -= 0.1;
-            }
-            if self.pos.x < pp.x {
-                direction.x += 0.1;
-            }
-            if self.pos.y > pp.y {
-                direction.y -= 0.1;
-            }
-            if self.pos.x < pp.y {
-                direction.y += 0.1;
-            }
-        }
-        direction
-    }
-    ///function that will make the enemy take the shortest path toward the player
-    pub(crate) fn move_to_player(&self, player: &Player, map: &GameMap) {
-        //TODO if i want to do it
     }
     ///function to draw the enemy on the map
     ///
