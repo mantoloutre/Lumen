@@ -41,6 +41,26 @@ impl Enemy {
             }
         }
     }
+    /// function to test moving in tile ( im testing stuff )
+    pub(crate) fn update_tile(&mut self, player: &Player) {
+        let s = scale();
+        let off = offset();
+        let goal = player.pos;
+        let pp = player.pos;
+        //the moving ill do it with cells this time
+        if self.pos.x > pp.x {
+            self.pos.x -= 0.1 * s + off.x;
+        }
+        if self.pos.x < pp.x {
+            self.pos.x += 0.1 * s + off.x;
+        }
+        if self.pos.y > pp.y {
+            self.pos.y -= 0.1 * s + off.y;
+        }
+        if self.pos.y < pp.y {
+            self.pos.y += 0.1 * s + off.y;
+        }
+    }
     ///function that will make the enemy take the shortest path toward the player
     pub(crate) fn move_to_player(player: &Player, map: &GameMap) {
         //TODO if i want to do it
@@ -59,9 +79,10 @@ impl Enemy {
     pub(crate) fn line_to_player(&mut self, map: &GameMap, player: &Player) {
         let s: f32 = scale();
         let off: Vec2 = offset();
-        //the start ( the player )
+        //the start ( the enemy )
         let start: Vec2 = self.pos * s + off;
-        self.dir = player.pos;
+        // the direction is the position of the player
+        self.dir = player.pos * s + off;
         //the end of the arrow
         let mut tip_world: Vec2 = self.dir;
         let mut i: f32 = 0.0;
@@ -72,5 +93,11 @@ impl Enemy {
         let tip = tip_world * s + off;
         //drawing the line
         draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
+    }
+    pub(crate) fn path_to_player(&mut self, map: &GameMap, player: &Player) {
+        let s = scale();
+        let off = offset();
+        //the start is the enemy ( scaled and set to the right position )
+        let start = self.pos * s + off;
     }
 }
