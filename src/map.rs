@@ -57,6 +57,10 @@ impl GameMap {
         //corridor, todo
         map
     }
+    /// function to get the tile you are in with a set of position
+    pub(crate) fn get_tile_with_pos(pos: Vec2) -> Vec2 {
+        vec2(pos.x.floor(), pos.y.floor())
+    }
     ///function to know if a certain location is a wall or no
     pub(crate) fn is_wall_at(&self, world_x: f32, world_y: f32) -> bool {
         let tx = world_x as i32;
