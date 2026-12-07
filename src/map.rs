@@ -68,15 +68,28 @@ impl GameMap {
     /// ## note
     ///
     /// no need to give a tile position, just give any position and
-    /// this function will automatically convert it to a tile
+    /// this function will automatically convert it to a tile by calling get_tile_with_post
     pub(crate) fn get_tile_up(&self, tile: Vec2) -> (Vec2, u8) {
         let the_tile = Self::get_tile_with_pos(tile);
-        // i really dont know what im doing, i'm juste testing out random stuff
-        let the_up_tile_pos = vec2(tile.x, tile.y - 1.0);
-        // y - 1 ( if i'm not dumb )
-        let tile_type: u8 = self.tiles[the_tile.y as usize - 1][the_tile.x as usize];
-        println!("{}", tile_type);
+        //removing one from y to get the up
+        let the_up_tile_pos = vec2(the_tile.x, the_tile.y - 1.0);
+        // getting the type of the tile
+        let tile_type: u8 = self.tiles[the_up_tile_pos.y as usize][the_up_tile_pos.x as usize];
         (the_up_tile_pos, tile_type)
+    }
+    /// get the tile down from the tile you give this function
+    ///
+    /// ## note
+    ///
+    /// no need to give a tile position, just give any position and this function
+    /// will automatically convert it to a tile by calling get_tile_with_pos
+    pub(crate) fn get_tile_down(&self, tile: Vec2) -> (Vec2, u8) {
+        let the_tile = Self::get_tile_with_pos(tile);
+        //adding one to y to get the down
+        let the_down_tile_pos = vec2(the_tile.x, the_tile.y + 1.0);
+        // getting the type of the tile
+        let tile_type: u8 = self.tiles[the_down_tile_pos.y as usize][the_down_tile_pos.x as usize];
+        (the_down_tile_pos, tile_type)
     }
     ///function to know if a certain location is a wall or no
     pub(crate) fn is_wall_at(&self, world_x: f32, world_y: f32) -> bool {
@@ -114,13 +127,36 @@ impl GameMap {
 }
 
 #[cfg(test)]
-mod map_test {
+mod tests {
     use super::*;
-
+    /// utility function to create a map for testing purposes
+    fn map() -> GameMap {
+        GameMap::new(MAP_WIDTH, MAP_HEIGHT, 00000000)
+    }
     #[test]
-    fn get_tile_up_from_pos() {
-        let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 00000000);
-        let result = GameMap::get_tile_up(&map, vec2(2.0, 3.0));
+    /// testing if the top of the pos_tile is a room tile, if it indeed returns 0 and not 1
+    fn get_tile_up_from_pos_no_wall() {
+        let result = GameMap::get_tile_up(&map(), vec2(2.0, 3.0));
         assert_eq!(result, (vec2(2.0, 2.0), 0));
+    }
+    #[test]
+    /// testing if the top of the pos_tile is a wall, if it indeed returns 1 and not 0
+    fn get_tile_up_from_pos_yes_wall() {
+        let result = GameMap::get_tile_up(&map(), vec2(2.0, 1.0));
+        assert_eq!(result, (vec2(2.0, 0.0), 1));
+    }
+    #[test]
+    /// testing if the down of the pos_tile is a room tile, if it indeed returns 0 and not
+    /// something else
+    fn get_tile_down_from_pos_no_wall() {
+        let result = GameMap::get_tile_down(&map(), vec2(2.0, 3.0));
+        assert_eq!(result, (vec2(2.0, 4.0), 0));
+    }
+    #[test]
+    /// testing if the down of the pos_tile is a wall and if it indeed returns 1 and not
+    /// something else
+    fn get_tile_down_from_pos_yes_wall() {
+        let result = GameMap::get_tile_down(&map(), vec2(5.0, 18.0));
+        assert_eq!(result, (vec2(5.0, 19.0), 1));
     }
 }

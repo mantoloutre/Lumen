@@ -32,15 +32,13 @@ impl Enemy {
     /// this will be the pathfinding method
     ///
     /// for the first version, its simply toward center of square
-    fn pathFinding(&mut self, map: &GameMap, player_tile: Vec2) {
+    fn path_finding(&mut self, map: &GameMap, player_tile: Vec2) {
         let mut queue: Vec<Vec2> = Vec::new();
         queue.push(player_tile);
-        
+
         let dis_player = 0.0;
         //todo
-        while !queue.is_empty() {
-            
-        }
+        while !queue.is_empty() {}
     }
     ///function that will make the enemy take the shortest path toward the player
     ///
