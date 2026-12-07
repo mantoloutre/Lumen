@@ -29,8 +29,7 @@ async fn main() {
         {
             player.update(delta_time, &map);
             camera.follow(&player, &map);
-            //enemy.update(&player);
-            enemy.update_tile(&player);
+            enemy.update(delta_time, &player, &map);
         }
         //updating screen
         {

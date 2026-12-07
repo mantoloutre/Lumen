@@ -12,6 +12,7 @@ pub(crate) struct Enemy {
     radius: f32,
 }
 impl Enemy {
+    pub(crate) const ENEMY_SPEED: f32 = 3.0;
     pub(crate) fn new(pos: Vec2, dir: Vec2) -> Self {
         Enemy {
             pos,
@@ -20,49 +21,39 @@ impl Enemy {
         }
     }
     ///function to update the enemy position
-    pub(crate) fn update(&mut self, player: &Player) {
+    pub(crate) fn update(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
         let goal = player.pos;
         let pp = player.pos;
-        //the moving should be on cells, not pixels
-        if self.pos != pp {
-            //if the x of ennemy is bigger
-            //than the player x position
-            if self.pos.x > pp.x {
-                self.pos.x -= 0.01;
-            } else if self.pos.x < pp.x {
-                self.pos.x += 0.01;
-            }
-            //if the y position of enemy is
-            //bigger than the player y position
-            if self.pos.y > pp.y {
-                self.pos.y -= 0.01;
-            } else if self.pos.y < pp.y {
-                self.pos.y += 0.01;
-            }
-        }
+        //normalizing the zero
+        self.dir = self.get_moving_direction(player).normalize_or_zero();
+        let wanted_position = player.pos + self.dir * Self::ENEMY_SPEED + delta_time;
+        self.pos = wanted_position; //TODO correct this when ready
     }
-    /// function to test moving in tile ( im testing stuff )
-    pub(crate) fn update_tile(&mut self, player: &Player) {
-        let s = scale();
-        let off = offset();
-        let goal = player.pos;
+    /// function i'm testing to get the enemie direction depending on the player direction
+    ///
+    /// from my confused understanding of what im doing its moving by 0.01 cell
+    /// TODO change this comment when im less confused on what im even doing T-T
+    fn get_moving_direction(&self, player: &Player) -> Vec2 {
+        let mut direction = Vec2::ZERO;
         let pp = player.pos;
-        //the moving ill do it with cells this time
-        if self.pos.x > pp.x {
-            self.pos.x -= 0.1 * s + off.x;
+        if self.pos != player.pos {
+            if self.pos.x > pp.x {
+                direction.x -= 0.01;
+            }
+            if self.pos.x < pp.x {
+                direction.x += 0.01;
+            }
+            if self.pos.y > pp.y {
+                direction.y -= 0.01;
+            }
+            if self.pos.x < pp.y {
+                direction.y += 0.01;
+            }
         }
-        if self.pos.x < pp.x {
-            self.pos.x += 0.1 * s + off.x;
-        }
-        if self.pos.y > pp.y {
-            self.pos.y -= 0.1 * s + off.y;
-        }
-        if self.pos.y < pp.y {
-            self.pos.y += 0.1 * s + off.y;
-        }
+        direction
     }
     ///function that will make the enemy take the shortest path toward the player
-    pub(crate) fn move_to_player(player: &Player, map: &GameMap) {
+    pub(crate) fn move_to_player(&self, player: &Player, map: &GameMap) {
         //TODO if i want to do it
     }
     ///function to draw the enemy on the map
