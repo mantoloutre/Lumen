@@ -25,9 +25,20 @@ impl Enemy {
         let goal = player.pos;
         let pp = player.pos;
         //normalizing the zero
-        self.dir = self.get_moving_direction(player).normalize_or_zero();
-        let wanted_position = player.pos + self.dir * Self::ENEMY_SPEED + delta_time;
+        let moving_direction = self.get_moving_direction(player).normalize_or_zero();
+        let wanted_position = self.pos + moving_direction * Self::ENEMY_SPEED + delta_time;
         self.pos = wanted_position; //TODO correct this when ready
+    }
+    pub(crate) fn update_v2(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
+        let toward_player = vec2(player.pos.x - self.pos.x, player.pos.y - self.pos.y);
+        // the disance between the player and the enemy
+        let dist_between = (toward_player.x.powi(2) + toward_player.y.powi(2)).sqrt();
+        self.dir = vec2(
+            toward_player.x / dist_between,
+            toward_player.y / dist_between,
+        );
+        //now we go foward toward the player
+        self.pos = self.dir + self.dir * Self::ENEMY_SPEED * delta_time;
     }
     /// function i'm testing to get the enemie direction depending on the player direction
     ///
@@ -38,16 +49,16 @@ impl Enemy {
         let pp = player.pos;
         if self.pos != player.pos {
             if self.pos.x > pp.x {
-                direction.x -= 0.01;
+                direction.x -= 0.1;
             }
             if self.pos.x < pp.x {
-                direction.x += 0.01;
+                direction.x += 0.1;
             }
             if self.pos.y > pp.y {
-                direction.y -= 0.01;
+                direction.y -= 0.1;
             }
             if self.pos.x < pp.y {
-                direction.y += 0.01;
+                direction.y += 0.1;
             }
         }
         direction
