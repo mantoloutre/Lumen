@@ -173,11 +173,8 @@ impl GameMap {
         //distance from the player
         let mut distance = vec![vec![INFINITE; self.width]; self.height];
         let starting_point = GameMap::get_tile_with_pos(player_pos);
-        //making the line and column to use for later
-        let line = starting_point.y as usize;
-        let column = starting_point.x as usize;
         //making the itinial be 0
-        distance[line][column] = 0;
+        distance[starting_point.y as usize][starting_point.x as usize] = 0;
         queue.push_back(starting_point);
         // as long as the queue isnt empty
         while let Some(current) = queue.pop_front() {
@@ -193,34 +190,51 @@ impl GameMap {
                     if self.is_inbound(before) && distance[line][column] == INFINITE {
                         distance[line][column] = dist + 1;
                         // adding the top tile to the queue
-                        queue.push_back(top.0);
+                        queue.push_back(before);
                     }
                 }
             }
             // finding out if the bottom is good
             {
                 let bottom = self.get_tile_down(current);
-                if bottom.1 == GameMap::WALL {
-                    //TODO its a wall, so not valid
-                } else {
-                    // adding the bottom tile to the queue
-                    queue.push_back(bottom.0);
+                if bottom.1 != GameMap::WALL {
+                    let before = bottom.0;
+                    let line = before.y as usize;
+                    let column = before.x as usize;
+                    if self.is_inbound(before) && distance[line][column] == INFINITE {
+                        distance[line][column] = dist + 1;
+                        // adding the bottom to the queue
+                        queue.push_back(before);
+                    }
                 }
             }
             // finding out if the right is good
-            let right = self.get_tile_right(current);
-            if right.1 == GameMap::WALL {
-                //TODO wall
-            } else {
-                // adding the right tile to the queue
-                queue.push_back(right.0);
+            {
+                let right = self.get_tile_right(current);
+                if right.1 != GameMap::WALL {
+                    let before = right.0;
+                    let line = before.y as usize;
+                    let column = before.x as usize;
+                    if self.is_inbound(before) && distance[line][column] == INFINITE {
+                        distance[line][column] = dist + 1;
+                        // adding the right to the queue
+                        queue.push_back(before);
+                    }
+                }
             }
             // finding out if the left is good
-            let left = self.get_tile_left(current);
-            if left.1 == GameMap::WALL {
-                //TODO wall
-            } else {
-                //TODO not wall
+            {
+                let left = self.get_tile_left(current);
+                if left.1 != GameMap::WALL {
+                    let before = left.0;
+                    let line = before.y as usize;
+                    let column = before.x as usize;
+                    if self.is_inbound(before) && distance[line][column] == INFINITE {
+                        distance[line][column] = dist + 1;
+                        // adding the left to the queue
+                        queue.push_back(before);
+                    }
+                }
             }
         }
     }
