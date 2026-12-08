@@ -186,13 +186,12 @@ impl GameMap {
             // finding out if the top is good
             {
                 let top = self.get_tile_up(current);
-                if top.1 == GameMap::WALL {
-                } else {
+                if top.1 != GameMap::WALL {
                     let before = top.0;
-                    if self.is_inbound(before)
-                        && distance[before.y as usize][before.x as usize] == INFINITE
-                    {
-                        distance[top.0.y as usize][top.0.x as usize] = dist + 1;
+                    let line = before.y as usize;
+                    let column = before.x as usize;
+                    if self.is_inbound(before) && distance[line][column] == INFINITE {
+                        distance[line][column] = dist + 1;
                         // adding the top tile to the queue
                         queue.push_back(top.0);
                     }
