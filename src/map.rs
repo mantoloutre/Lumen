@@ -157,6 +157,14 @@ impl GameMap {
             }
         }
     }
+    /// simple function to know if a position is inbound
+    ///
+    /// ## note
+    ///
+    /// this doesn't check if the pos is in a wall
+    fn is_inbound(&self, pos: Vec2) -> bool {
+        pos.x >= 0.0 && pos.y >= 0.0 && pos.x < (self.width as f32) && pos.y < (self.height as f32)
+    }
     pub(crate) fn path_finder(&self, player_pos: Vec2) /*-> Vec<Vec<u32>>*/
     {
         const INFINITE: i32 = 999999;
@@ -179,6 +187,12 @@ impl GameMap {
             if top.1 == GameMap::WALL {
                 //TODO its a wall, so not valid
             } else {
+                let before = top.0;
+                let line = before.y as usize;
+                let column = before.x as usize;
+                if 0 == 0 {
+                    //todo
+                }
                 distance[top.0.y as usize][top.0.x as usize] += dist + 1;
                 // adding the top tile to the queue
                 queue.push_back(top.0);
@@ -230,81 +244,35 @@ mod tests {
     #[test]
     /// # description
     ///
-    /// if the pos_tile is down to a room tile, we want to make sure the function for getting the
-    /// up tile of it will indeed return the correct position and will return the room type
-    /// which is 0.
-    fn get_tile_up_from_pos_no_wall() {
-        let result = GameMap::get_tile_up(&map(), vec2(2.0, 3.0));
-        assert_eq!(result, (vec2(2.0, 2.0), 0));
+    /// we need to make sure that getting the up, down, left, right tile of the pos_tile
+    /// works well.
+    ///
+    /// we need to make sure they return the right answer (position & true or false if it's a
+    /// wall or no )
+    fn get_tile_around() {
+        let m = map();
+        // testing up tile & it's a room tile
+        assert_eq!(m.get_tile_up(vec2(2.4, 3.9)), (vec2(2.0, 2.0), 0));
+        // testing up tile & it's a wall tile
+        assert_eq!(m.get_tile_up(vec2(2.5, 1.4)), (vec2(2.0, 0.0), 1));
+        // testing down tile & it's a room tile
+        assert_eq!(m.get_tile_down(vec2(2.0, 3.0)), (vec2(2.0, 4.0), 0));
+        // testing down tile & it's a wall tile
+        assert_eq!(m.get_tile_down(vec2(5.0, 18.0)), (vec2(5.0, 19.0), 1));
+        // testing left tile & it's a room tile
+        assert_eq!(m.get_tile_left(vec2(3.0, 2.0)), (vec2(2.0, 2.0), 0));
+        // testing left tile & it's a wall tile
+        assert_eq!(m.get_tile_left(vec2(1.0, 2.0)), (vec2(0.0, 2.0), 1));
+        // testing right tile & it's a room tile
+        assert_eq!(m.get_tile_right(vec2(1.0, 2.0)), (vec2(2.0, 2.0), 0));
+        // testing right tile & it's a wall tile
+        assert_eq!(m.get_tile_right(vec2(22.0, 2.0)), (vec2(23.0, 2.0), 1));
     }
     #[test]
-    /// # description
-    ///
-    /// if the pos_tile is down to a wall, we want to make sure the function for getting the up
-    /// tile of it will indeed return the correct position and will return the wall type which
-    /// is 1.
-    fn get_tile_up_from_pos_yes_wall() {
-        let result = GameMap::get_tile_up(&map(), vec2(2.0, 1.0));
-        assert_eq!(result, (vec2(2.0, 0.0), 1));
-    }
-    #[test]
-    /// # description
-    ///
-    /// if the pos_tile is up to a room tile, we want to make sure the function for getting
-    /// the down tile of it will indeed return the correct position and will return the room
-    /// type which is 0
-    fn get_tile_down_from_pos_no_wall() {
-        let result = GameMap::get_tile_down(&map(), vec2(2.0, 3.0));
-        assert_eq!(result, (vec2(2.0, 4.0), 0));
-    }
-    #[test]
-    /// # description
-    ///
-    /// if the pos_tile is up to a wall tile, we want to make sure the function for getting
-    /// the down tile of it will indeed return the correct position and will return the wall
-    /// type which is 1
-    fn get_tile_down_from_pos_yes_wall() {
-        let result = GameMap::get_tile_down(&map(), vec2(5.0, 18.0));
-        assert_eq!(result, (vec2(5.0, 19.0), 1));
-    }
-    #[test]
-    /// # description
-    ///
-    /// if the pos_tile is right to a room tile, we want to make the sure the function for
-    /// getting the left of it will indeed return the correct position and will return the room
-    /// type which is 0.
-    fn get_tile_left_from_pos_no_wall() {
-        let result = GameMap::get_tile_left(&map(), vec2(3.0, 2.0));
-        assert_eq!(result, (vec2(2.0, 2.0), 0));
-    }
-    #[test]
-    /// # description
-    ///
-    /// if the pos_tile is right to a wall, we want to make sure the function for getting
-    /// the left of it will indeed return the correct position and will return the wall type
-    /// which is 1.
-    fn get_tile_left_from_pos_yes_wall() {
-        let result = GameMap::get_tile_left(&map(), vec2(1.0, 2.0));
-        assert_eq!(result, (vec2(0.0, 2.0), 1));
-    }
-    #[test]
-    /// # description
-    ///
-    /// if the pos_tile is left to a room tile, we want to make sure the function for
-    /// getting the right tile of it will indeed return the correct position and will return the
-    /// room type which is 0.
-    fn get_tile_right_from_pos_no_wall() {
-        let result = GameMap::get_tile_right(&map(), vec2(1.0, 2.0));
-        assert_eq!(result, (vec2(2.0, 2.0), 0));
-    }
-    #[test]
-    /// # description
-    ///
-    /// if the pos_tile is left to a wall, we want to make sure the function for getting the
-    /// right tile of it will indeed return the correct position and will return the wall type
-    /// which is 1.
-    fn get_tile_right_from_pos_yes_wall() {
-        let result = GameMap::get_tile_right(&map(), vec2(22.0, 2.0));
-        assert_eq!(result, (vec2(23.0, 2.0), 1));
+    /// testing inbound & outbound to make sure it get catched proprely
+    fn tests_inbound_outbound() {
+        let m = map();
+        assert!(!m.is_inbound(vec2(-1.0, 10.0)));
+        assert!(m.is_inbound(vec2(1.0, 10.0)));
     }
 }
