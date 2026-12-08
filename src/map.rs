@@ -12,6 +12,7 @@ pub struct GameMap {
 }
 impl GameMap {
     pub(crate) const WALL: u8 = 1;
+    pub(crate) const ROOM: u8 = 0;
     pub(crate) fn new(width: usize, height: usize, seed: u64) -> Self {
         GameMap {
             tiles: Self::make_the_beautiful_map(width, height, seed),
@@ -51,7 +52,7 @@ impl GameMap {
         for &(room_x, room_y, room_width, room_height) in &rooms {
             for y in room_y..room_y + room_height {
                 for x in room_x..room_x + room_width {
-                    map[y][x] = 0;
+                    map[y][x] = Self::ROOM;
                 }
             }
         }
@@ -183,23 +184,23 @@ impl GameMap {
             // useful variable to set the correct distance
             let dist = distance[current.y as usize][current.x as usize];
             // finding out if the top is good
-            let top = Self::get_tile_up(self, current);
-            if top.1 == GameMap::WALL {
-                //TODO its a wall, so not valid
-            } else {
-                let before = top.0;
-                let line = before.y as usize;
-                let column = before.x as usize;
-                if 0 == 0 {
-                    //todo
+            {
+                let top = self.get_tile_up(current);
+                if top.1 == GameMap::WALL {
+                } else {
+                    let before = top.0;
+                    if self.is_inbound(before)
+                        && distance[before.y as usize][before.x as usize] == INFINITE
+                    {
+                        distance[top.0.y as usize][top.0.x as usize] = dist + 1;
+                        // adding the top tile to the queue
+                        queue.push_back(top.0);
+                    }
                 }
-                distance[top.0.y as usize][top.0.x as usize] += dist + 1;
-                // adding the top tile to the queue
-                queue.push_back(top.0);
             }
             // finding out if the bottom is good
             {
-                let bottom = Self::get_tile_down(self, current);
+                let bottom = self.get_tile_down(current);
                 if bottom.1 == GameMap::WALL {
                     //TODO its a wall, so not valid
                 } else {
@@ -208,7 +209,7 @@ impl GameMap {
                 }
             }
             // finding out if the right is good
-            let right = Self::get_tile_right(self, current);
+            let right = self.get_tile_right(current);
             if right.1 == GameMap::WALL {
                 //TODO wall
             } else {
@@ -216,7 +217,7 @@ impl GameMap {
                 queue.push_back(right.0);
             }
             // finding out if the left is good
-            let left = Self::get_tile_left(self, current);
+            let left = self.get_tile_left(current);
             if left.1 == GameMap::WALL {
                 //TODO wall
             } else {
