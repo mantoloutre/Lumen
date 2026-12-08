@@ -1,5 +1,7 @@
+use crate::enemy::Enemy;
 use crate::{MAP_HEIGHT, MAP_WIDTH, offset, scale};
 use macroquad::prelude::*;
+use std::collections::VecDeque;
 
 pub struct GameMap {
     ///the vec containing all tiles
@@ -156,6 +158,43 @@ impl GameMap {
             }
         }
     }
+    pub(crate) fn path_finder(&self, player_pos: Vec2) /*-> Vec<Vec<u32>>*/
+    {
+        const INFINITE: i32 = 999999;
+        let mut queue: VecDeque<Vec2> = VecDeque::new();
+        let starting_point = GameMap::get_tile_with_pos(player_pos);
+        queue.push_back(starting_point);
+        while !queue.is_empty() {
+            // finding out if the top is good
+            let top = Self::get_tile_up(self, starting_point);
+            if top.1 == 1 {
+                //TODO its a wall, so not valid
+            } else {
+                //TODO idk man...
+            }
+            // finding out if the bottom is good
+            let bottom = Self::get_tile_down(self, starting_point);
+            if bottom.1 == 1 {
+                //TODO its a wall, so not valid
+            } else {
+                //TODO idk man...
+            }
+            // finding out if the right is good
+            let right = Self::get_tile_right(self, starting_point);
+            if right.1 == 1 {
+                //TODO wall
+            } else {
+                //TODO not wall
+            }
+            // finding out if the left is good
+            let left = Self::get_tile_left(self, starting_point);
+            if left.1 == 1 {
+                //TODO wall
+            } else {
+                //TODO not wall
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -164,6 +203,14 @@ mod tests {
     /// utility function to create a map for testing purposes
     fn map() -> GameMap {
         GameMap::new(MAP_WIDTH, MAP_HEIGHT, 00000000)
+    }
+    #[test]
+    /// # description
+    ///
+    /// simply verify if the get_tile_with_pos function round down all numbers
+    fn compare_position_to_tile() {
+        let result = GameMap::get_tile_with_pos(vec2(2.8, 2.8));
+        assert_eq!(result, vec2(2.0, 2.0));
     }
     #[test]
     /// # description
