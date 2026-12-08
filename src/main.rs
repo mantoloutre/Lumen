@@ -45,7 +45,6 @@ async fn main() {
                 ray::ray_testing_v2(&player, &map);
                 player.draw();
                 enemy.draw();
-                enemy.line_to_player(&map, &player);
             } else {
                 // hiding the cursor & grabbing it
                 set_cursor_grab(true);
