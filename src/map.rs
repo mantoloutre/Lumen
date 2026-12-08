@@ -166,6 +166,12 @@ impl GameMap {
     fn is_inbound(&self, pos: Vec2) -> bool {
         pos.x >= 0.0 && pos.y >= 0.0 && pos.x < (self.width as f32) && pos.y < (self.height as f32)
     }
+    /// the pathfinding function, it returns the path...
+    ///
+    /// ## note
+    ///
+    /// doesn't need to give this function a tile position, it can be any position
+    /// ( so simply give the player position )
     pub(crate) fn path_finder(&self, player_pos: Vec2) -> Vec<Vec<u32>> {
         const INFINITE: u32 = 999999;
         let mut queue: VecDeque<Vec2> = VecDeque::new();

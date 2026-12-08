@@ -22,14 +22,75 @@ impl Enemy {
     }
     /// function to update the enemy
     pub(crate) fn update(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
+        /*
         // toward the player position
         let toward_player: Vec2 = vec2(player.pos.x - self.pos.x, player.pos.y - self.pos.y);
         //we need to set the movement toward the player in the .dir of the enemy struct
-        self.get_movement_to_player(toward_player);
+        se
+        lf.get_movement_to_player(toward_player);
+         */
+        self.follow_player(map, player.pos);
         //now we go foward toward the player
         self.pos = self.pos + self.dir * Self::ENEMY_SPEED * delta_time;
     }
-    
+    /// function to use the path finder to get to the player
+    fn follow_player(&mut self, map: &GameMap, player_pos: Vec2) {
+        // the enemy tile
+        let enemy_tile = GameMap::get_tile_with_pos(self.pos);
+        let paths = map.path_finder(player_pos);
+        // now we need to find best path ( getting ready )
+        let mut best = enemy_tile;
+        let mut best_distance = paths[enemy_tile.y as usize][enemy_tile.x as usize];
+        // now we compare
+        // the top
+        {
+            let top = map.get_tile_up(enemy_tile);
+            if top.1 != GameMap::WALL {
+                let before = paths[top.0.y as usize][top.0.x as usize];
+                if before < best_distance {
+                    best = top.0;
+                    best_distance = before;
+                }
+            }
+        }
+        // the bottom
+        {
+            let bottom = map.get_tile_down(enemy_tile);
+            if bottom.1 != GameMap::WALL {
+                let before = paths[bottom.0.y as usize][bottom.0.x as usize];
+                if before < best_distance {
+                    best = bottom.0;
+                    best_distance = before;
+                }
+            }
+        }
+        // left
+        {
+            let left = map.get_tile_left(enemy_tile);
+            if left.1 != GameMap::WALL {
+                let before = paths[left.0.y as usize][left.0.x as usize];
+                if before < best_distance {
+                    best = left.0;
+                    best_distance = before;
+                }
+            }
+        }
+        // right
+        {
+            let right = map.get_tile_right(enemy_tile);
+            if right.1 != GameMap::WALL {
+                let before = paths[right.0.y as usize][right.0.x as usize];
+                if before < best_distance {
+                    best = right.0;
+                    best_distance = before;
+                }
+            }
+        }
+        // then who win? ( its center )
+        let target = vec2(best.x + 0.5, best.y + 0.5);
+        //then we put it toward the player
+        self.get_movement_to_player(target - self.pos);
+    }
     ///function that will make the enemy take the shortest path toward the player
     ///
     /// the vec2 is stored in the enemy direction
@@ -73,11 +134,5 @@ impl Enemy {
         let tip = tip_world * s + off;
         //drawing the line
         draw_line(start.x, start.y, tip.x, tip.y, 2.0, PURPLE);
-    }
-    pub(crate) fn path_to_player(&mut self, map: &GameMap, player: &Player) {
-        let s = scale();
-        let off = offset();
-        //the start is the enemy ( scaled and set to the right position )
-        let start = self.pos * s + off;
     }
 }
