@@ -166,9 +166,8 @@ impl GameMap {
     fn is_inbound(&self, pos: Vec2) -> bool {
         pos.x >= 0.0 && pos.y >= 0.0 && pos.x < (self.width as f32) && pos.y < (self.height as f32)
     }
-    pub(crate) fn path_finder(&self, player_pos: Vec2) /*-> Vec<Vec<u32>>*/
-    {
-        const INFINITE: i32 = 999999;
+    pub(crate) fn path_finder(&self, player_pos: Vec2) -> Vec<Vec<u32>> {
+        const INFINITE: u32 = 999999;
         let mut queue: VecDeque<Vec2> = VecDeque::new();
         //distance from the player
         let mut distance = vec![vec![INFINITE; self.width]; self.height];
@@ -237,6 +236,8 @@ impl GameMap {
                 }
             }
         }
+        // we return the distance
+        distance
     }
 }
 
@@ -288,5 +289,16 @@ mod tests {
         let m = map();
         assert!(!m.is_inbound(vec2(-1.0, 10.0)));
         assert!(m.is_inbound(vec2(1.0, 10.0)));
+    }
+    #[test]
+    /// testing the queue for the pathfinding
+    fn path_finding_test() {
+        let m = map();
+        let distances = m.path_finder(vec2(2.5, 3.5)); // player position
+        assert_eq!(distances[3][2], 0); // player tile = 0
+        // a free neighboring tile = 1 ( so like (2,2), above in the room )
+        assert_eq!(distances[2][2], 1);
+        // a certain distance to the player
+        assert_eq!(distances[18][22], 35);
     }
 }
