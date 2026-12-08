@@ -1,4 +1,3 @@
-use crate::enemy::Enemy;
 use crate::{MAP_HEIGHT, MAP_WIDTH, offset, scale};
 use macroquad::prelude::*;
 use std::collections::VecDeque;
@@ -162,33 +161,49 @@ impl GameMap {
     {
         const INFINITE: i32 = 999999;
         let mut queue: VecDeque<Vec2> = VecDeque::new();
+        //distance from the player
+        let mut distance = vec![vec![INFINITE; self.width]; self.height];
         let starting_point = GameMap::get_tile_with_pos(player_pos);
+        //making the line and column to use for later
+        let line = starting_point.y as usize;
+        let column = starting_point.x as usize;
+        //making the itinial be 0
+        distance[line][column] = 0;
         queue.push_back(starting_point);
-        while !queue.is_empty() {
+        // as long as the queue isnt empty
+        while let Some(current) = queue.pop_front() {
+            // useful variable to set the correct distance
+            let dist = distance[current.y as usize][current.x as usize];
             // finding out if the top is good
-            let top = Self::get_tile_up(self, starting_point);
-            if top.1 == 1 {
+            let top = Self::get_tile_up(self, current);
+            if top.1 == GameMap::WALL {
                 //TODO its a wall, so not valid
             } else {
-                //TODO idk man...
+                distance[top.0.y as usize][top.0.x as usize] += dist + 1;
+                // adding the top tile to the queue
+                queue.push_back(top.0);
             }
             // finding out if the bottom is good
-            let bottom = Self::get_tile_down(self, starting_point);
-            if bottom.1 == 1 {
-                //TODO its a wall, so not valid
-            } else {
-                //TODO idk man...
+            {
+                let bottom = Self::get_tile_down(self, current);
+                if bottom.1 == GameMap::WALL {
+                    //TODO its a wall, so not valid
+                } else {
+                    // adding the bottom tile to the queue
+                    queue.push_back(bottom.0);
+                }
             }
             // finding out if the right is good
-            let right = Self::get_tile_right(self, starting_point);
-            if right.1 == 1 {
+            let right = Self::get_tile_right(self, current);
+            if right.1 == GameMap::WALL {
                 //TODO wall
             } else {
-                //TODO not wall
+                // adding the right tile to the queue
+                queue.push_back(right.0);
             }
             // finding out if the left is good
-            let left = Self::get_tile_left(self, starting_point);
-            if left.1 == 1 {
+            let left = Self::get_tile_left(self, current);
+            if left.1 == GameMap::WALL {
                 //TODO wall
             } else {
                 //TODO not wall
