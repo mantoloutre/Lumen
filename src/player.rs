@@ -73,16 +73,6 @@ impl Player {
     /// function to be able to move the camera around
     fn input_good_looking_direction(&mut self) {
         if self.mini_open {
-            /*
-            //mouse in screen pixel
-            let (mx, my) = mouse_position();
-            let mouse_screen = vec2(mx, my);
-            //pixel to screen cells
-            let mouse_world = (mouse_screen - offset()) / scale();
-            //direction of the player to the mouse and normalized
-            se
-            lf.dir = (mouse_world - self.pos).normalize_or_zero();
-             */
         } else {
             // camera section
             //the first part is for fps mode

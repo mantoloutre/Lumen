@@ -1,12 +1,12 @@
-use crate::GameMap;
 use crate::Player;
+use crate::{GameMap, scale};
 use macroquad::prelude::*;
 pub(crate) struct Camera {
     /// the position of the Camera
     pub(crate) pos: Vec2,
     /// the direction the Camera is facing
     pub(crate) dir: Vec2,
-    /// the plane ( cuz ofc we flying a place )
+    /// the plane ( cuz ofc we flying a plane )
     pub(crate) plane: Vec2,
 }
 impl Camera {
@@ -40,4 +40,19 @@ impl Camera {
         //more sideways at edge of screen
         self.dir + self.plane * camera_x
     }
+    /// get the position of the enemy on the screen
+    pub(crate) fn get_enemy_onscreen(&self, enemy_pos: &Vec2) -> Vec2 {
+        // the relative position from camera(player) to the enemy
+        let rel_pos = *enemy_pos - self.pos;
+        // how far from the front
+        let depth = rel_pos.x * self.dir.x + rel_pos.y * self.dir.y;
+        let side = rel_pos.x * self.plane.x + rel_pos.y * self.plane.y;
+        if depth <= 0.0 {
+            // that mean the enemy is behind the player, so no drawing
+            // TODO make sure this is catched
+            return Vec2::ZERO;
+        }
+        vec2(depth, side)
+    }
+    pub(crate) fn get_enemy_onscree_v2(&self, )
 }

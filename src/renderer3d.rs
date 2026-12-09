@@ -9,7 +9,8 @@ use crate::camera::Camera;
 use crate::map::GameMap;
 use crate::ray;
 use macroquad::color::{BLACK, Color};
-use macroquad::prelude::{draw_rectangle, screen_height, screen_width};
+use macroquad::prelude::{draw_rectangle, screen_height, screen_width, Vec2};
+use crate::enemy::Enemy;
 
 /// function to draw the view in 3d :D
 ///
@@ -18,7 +19,7 @@ use macroquad::prelude::{draw_rectangle, screen_height, screen_width};
 /// - camera : the camera ( self-explanatory )
 /// - map : the map ( self-explanatory )
 /// - lamp_radius ( the lamp radius from the player )
-pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32) {
+pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, enemy_pos: &Vec2) {
     let screen_h = screen_height();
     let screen_w = screen_width();
     // drawing the ceiling and floor,
@@ -47,4 +48,12 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32) {
 
         draw_rectangle(x as f32, y_start, 1.0, line_height, color_shaded);
     }
+}
+fn draw_enemy(camera: &Camera, map: &GameMap, lamp_radius: &f32, enemy_pos: &Vec2){
+    let onscreen = camera.get_enemy_onscreen(enemy_pos);
+    if onscreen == Vec2::ZERO {
+        // catching if the enemy is behind
+        return;
+    }
+    let wall_height = screen_height / 
 }

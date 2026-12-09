@@ -5,7 +5,7 @@ use macroquad::prelude::*;
 
 pub(crate) struct Enemy {
     ///position in tiles
-    pos: Vec2,
+    pub(crate) pos: Vec2,
     ///direction the enemy is facing
     dir: Vec2,
     ///the radius of the enemy
