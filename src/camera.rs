@@ -59,13 +59,8 @@ impl Camera {
     }
     /// by casting a ray from the camera toward the enemy position, this function returns true
     /// if the ray did hit the enemy or if the ray hit a wall before seeing the enemy
-    pub(crate) fn can_see_player(
-        &self,
-        player_pos: &Vec2,
-        enemy_pos: &Vec2,
-        map: &GameMap,
-    ) -> bool {
-        let ray = cast_ray(*player_pos, *enemy_pos, map);
+    pub(crate) fn can_see_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> bool {
+        let ray = cast_ray(self.pos, *enemy_pos, map);
         !ray.hit
     }
 }
@@ -89,16 +84,12 @@ mod test {
         )
     }
     #[test]
-    fn seeing_player() {
+    /// testing the function can_see_enemy to make sure it works well
+    fn seeing_enemy() {
         let m = map();
         let p = player();
         let c = camera(&p);
         // the player is not supposed to see the enemy in the begining
-        assert!(!Camera::can_see_player(
-            &c,
-            &p.pos,
-            &ENEMY_STARTING_POINT,
-            &m
-        ));
+        assert!(!Camera::can_see_enemy(&c, &ENEMY_STARTING_POINT, &m));
     }
 }

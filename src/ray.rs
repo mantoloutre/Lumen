@@ -37,6 +37,8 @@ impl RayHit {
         }
     }
 }
+/// function to cast a ray from one direction to another and seeing if there is a wall in
+/// between
 pub(crate) fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
     ///the steps to move forward
     const STEP: f32 = 0.05;
@@ -92,6 +94,4 @@ pub(crate) fn ray_testing_v2(player: &Player, map: &GameMap) {
     }
 }
 #[cfg(test)]
-mod test{
-    
-}
+mod test {}

@@ -52,7 +52,7 @@ async fn main() {
                 // hiding the cursor & grabbing it
                 set_cursor_grab(true);
                 show_mouse(false);
-                renderer3d::draw_3d_view(&camera, &map, &player.lamp_radius, &enemy.pos, player.pos);
+                renderer3d::draw_3d_view(&camera, &map, &player.lamp_radius, &enemy.pos);
             }
         }
         next_frame().await;
