@@ -42,7 +42,23 @@ impl Enemy {
         let mut best = enemy_tile;
         let mut best_distance = paths[enemy_tile.y as usize][enemy_tile.x as usize];
         // now we compare
+        let around = [
+            map.get_tile_up(enemy_tile),
+            map.get_tile_down(enemy_tile),
+            map.get_tile_right(enemy_tile),
+            map.get_tile_left(enemy_tile),
+        ];
+        for (pos, tile_type) in around {
+            if tile_type != GameMap::WALL {
+                let before_distance = paths[pos.y as usize][pos.x as usize];
+                if before_distance < best_distance {
+                    best = pos;
+                    best_distance = before_distance
+                }
+            }
+        }
         // the top
+        /*
         {
             let top = map.get_tile_up(enemy_tile);
             if top.1 != GameMap::WALL {
@@ -86,6 +102,7 @@ impl Enemy {
                 }
             }
         }
+        */
         // then who win? ( its center )
         let target = vec2(best.x + 0.5, best.y + 0.5);
         //then we put it toward the player
