@@ -69,6 +69,15 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
         let enemy_width = enemy_height;
         // center on x position
         let left_x = pos_x - enemy_width / 2.0;
-        draw_rectangle(left_x, enemy_top, enemy_width, enemy_height, RED);
+        // color now
+        let shade = 1.0 - (onscreen.x / lamp_radius).clamp(0.0, 1.0);
+        let base_color = Color::new(176.0, 144.0, 52.0, 1.0);
+        let shaded = Color::new(
+            base_color.r * shade,
+            base_color.g * shade,
+            base_color.b * shade,
+            1.0, // to have it mate, not transparent
+        );
+        draw_rectangle(left_x, enemy_top, enemy_width, enemy_height, shaded);
     }
 }
