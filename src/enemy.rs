@@ -57,52 +57,6 @@ impl Enemy {
                 }
             }
         }
-        // the top
-        /*
-        {
-            let top = map.get_tile_up(enemy_tile);
-            if top.1 != GameMap::WALL {
-                let before = paths[top.0.y as usize][top.0.x as usize];
-                if before < best_distance {
-                    best = top.0;
-                    best_distance = before;
-                }
-            }
-        }
-        // the bottom
-        {
-            let bottom = map.get_tile_down(enemy_tile);
-            if bottom.1 != GameMap::WALL {
-                let before = paths[bottom.0.y as usize][bottom.0.x as usize];
-                if before < best_distance {
-                    best = bottom.0;
-                    best_distance = before;
-                }
-            }
-        }
-        // left
-        {
-            let left = map.get_tile_left(enemy_tile);
-            if left.1 != GameMap::WALL {
-                let before = paths[left.0.y as usize][left.0.x as usize];
-                if before < best_distance {
-                    best = left.0;
-                    best_distance = before;
-                }
-            }
-        }
-        // right
-        {
-            let right = map.get_tile_right(enemy_tile);
-            if right.1 != GameMap::WALL {
-                let before = paths[right.0.y as usize][right.0.x as usize];
-                if before < best_distance {
-                    best = right.0;
-                    best_distance = before;
-                }
-            }
-        }
-        */
         // then who win? ( its center )
         let target = vec2(best.x + 0.5, best.y + 0.5);
         //then we put it toward the player
