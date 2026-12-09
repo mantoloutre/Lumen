@@ -52,6 +52,11 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
     }
     // the enemy now
     {
+        //making sure it's not behind a wall
+        if !camera.can_see_player(enemy_pos, map) {
+            return;
+        }
+        // making sure enemy is in front of player
         let onscreen = camera.get_enemy_onscreen(enemy_pos);
         if onscreen == Vec2::ZERO {
             // catching if the enemy is behind

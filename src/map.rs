@@ -1,3 +1,4 @@
+use crate::test::map;
 use crate::{MAP_HEIGHT, MAP_WIDTH, offset, scale};
 use macroquad::prelude::*;
 use std::collections::VecDeque;
@@ -212,10 +213,6 @@ impl GameMap {
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// utility function to create a map for testing purposes
-    fn map() -> GameMap {
-        GameMap::new(MAP_WIDTH, MAP_HEIGHT, 00000000)
-    }
     #[test]
     /// # description
     ///

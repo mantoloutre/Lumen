@@ -7,21 +7,24 @@ mod menu;
 mod player;
 mod ray;
 mod renderer3d;
+mod test;
 
 use crate::enemy::Enemy;
 use camera::Camera;
 use macroquad::prelude::*;
 use map::GameMap;
 use player::Player;
-
+const PLAYER_STARTING_POINT: Vec2 = Vec2::new(2.5, 3.5);
+const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
+const ENEMY_STARTING_POINT: Vec2 = Vec2::new(18.0, 16.0);
 const MAP_WIDTH: usize = 24;
 const MAP_HEIGHT: usize = 20;
 #[macroquad::main(window_configuration)]
 async fn main() {
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
-    let mut player: Player = Player::new(Vec2::new(2.5, 3.5), Vec2::new(1.0, 0.0));
+    let mut player: Player = Player::new(PLAYER_STARTING_POINT, PLAYER_STARTING_LOOKING_DIRECTION);
     //this ennemy is for testing purpose todo remove and find a way to implement it automatically
-    let mut enemy: Enemy = Enemy::new(Vec2::new(18.0, 16.0), Vec2::new(1.0, 0.0));
+    let mut enemy: Enemy = Enemy::new(ENEMY_STARTING_POINT, Vec2::new(1.0, 0.0));
     let mut camera: Camera = Camera::new();
     loop {
         let delta_time = get_frame_time();

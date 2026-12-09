@@ -91,3 +91,7 @@ pub(crate) fn ray_testing_v2(player: &Player, map: &GameMap) {
         }
     }
 }
+#[cfg(test)]
+mod test{
+    
+}
