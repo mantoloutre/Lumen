@@ -69,6 +69,6 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
         let enemy_width = enemy_height;
         // center on x position
         let left_x = pos_x - enemy_width / 2.0;
-        draw_rectangle(left_x, enemy_top, enemy_width, enemy_top, RED);
+        draw_rectangle(left_x, enemy_top, enemy_width, enemy_height, RED);
     }
 }
