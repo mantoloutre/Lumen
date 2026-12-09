@@ -46,7 +46,9 @@ impl Camera {
         let rel_pos = *enemy_pos - self.pos;
         // how far from the front
         let depth = rel_pos.x * self.dir.x + rel_pos.y * self.dir.y;
-        let side = rel_pos.x * self.plane.x + rel_pos.y * self.plane.y;
+        // 90 degre rotation
+        let p = vec2(-self.dir.y, self.dir.x);
+        let side = rel_pos.x * p.x + rel_pos.y * p.y;
         if depth <= 0.0 {
             // that mean the enemy is behind the player, so no drawing
             return Vec2::ZERO;

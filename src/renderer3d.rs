@@ -60,7 +60,8 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
         let wall_height = screen_h / onscreen.x;
         let enemy_height = wall_height * 0.6; //TODO maybe change the number?
         // position on horizontal of the screen
-        let pos_x = (screen_w / 2.0) * (1.0 + onscreen.y / onscreen.x);
+        let fov_scale = camera.plane.length();
+        let pos_x = (screen_w / 2.0) * (1.0 + onscreen.y / (onscreen.x * fov_scale));
         // position on vertical of the screen and enemy feet need to be on the ground
         let screen_bottom = (screen_h / 2.0) + (wall_height / 2.0);
         // the top of the enemy
