@@ -54,5 +54,11 @@ impl Camera {
         }
         vec2(depth, side)
     }
-    pub(crate) fn get_enemy_onscree_v2(&self, )
+    pub(crate) fn get_enemy_onscreen_v2(&self, enemy_pos: &Vec2) {
+        // the position relative from camera(player) to the enemy
+        let rel= *enemy_pos - self.pos;
+        // how far
+        let depth = rel.x * self.dir.x + rel.y * self.dir.y;
+        let side = rel.x * self.plane.x + rel.y * self.plane.y;
+    }
 }
