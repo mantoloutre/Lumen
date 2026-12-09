@@ -59,9 +59,14 @@ impl Camera {
     }
     /// by casting a ray from the camera toward the enemy position, this function returns true
     /// if the ray did hit the enemy or if the ray hit a wall before seeing the enemy
-    pub(crate) fn can_see_player(&self, enemy_pos: &Vec2, map: &GameMap) -> bool {
-        let ray = cast_ray(self.pos, *enemy_pos, map);
-        ray.hit
+    pub(crate) fn can_see_player(
+        &self,
+        player_pos: &Vec2,
+        enemy_pos: &Vec2,
+        map: &GameMap,
+    ) -> bool {
+        let ray = cast_ray(*player_pos, *enemy_pos, map);
+        !ray.hit
     }
 }
 #[cfg(test)]
@@ -71,20 +76,29 @@ mod test {
     use crate::test::map;
 
     /// utility function to get a camera already defined
-    fn camera() -> Camera {
-        let player: Player = Player::new(
-            crate::PLAYER_STARTING_POINT,
-            crate::PLAYER_STARTING_LOOKING_DIRECTION,
-        );
+    fn camera(player: &Player) -> Camera {
         let mut camera = Camera::new();
         camera.follow(&player);
         camera
     }
+    /// utility function to get a player
+    fn player() -> Player {
+        Player::new(
+            crate::PLAYER_STARTING_POINT,
+            crate::PLAYER_STARTING_LOOKING_DIRECTION,
+        )
+    }
     #[test]
     fn seeing_player() {
         let m = map();
-        let c = camera();
+        let p = player();
+        let c = camera(&p);
         // the player is not supposed to see the enemy in the begining
-        assert!(!(Camera::can_see_player(&c, &ENEMY_STARTING_POINT, &m)));
+        assert!(!Camera::can_see_player(
+            &c,
+            &p.pos,
+            &ENEMY_STARTING_POINT,
+            &m
+        ));
     }
 }

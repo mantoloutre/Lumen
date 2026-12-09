@@ -1,6 +1,6 @@
 //! this file doesn't contain the tests, sorry for the hopes :c
 //!
-//! however, it contains function(s) used by almost all tests
+//! however, it contains function(s) used by the tests
 
 use crate::map::GameMap;
 use crate::{MAP_HEIGHT, MAP_WIDTH};

@@ -19,7 +19,13 @@ use macroquad::prelude::{Vec2, draw_rectangle, screen_height, screen_width};
 /// - camera : the camera ( self-explanatory )
 /// - map : the map ( self-explanatory )
 /// - lamp_radius ( the lamp radius from the player )
-pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, enemy_pos: &Vec2) {
+pub(crate) fn draw_3d_view(
+    camera: &Camera,
+    map: &GameMap,
+    lamp_radius: &f32,
+    enemy_pos: &Vec2,
+    player_pos: Vec2,
+) {
     let screen_h = screen_height();
     let screen_w = screen_width();
     {
@@ -53,7 +59,7 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
     // the enemy now
     {
         //making sure it's not behind a wall
-        if !camera.can_see_player(enemy_pos, map) {
+        if !camera.can_see_player(&player_pos, enemy_pos, map) {
             return;
         }
         // making sure enemy is in front of player
