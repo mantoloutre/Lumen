@@ -32,7 +32,7 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
             let hit = ray::cast_ray(camera.pos, ray_dir, map);
             //the shade
             let shade = 1.0 - (hit.distance / lamp_radius).clamp(0.0, 1.0);
-            let base_color = Color::from_rgba(128, 128, 128, 255);
+            let base_color = Color::from_rgba(128, 128, 128, 1);
             let color_shaded = Color::new(
                 base_color.r * shade,
                 base_color.g * shade,
@@ -71,7 +71,7 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
         let left_x = pos_x - enemy_width / 2.0;
         // color now
         let shade = 1.0 - (onscreen.x / lamp_radius).clamp(0.0, 1.0);
-        let base_color = Color::new(176.0, 144.0, 52.0, 1.0);
+        let base_color = Color::from_rgba(255, 0, 255, 1);
         let shaded = Color::new(
             base_color.r * shade,
             base_color.g * shade,
