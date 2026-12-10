@@ -98,7 +98,10 @@ mod test {
         let m = map();
         let p = player();
         let c = camera(&p);
+        let close_enemy_pos = Vec2::new(5.0, 3.5);
         // the player is not supposed to see the enemy in the begining
-        assert!(!Camera::can_see_enemy(&c, &ENEMY_STARTING_POINT, &m));
+        assert!(!c.can_see_enemy(&ENEMY_STARTING_POINT, &m));
+        // can the player see the enemy in the same room
+        assert!(c.can_see_enemy(&close_enemy_pos, &m));
     }
 }

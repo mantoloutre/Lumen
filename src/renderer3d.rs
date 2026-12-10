@@ -22,6 +22,8 @@ use macroquad::prelude::{Vec2, draw_rectangle, screen_height, screen_width};
 pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, enemy_pos: &Vec2) {
     let screen_h = screen_height();
     let screen_w = screen_width();
+    // the z buffer is going to be useful for making the enemy not clip throught walls
+    let mut z_buffer: Vec<f32> = vec![0.0; screen_w as usize];
     {
         // drawing the ceiling and floor,
         draw_rectangle(0.0, 0.0, screen_w, screen_h * 0.5, BLACK); //ceiling
@@ -46,7 +48,8 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
             //distance -> wall height cuz farther mean smoller
             let line_height = screen_h / hit.distance;
             let y_start = (screen_h - line_height) * 0.5;
-
+            // we store the distance for rendering the enemy later on
+            z_buffer.push(hit.distance);
             draw_rectangle(x as f32, y_start, 1.0, line_height, color_shaded);
         }
     }
@@ -85,5 +88,17 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
             1.0, // to have it mate, not transparent
         );
         draw_rectangle(left_x, enemy_top, enemy_width, enemy_height, shaded);
+    }
+    //second try of drawing enemy another way
+    {
+        // making sure enemy is on screen
+        if !camera.can_see_enemy(enemy_pos, map) {
+            return;
+        }
+        // making sure enemy is in front of player
+        let onscreen = camera.get_enemy_onscreen(enemy_pos);
+        if onscreen == Vec2::ZERO {
+            return;
+        }
     }
 }

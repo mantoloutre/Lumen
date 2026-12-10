@@ -39,6 +39,16 @@ impl RayHit {
 }
 /// function to cast a ray from one direction to another and seeing if there is a wall in
 /// between
+///
+/// ## parameters
+///
+/// - origin: where do you cast it from
+/// - dir: the direction of the ray
+/// - map: the reference to the map
+///
+/// ## returns
+///
+/// RayHit Object
 pub(crate) fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
     ///the steps to move forward
     const STEP: f32 = 0.05;
