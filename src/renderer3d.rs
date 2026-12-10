@@ -34,7 +34,7 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
             let hit = ray::cast_ray(camera.pos, ray_dir, map);
             //the shade
             let shade = 1.0 - (hit.distance / lamp_radius).clamp(0.0, 1.0);
-            let base_color = Color::from_rgba(128, 128, 128, 1);
+            let base_color = Color::from_rgba(128, 128, 128, 255);
             let color_shaded = Color::new(
                 base_color.r * shade,
                 base_color.g * shade,
@@ -55,10 +55,6 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
     }
     // the enemy now
     {
-        //making sure it's not behind a wall
-        if !camera.can_see_enemy(enemy_pos, map) {
-            return;
-        }
         // making sure enemy is in front of player
         let onscreen = camera.get_enemy_onscreen(enemy_pos);
         if onscreen == Vec2::ZERO {
@@ -78,14 +74,14 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
         let enemy_top = screen_bottom - enemy_height;
         // TODO change this ( for now its gonna be a square for testing purpose )
         let enemy_width = enemy_height;
-        // the center position of enemy
+        // the left position of enemy
         let left_x = pos_x - enemy_width / 2.0;
         // the beginning and end of the drawing
         let first_x_draw_enemy = left_x as usize;
         let last_x_draw_enemy = (left_x + enemy_width) as usize;
         // color now
         let shade = 1.0 - (onscreen.x / lamp_radius).clamp(0.0, 1.0);
-        let base_color = Color::from_rgba(255, 0, 255, 1);
+        let base_color = Color::from_rgba(255, 0, 0, 255);
         let shaded = Color::new(
             base_color.r * shade,
             base_color.g * shade,
@@ -94,7 +90,7 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
         );
         for x in first_x_draw_enemy..last_x_draw_enemy {
             // making sure the buffer wont overflow
-            if x < z_buffer.len() {
+            if x >= z_buffer.len() {
                 continue;
             }
             // seeing if enemy is behind of in front of wall
