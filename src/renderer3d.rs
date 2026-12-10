@@ -61,13 +61,10 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
         }
         // making sure enemy is in front of player
         let onscreen = camera.get_enemy_onscreen(enemy_pos);
-        /*
         if onscreen == Vec2::ZERO {
             // catching if the enemy is behind
             return;
         }
-
-         */
         // the wall height at the position
         let wall_height = screen_h / onscreen.x;
         // the enemy height at the position ( 60% of the wall )
@@ -81,8 +78,11 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
         let enemy_top = screen_bottom - enemy_height;
         // TODO change this ( for now its gonna be a square for testing purpose )
         let enemy_width = enemy_height;
-        // center on x position
+        // the center position of enemy
         let left_x = pos_x - enemy_width / 2.0;
+        // the beginning and end of the drawing
+        let first_x_draw_enemy = left_x as usize;
+        let last_x_draw_enemy = (left_x + enemy_width) as usize;
         // color now
         let shade = 1.0 - (onscreen.x / lamp_radius).clamp(0.0, 1.0);
         let base_color = Color::from_rgba(255, 0, 255, 1);
