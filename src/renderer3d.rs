@@ -53,23 +53,6 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
             draw_rectangle(x as f32, y_start, 1.0, line_height, color_shaded);
         }
     }
-    //second try of drawing enemy another way
-    {
-        // making sure enemy is on screen
-        if !camera.can_see_enemy(enemy_pos, map) {
-            return;
-        }
-        // making sure enemy is in front of player
-        let onscreen = camera.get_enemy_onscreen(enemy_pos);
-        if onscreen == Vec2::ZERO {
-            return;
-        }
-        // we gonna print the enemy at each column
-        for x in 0..screen_w as usize {
-            let ray_dir = camera.ray_dir_for_column(x as f32);
-            let hit = ray::cast_ray(camera.pos, ray_dir, map);
-        }
-    }
     // the enemy now
     {
         //making sure it's not behind a wall
@@ -78,10 +61,13 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
         }
         // making sure enemy is in front of player
         let onscreen = camera.get_enemy_onscreen(enemy_pos);
+        /*
         if onscreen == Vec2::ZERO {
             // catching if the enemy is behind
             return;
         }
+
+         */
         // the wall height at the position
         let wall_height = screen_h / onscreen.x;
         // the enemy height at the position ( 60% of the wall )
@@ -106,6 +92,10 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
             base_color.b * shade,
             1.0, // to have it mate, not transparent
         );
-        draw_rectangle(left_x, enemy_top, enemy_width, enemy_height, shaded);
+        for x in 0..screen_w as usize {
+            if camera.can_see_enemy(enemy_pos, map) && onscreen.x < z_buffer[x] {
+                draw_rectangle(x as f32, enemy_top, 1.0, enemy_height, shaded)
+            }
+        }
     }
 }
