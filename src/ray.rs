@@ -74,6 +74,8 @@ pub(crate) fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
         }
     }
 }
+/// this function is to show the rays ( the general location the player is looking at)
+/// in the minimap
 pub(crate) fn ray_testing_v2(player: &Player, map: &GameMap) {
     //useful variables for all ray
     let s: f32 = scale();
@@ -90,7 +92,7 @@ pub(crate) fn ray_testing_v2(player: &Player, map: &GameMap) {
     {
         const NUMBER_OF_RAYS: u8 = 8;
         ///the spread on each side for the cone
-        const CONE_SPREAD: f32 = 0.5;
+        const CONE_SPREAD: f32 = 0.66;
         for i in 0..NUMBER_OF_RAYS {
             let transition = (i as f32 / (NUMBER_OF_RAYS - 1) as f32) * 2.0 - 1.0;
             let angle = transition * CONE_SPREAD;
