@@ -60,8 +60,17 @@ impl Camera {
     /// by casting a ray from the camera toward the enemy position, this function returns true
     /// if the ray did hit the enemy or if the ray hit a wall before seeing the enemy
     pub(crate) fn can_see_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> bool {
-        let ray = cast_ray(self.pos, *enemy_pos, map);
-        !ray.hit
+        // vector from camera to enemy, and the true length
+        let to_enemy = *enemy_pos - self.pos;
+        let enemy_dist = to_enemy.length();
+        //the direction of the vector
+        let dir = to_enemy.normalize_or_zero();
+        // casting a ray toward the enemy
+        let ray = cast_ray(self.pos, dir, map);
+        // it can see if
+        // 1: no hit ( prob never )
+        // 2: first wall hit is farther than enemy ( so throught it )
+        !ray.hit || ray.distance > enemy_dist
     }
 }
 #[cfg(test)]
