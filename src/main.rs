@@ -9,6 +9,7 @@ mod ray;
 mod renderer3d;
 mod test;
 
+use crate::enemy::EnemyType;
 use camera::Camera;
 use enemy::Enemy;
 use game_state::GameState;
@@ -27,7 +28,7 @@ async fn main() {
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(PLAYER_STARTING_POINT, PLAYER_STARTING_LOOKING_DIRECTION);
     //this ennemy is for testing purpose todo remove and find a way to implement it automatically
-    let mut enemy: Enemy = Enemy::new(ENEMY_STARTING_POINT, Vec2::new(1.0, 0.0));
+    let mut enemy: Enemy = Enemy::new(ENEMY_STARTING_POINT, Vec2::new(1.0, 0.0), EnemyType::Lurker);
     let mut camera: Camera = Camera::new();
     loop {
         let delta_time = get_frame_time();

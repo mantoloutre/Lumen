@@ -1,8 +1,19 @@
 use crate::map::GameMap;
 use crate::player::Player;
+use crate::ray::cast_ray;
 use crate::{offset, scale};
 use macroquad::prelude::*;
 
+pub(crate) enum EnemyType {
+    /// the lurker basically freeze at lights ( im not sure how i wanna do it)
+    Lurker,
+    /// suicide enemy, get as close as it can do you and explode on u ( idk if i wanna do
+    /// explosion )
+    Moth,
+    /// this one will prob like come to u, steal a lil of ur lumens and light, and
+    /// then run, leaving a light trail behind him
+    LightThief,
+}
 pub(crate) struct Enemy {
     ///position in tiles
     pub(crate) pos: Vec2,
@@ -10,14 +21,31 @@ pub(crate) struct Enemy {
     dir: Vec2,
     ///the radius of the enemy
     radius: f32,
+    /// the hp
+    hp: u32,
+    /// the max hp
+    max_hp: u32,
 }
 impl Enemy {
     pub(crate) const ENEMY_SPEED: f32 = 3.0;
-    pub(crate) fn new(pos: Vec2, dir: Vec2) -> Self {
+    /// creating a new enemy :D
+    pub(crate) fn new(pos: Vec2, dir: Vec2, enemy_type: EnemyType) -> Self {
+        /// local function to get the hp according to the enemy type
+        fn get_max_hp(enemy_type: EnemyType) -> u32 {
+            match enemy_type {
+                EnemyType::Lurker => 100,
+                EnemyType::Moth => 100,
+                EnemyType::LightThief => 100,
+            }
+        }
+        let max_hp = get_max_hp(enemy_type);
+        // we create the enemy
         Enemy {
             pos,
             dir,
             radius: 0.4,
+            hp: max_hp,
+            max_hp,
         }
     }
     /// function to update the enemy
@@ -32,6 +60,32 @@ impl Enemy {
         self.follow_player(map, player.pos);
         //now we go foward toward the player
         self.pos = self.pos + self.dir * Self::ENEMY_SPEED * delta_time;
+    }
+    /// function to take a normal hit
+    fn take_normal_hit(&mut self, damage: u32) {
+        // seeing if the enemy dies without having an error ( below 0 since the hp is unsigned )
+        if let Some(new_hp) = self.hp.checked_sub(damage) {
+            // seeing if its zero, cuz for the game 0 mean dead
+            if new_hp == 0 {
+                //TODO the enemy needs to die
+            } else {
+                self.hp = new_hp;
+            }
+        }
+    }
+
+    /// function to see if the hit touch the enemy
+    pub(crate) fn try_receive_shot(&mut self, origin: Vec2, dir: Vec2, map: &GameMap) -> bool {
+        //TODO
+        let shot = cast_ray(origin, dir, map);
+        let dist_from_wall = shot.distance;
+        let vector_toward_enemy = self.pos - origin;
+        let dist_to_enemy = vector_toward_enemy.length();
+        if dist_to_enemy < dist_from_wall {
+            self.take_normal_hit(10);
+            return true;
+        }
+        false
     }
     /// function to use the path finder to get to the player
     fn follow_player(&mut self, map: &GameMap, player_pos: Vec2) {
