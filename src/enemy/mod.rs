@@ -63,14 +63,10 @@ impl Enemy {
     }
     /// function to take a normal hit
     fn take_normal_hit(&mut self, damage: u32) {
-        // seeing if the enemy dies without having an error ( below 0 since the hp is unsigned )
-        if let Some(new_hp) = self.hp.checked_sub(damage) {
-            // seeing if its zero, cuz for the game 0 mean dead
-            if new_hp == 0 {
-                //TODO the enemy needs to die
-            } else {
-                self.hp = new_hp;
-            }
+        // removing hp and minimum 0 hp, cant go under
+        self.hp = self.hp.saturating_sub(damage);
+        if self.hp == 0 {
+            //TODO the enemy needs to die
         }
     }
 
