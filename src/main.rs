@@ -1,19 +1,21 @@
 mod camera;
 mod enemy;
+mod game_state;
 mod inventory;
 mod light;
 mod map;
-mod menu;
 mod player;
 mod ray;
 mod renderer3d;
 mod test;
 
-use crate::enemy::Enemy;
 use camera::Camera;
+use enemy::Enemy;
+use game_state::GameState;
 use macroquad::prelude::*;
 use map::GameMap;
 use player::Player;
+
 const PLAYER_STARTING_POINT: Vec2 = Vec2::new(2.5, 3.5);
 const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
 const ENEMY_STARTING_POINT: Vec2 = Vec2::new(18.0, 16.0);
@@ -21,6 +23,7 @@ const MAP_WIDTH: usize = 24;
 const MAP_HEIGHT: usize = 20;
 #[macroquad::main(window_configuration)]
 async fn main() {
+    let mut game_state: GameState = GameState::new();
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(PLAYER_STARTING_POINT, PLAYER_STARTING_LOOKING_DIRECTION);
     //this ennemy is for testing purpose todo remove and find a way to implement it automatically
@@ -28,37 +31,58 @@ async fn main() {
     let mut camera: Camera = Camera::new();
     loop {
         let delta_time = get_frame_time();
-        //updating data
-        {
-            player.update(delta_time, &map);
-            camera.follow(&player);
-            enemy.update(delta_time, &player, &map);
+        // m to open or close the menu
+        if is_key_pressed(KeyCode::M) {
+            game_state.open_or_close_main_menu();
         }
-        //updating screen
-        {
-            clear_background(Color::from(GRAY));
-            if is_key_pressed(KeyCode::Tab) {
-                player.open_or_close_minimap();
-            }
-            if player.mini_open {
-                // showing the cursor & releasing it
-                set_cursor_grab(false);
-                show_mouse(true);
-                map.draw_grid();
-                ray::ray_testing_v2(&player, &map);
-                player.draw();
-                enemy.draw();
-            } else {
-                // hiding the cursor & grabbing it
-                set_cursor_grab(true);
-                show_mouse(false);
-                renderer3d::draw_3d_view(&camera, &map, &player.lamp_radius, &enemy.pos);
-            }
+        if game_state.main_menu_open() {
+            //in case the cursor is grabbed
+            set_cursor_grab(false);
+            // in case the cursor is invisible
+            show_mouse(true);
+            game_state.draw_main_menu();
+        } else {
+            game_rendering(&map, &mut player, &mut enemy, &mut camera, delta_time).await;
         }
         next_frame().await;
     }
 }
-
+/// function to start the game
+async fn game_rendering(
+    map: &GameMap,
+    player: &mut Player,
+    enemy: &mut Enemy,
+    camera: &mut Camera,
+    delta_time: f32,
+) {
+    //updating data
+    {
+        player.update(delta_time, &map);
+        camera.follow(&player);
+        enemy.update(delta_time, &player, &map);
+    }
+    //updating screen
+    {
+        clear_background(Color::from(GRAY));
+        if is_key_pressed(KeyCode::Tab) {
+            player.open_or_close_minimap();
+        }
+        if player.mini_open {
+            // showing the cursor & releasing it
+            set_cursor_grab(false);
+            show_mouse(true);
+            map.draw_grid();
+            ray::ray_testing_v2(&player, &map);
+            player.draw();
+            enemy.draw();
+        } else {
+            // hiding the cursor & grabbing it
+            set_cursor_grab(true);
+            show_mouse(false);
+            renderer3d::draw_3d_view(&camera, &map, &player.lamp_radius, &enemy.pos);
+        }
+    }
+}
 fn window_configuration() -> Conf {
     Conf {
         window_title: "Lumen".to_owned(),
