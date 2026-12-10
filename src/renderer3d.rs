@@ -92,8 +92,13 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
             base_color.b * shade,
             1.0, // to have it mate, not transparent
         );
-        for x in 0..screen_w as usize {
-            if camera.can_see_enemy(enemy_pos, map) && onscreen.x < z_buffer[x] {
+        for x in first_x_draw_enemy..last_x_draw_enemy {
+            // making sure the buffer wont overflow
+            if x < z_buffer.len() {
+                continue;
+            }
+            // seeing if enemy is behind of in front of wall
+            if onscreen.x < z_buffer[x] {
                 draw_rectangle(x as f32, enemy_top, 1.0, enemy_height, shaded)
             }
         }
