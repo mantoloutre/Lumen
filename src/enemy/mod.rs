@@ -72,7 +72,6 @@ impl Enemy {
 
     /// function to see if the hit touch the enemy
     pub(crate) fn try_receive_shot(&mut self, origin: Vec2, dir: Vec2, map: &GameMap) -> bool {
-        //TODO
         let shot = cast_ray(origin, dir, map);
         let dist_from_wall = shot.distance;
         let vector_toward_enemy = self.pos - origin;
