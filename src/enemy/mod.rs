@@ -135,3 +135,22 @@ impl Enemy {
         draw_circle(screen_pos.x, screen_pos.y, self.radius * s, RED);
     }
 }
+#[cfg(test)]
+mod test {
+    use crate::test::*;
+    use macroquad::prelude::vec2;
+    #[test]
+    fn testing_shot() {
+        let mut e = enemy();
+        let m = map();
+        // the shot origin is down of enemy
+        let mut shot_origin = vec2(4.0, 5.0);
+        // the shot direction is up ( toward enemy )
+        let shot_dir = vec2(0.0, -1.0);
+        // we test a valid shot
+        assert!(e.try_receive_shot(shot_origin, shot_dir, &m));
+        // we test an invalid shot
+        shot_origin.x -= 1.0;
+        assert!(!e.try_receive_shot(shot_origin, shot_dir, &m));
+    }
+}
