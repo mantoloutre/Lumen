@@ -70,7 +70,7 @@ async fn game_rendering(
     {
         player.update(delta_time, map);
         camera.follow(player);
-        camera.handle_shooting(number_of_shots, map, enemy);
+        player.handle_shooting(camera, number_of_shots, map, enemy);
         enemy.update(delta_time, player, map);
     }
     //updating screen

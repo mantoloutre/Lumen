@@ -2,8 +2,8 @@ use crate::map::GameMap;
 use crate::{offset, scale};
 use macroquad::prelude::*;
 
-pub mod camera;
-
+pub(crate) mod camera;
+use camera::Camera;
 pub(crate) struct Player {
     ///size of the player ( not const ) ( in cell size )
     pub(crate) radius: f32,
@@ -29,7 +29,7 @@ impl Player {
             dir,
             mini_open: false,
             angle: 1.0, //random angle ( has to change )
-            lamp_radius: 8.0,
+            lamp_radius: 6.0,
         }
     }
     /// function to open or close the minimap by setting
@@ -72,6 +72,37 @@ impl Player {
             }
         }
         dir
+    }
+    /// handles the shooting
+    pub(crate) fn handle_shooting(
+        &self,
+        camera: &Camera,
+        nbs: &mut i32,
+        map: &GameMap,
+        enemy: &mut crate::Enemy,
+    ) {
+        //TODO do a timer to limit fire rate
+
+        // if isn't holding left mouse button, then isn't shooting
+        if !is_mouse_button_down(MouseButton::Left) {
+            return;
+        }
+        let (can_see, dir) = camera.can_see_enemy(&enemy.pos, map);
+        // we dont do nothing if the player cant see the enemy
+        // TODO later on, maybe still do like a visual change that the player shot?
+        if !can_see {
+            return;
+        }
+        // can the camera see the enemy
+        let shot = enemy.try_receive_shot(self.pos, self.dir, map);
+        if shot {
+            // we add one to shot counter
+            *nbs += 1;
+            // we print it
+            println!("shot number : {}", nbs);
+            // print the health too
+            println!("enemy health : {}", enemy.hp);
+        }
     }
     /// function to be able to move the camera around
     fn input_good_looking_direction(&mut self) {

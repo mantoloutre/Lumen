@@ -1,4 +1,10 @@
-use crate::Player;
+//! the camera is the 3d view for the player.
+//!
+//! It's job is to hold information only meant for the graphic view.
+//!
+//! The rest of the information for the actual data, should be in the player/mod.rs file
+
+use super::Player;
 use crate::ray::cast_ray;
 use crate::{GameMap, scale};
 use macroquad::prelude::*;
@@ -85,31 +91,6 @@ impl Camera {
         let enemy_dist = to_enemy.length();
         //the direction of the vector
         (to_enemy.normalize_or_zero(), enemy_dist)
-    }
-    /// handles the shooting
-    pub(crate) fn handle_shooting(&self, nbs: &mut i32, map: &GameMap, enemy: &mut crate::Enemy) {
-        //TODO do a timer to limit fire rate
-
-        // if isn't holding left mouse button, then isn't shooting
-        if !is_mouse_button_down(MouseButton::Left) {
-            return;
-        }
-        let (can_see, dir) = self.can_see_enemy(&enemy.pos, map);
-        // we dont do nothing if the player cant see the enemy
-        // TODO later on, maybe still do like a visual change that the player shot?
-        if !can_see {
-            return;
-        }
-        // can the camera see the enemy
-        let shot = enemy.try_receive_shot(self.pos, self.dir, map);
-        if shot {
-            // we add one to shot counter
-            *nbs += 1;
-            // we print it
-            println!("shot number : {}", nbs);
-            // print the health too
-            println!("enemy health : {}", enemy.hp);
-        }
     }
 }
 #[cfg(test)]
