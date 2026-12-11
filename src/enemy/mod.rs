@@ -69,7 +69,16 @@ impl Enemy {
             //TODO the enemy needs to die
         }
     }
+    /*
+    pub(crate) fn is_enemy_there(&self,pos: Vec2, map: &GameMap) -> bool {
+        //TODO
+        let pos = self.pos;
+        let enemy_hitbox_corners = [
+            vec2(pos.)
+        ]
+    }
 
+     */
     /// function to see if the hit touch the enemy
     pub(crate) fn try_receive_shot(&mut self, origin: Vec2, dir: Vec2, map: &GameMap) -> bool {
         let shot = cast_ray(origin, dir, map);

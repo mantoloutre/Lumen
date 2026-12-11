@@ -130,6 +130,7 @@ impl GameMap {
     pub(crate) fn is_wall_at(&self, world_x: f32, world_y: f32) -> bool {
         let tx = world_x as i32;
         let ty = world_y as i32;
+        // if it's out of bound
         if tx < 0 || ty < 0 || tx >= self.width as i32 || ty >= self.height as i32 {
             return false;
         }

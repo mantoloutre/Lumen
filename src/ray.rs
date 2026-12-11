@@ -74,6 +74,20 @@ pub(crate) fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
         }
     }
 }
+pub(crate) fn cast_ray_toward_touch_enemy(origin: Vec2, dir: Vec2, map: &Gamemap) -> {
+    /// the steps to move foward
+    const STEP: f32 = 0.05;
+    // the player tile
+    let mut pt = origin;
+    let mut dist = 0.0;
+
+    // going forward until we touch enemy
+    loop {
+        dist += STEP;
+        pt += dir * STEP;
+        ìf
+    }
+}
 /// this function is to show the rays ( the general location the player is looking at)
 /// in the minimap
 pub(crate) fn ray_testing_v2(player: &Player, map: &GameMap) {
