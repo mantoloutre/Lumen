@@ -58,14 +58,14 @@ impl Camera {
         vec2(depth, side)
     }
     /// by casting a ray from the camera toward the enemy position, this function returns true
-    /// if the ray did hit the enemy or if the ray hit a wall before seeing the enemy
+    /// if the ray did hit the enemy or false if the ray hit a wall before seeing the enemy
     ///
     /// # returns
     ///
     /// 1. can the camera see the enemy
     /// 2. the direction from camera to enemy
     /// 3. the distance from camera to enemy
-    pub(crate) fn can_see_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> (bool, Vec2, f32) {
+    pub(crate) fn can_see_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> (bool, Vec2) {
         // the dir & dist to the enemy
         let (dir, enemy_dist) = self.get_to_enemy(enemy_pos, map);
         // casting a ray toward the enemy
@@ -73,7 +73,7 @@ impl Camera {
         // it can see if
         // 1: no hit ( prob never )
         // 2: first wall hit is farther than enemy ( so through it )
-        (!ray.hit || ray.distance > enemy_dist, dir, enemy_dist)
+        (!ray.hit || ray.distance > enemy_dist, dir)
     }
     /// function that returns two useful things :
     ///
@@ -87,14 +87,14 @@ impl Camera {
         (to_enemy.normalize_or_zero(), enemy_dist)
     }
     /// handles the shooting
-    pub(crate) fn handle_shooting(&self, map: &GameMap, enemy: &mut crate::Enemy) {
+    pub(crate) fn handle_shooting(&self, nbs: &mut i32, map: &GameMap, enemy: &mut crate::Enemy) {
         //TODO do a timer to limit fire rate
 
         // if isn't holding left mouse button, then isn't shooting
         if !is_mouse_button_down(MouseButton::Left) {
             return;
         }
-        let (can_see, dir, dist) = self.can_see_enemy(&enemy.pos, map);
+        let (can_see, dir) = self.can_see_enemy(&enemy.pos, map);
         // we dont do nothing if the player cant see the enemy
         // TODO later on, maybe still do like a visual change that the player shot?
         if !can_see {
@@ -103,7 +103,12 @@ impl Camera {
         // can the camera see the enemy
         let shot = enemy.try_receive_shot(self.pos, self.dir, dir, map);
         if shot {
-            println!("shot!");
+            // we add one to shot counter
+            *nbs += 1;
+            // we print it
+            println!("shot number : {}", nbs);
+            // print the health too
+            println!("enemy health : {}", enemy.hp);
         }
     }
 }

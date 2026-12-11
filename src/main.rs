@@ -24,6 +24,8 @@ const MAP_WIDTH: usize = 24;
 const MAP_HEIGHT: usize = 20;
 #[macroquad::main(window_configuration)]
 async fn main() {
+    // only for testing todo remove when done :D
+    let mut number_of_shot = 0;
     let mut game_state: GameState = GameState::new();
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(PLAYER_STARTING_POINT, PLAYER_STARTING_LOOKING_DIRECTION);
@@ -43,7 +45,15 @@ async fn main() {
             show_mouse(true);
             game_state.draw_main_menu();
         } else {
-            game_rendering(&map, &mut player, &mut enemy, &mut camera, delta_time).await;
+            game_rendering(
+                &map,
+                &mut player,
+                &mut enemy,
+                &mut camera,
+                delta_time,
+                &mut number_of_shot,
+            )
+            .await;
         }
         next_frame().await;
     }
@@ -55,12 +65,13 @@ async fn game_rendering(
     enemy: &mut Enemy,
     camera: &mut Camera,
     delta_time: f32,
+    number_of_shots: &mut i32, //TODO remove when done testing :D
 ) {
     //updating data
     {
         player.update(delta_time, map);
         camera.follow(player);
-        camera.handle_shooting(map, enemy);
+        camera.handle_shooting(number_of_shots, map, enemy);
         enemy.update(delta_time, player, map);
     }
     //updating screen

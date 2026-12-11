@@ -22,7 +22,7 @@ pub(crate) struct Enemy {
     ///the radius of the enemy
     radius: f32,
     /// the hp
-    hp: u32,
+    pub(crate) hp: u32,
     /// the max hp
     max_hp: u32,
 }
@@ -69,16 +69,6 @@ impl Enemy {
             //TODO the enemy needs to die
         }
     }
-    /*
-    pub(crate) fn is_enemy_there(&self,pos: Vec2, map: &GameMap) -> bool {
-        //TODO
-        let pos = self.pos;
-        let enemy_hitbox_corners = [
-            vec2(pos.)
-        ]
-    }
-
-     */
     /// function to see if the hit touch the enemy
     pub(crate) fn try_receive_shot(
         &mut self,
@@ -90,6 +80,12 @@ impl Enemy {
         let shot = cast_ray(origin, dir, map);
         let dist_from_wall = shot.distance;
         let vector_toward_enemy = self.pos - origin;
+        // forgot to test the "in front" condition for the shot to register
+        let in_front = vector_toward_enemy.x * dir.x - vector_toward_enemy.y * dir.y;
+        //return false if its not in fron
+        if in_front >= 0.0 {
+            return false;
+        }
         //calculate the space between center of enemy & shot ( in cells )
         let dist_between = vector_toward_enemy.x * dir.y - vector_toward_enemy.y * dir.x;
         //is the space within the radius of the enemy
