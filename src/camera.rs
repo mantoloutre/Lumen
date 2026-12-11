@@ -72,6 +72,15 @@ impl Camera {
         // 2: first wall hit is farther than enemy ( so throught it )
         !ray.hit || ray.distance > enemy_dist
     }
+    /// handles the shooting
+    pub(crate) fn handle_shooting(&self, map: &GameMap, enemy: &mut crate::Enemy) {
+        if is_mouse_button_pressed(MouseButton::Left) {
+            let shot = enemy.try_receive_shot(self.pos, self.dir, map);
+            if shot {
+                println!("shot!");
+            }
+        }
+    }
 }
 #[cfg(test)]
 mod test {

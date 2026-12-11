@@ -84,14 +84,24 @@ impl Player {
             self.dir = vec2(self.angle.cos(), self.angle.sin());
         }
     }
-    ///update the player and everything associate to the player
+    ///update the player movement and stuff like that
     pub(crate) fn update(&mut self, delta_time: f32, map: &GameMap) {
-        let moving_direction: Vec2 = Self::input_moving_direction(self);
+        let moving_direction: Vec2 = self.input_moving_direction();
         //modify where he's looking at
         self.input_good_looking_direction();
         let move_direction = moving_direction.normalize_or_zero();
         let wanted_position = self.pos + move_direction * Self::PLAYER_SPEED * delta_time;
         self.try_moving(map, wanted_position);
+    }
+
+    /// function to draw the aiming square for the player
+    pub(crate) fn draw_aiming_square(&self) {
+        // this is to draw the aiming dot
+        let dot_width = 5.0;
+        let dot_height = 5.0;
+        let pos_x = (screen_width() - dot_width) / 2.0;
+        let pos_y = (screen_height() - dot_height) / 2.0;
+        draw_rectangle(pos_x, pos_y, dot_width, dot_height, BLUE);
     }
     ///function to draw the player & where he's looking
     ///
@@ -131,7 +141,7 @@ impl Player {
         } else {
             //either - or +
             let side = distance_x.signum() * rad;
-            Self::verify_corner(
+            self.verify_corner(
                 map,
                 (position.x + side, self.pos.y - rad), // top corner
                 (position.x + side, self.pos.y + rad), // bottom corner
@@ -146,7 +156,7 @@ impl Player {
             false
         } else {
             let side = distance_y.signum() * rad;
-            Self::verify_corner(
+            self.verify_corner(
                 map,
                 (corrected_x - rad, position.y + side), // left corner
                 (corrected_x + rad, position.y + side), // right corner
@@ -154,7 +164,7 @@ impl Player {
         };
         (blocked_x, blocked_y)
     }
-    fn verify_corner(map: &GameMap, corner1: (f32, f32), corner2: (f32, f32)) -> bool {
+    fn verify_corner(&self, map: &GameMap, corner1: (f32, f32), corner2: (f32, f32)) -> bool {
         map.is_wall_at(corner1.0, corner1.1) || map.is_wall_at(corner2.0, corner2.1)
     }
     ///function to draw the player
@@ -162,7 +172,7 @@ impl Player {
         let s = scale();
         let offset = offset();
         let screen = self.pos * s + offset;
-        draw_circle(screen.x, screen.y, self.radius * s, BLUE)
+        draw_circle(screen.x, screen.y, self.radius * s, BLUE);
     }
     ///function to draw the red line of where the
     /// player is facing

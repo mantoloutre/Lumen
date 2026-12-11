@@ -58,9 +58,10 @@ async fn game_rendering(
 ) {
     //updating data
     {
-        player.update(delta_time, &map);
-        camera.follow(&player);
-        enemy.update(delta_time, &player, &map);
+        player.update(delta_time, map);
+        camera.follow(player);
+        camera.handle_shooting(map, enemy);
+        enemy.update(delta_time, player, map);
     }
     //updating screen
     {
@@ -73,14 +74,15 @@ async fn game_rendering(
             set_cursor_grab(false);
             show_mouse(true);
             map.draw_grid();
-            ray::ray_testing_v2(&player, &map);
+            ray::ray_testing_v2(player, &map);
             player.draw();
             enemy.draw();
         } else {
             // hiding the cursor & grabbing it
             set_cursor_grab(true);
             show_mouse(false);
-            renderer3d::draw_3d_view(&camera, &map, &player.lamp_radius, &enemy.pos);
+            renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy.pos);
+            player.draw_aiming_square();
         }
     }
 }
