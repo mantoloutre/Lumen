@@ -5,11 +5,10 @@
 //!
 //! yeet ( I had to mb )
 
-use crate::camera::Camera;
-use crate::enemy::Enemy;
 use crate::map::GameMap;
+use crate::player::camera::Camera;
 use crate::ray;
-use macroquad::color::{BLACK, Color, RED};
+use macroquad::color::{BLACK, Color};
 use macroquad::prelude::{Vec2, draw_rectangle, screen_height, screen_width};
 
 /// function to draw the view in 3d :D

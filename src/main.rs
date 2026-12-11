@@ -1,4 +1,3 @@
-mod camera;
 mod enemy;
 mod game_state;
 mod inventory;
@@ -10,12 +9,12 @@ mod renderer3d;
 mod test;
 
 use crate::enemy::EnemyType;
-use camera::Camera;
 use enemy::Enemy;
 use game_state::GameState;
 use macroquad::prelude::*;
 use map::GameMap;
 use player::Player;
+use player::camera::Camera;
 
 const PLAYER_STARTING_POINT: Vec2 = Vec2::new(2.5, 3.5);
 const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);

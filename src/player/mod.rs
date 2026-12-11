@@ -1,6 +1,9 @@
 use crate::map::GameMap;
 use crate::{offset, scale};
 use macroquad::prelude::*;
+
+pub mod camera;
+
 pub(crate) struct Player {
     ///size of the player ( not const ) ( in cell size )
     pub(crate) radius: f32,
