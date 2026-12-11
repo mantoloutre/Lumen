@@ -59,26 +59,51 @@ impl Camera {
     }
     /// by casting a ray from the camera toward the enemy position, this function returns true
     /// if the ray did hit the enemy or if the ray hit a wall before seeing the enemy
-    pub(crate) fn can_see_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> bool {
-        // vector from camera to enemy, and the true length
-        let to_enemy = *enemy_pos - self.pos;
-        let enemy_dist = to_enemy.length();
-        //the direction of the vector
-        let dir = to_enemy.normalize_or_zero();
+    ///
+    /// # returns
+    ///
+    /// 1. can the camera see the enemy
+    /// 2. the direction from camera to enemy
+    /// 3. the distance from camera to enemy
+    pub(crate) fn can_see_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> (bool, Vec2, f32) {
+        // the dir & dist to the enemy
+        let (dir, enemy_dist) = self.get_to_enemy(enemy_pos, map);
         // casting a ray toward the enemy
         let ray = cast_ray(self.pos, dir, map);
         // it can see if
         // 1: no hit ( prob never )
-        // 2: first wall hit is farther than enemy ( so throught it )
-        !ray.hit || ray.distance > enemy_dist
+        // 2: first wall hit is farther than enemy ( so through it )
+        (!ray.hit || ray.distance > enemy_dist, dir, enemy_dist)
+    }
+    /// function that returns two useful things :
+    ///
+    /// 1. the direction from the camera to the enemy ( Vec2 )
+    /// 2. the distance from the camera to the enemy ( f32 )
+    fn get_to_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> (Vec2, f32) {
+        // the vector from the camera to the enemy, and it's true length
+        let to_enemy = *enemy_pos - self.pos;
+        let enemy_dist = to_enemy.length();
+        //the direction of the vector
+        (to_enemy.normalize_or_zero(), enemy_dist)
     }
     /// handles the shooting
     pub(crate) fn handle_shooting(&self, map: &GameMap, enemy: &mut crate::Enemy) {
-        if is_mouse_button_pressed(MouseButton::Left) {
-            let shot = enemy.try_receive_shot(self.pos, self.dir, map);
-            if shot {
-                println!("shot!");
-            }
+        //TODO do a timer to limit fire rate
+
+        // if isn't holding left mouse button, then isn't shooting
+        if !is_mouse_button_down(MouseButton::Left) {
+            return;
+        }
+        let (can_see, dir, dist) = self.can_see_enemy(&enemy.pos, map);
+        // we dont do nothing if the player cant see the enemy
+        // TODO later on, maybe still do like a visual change that the player shot?
+        if !can_see {
+            return;
+        }
+        // can the camera see the enemy
+        let shot = enemy.try_receive_shot(self.pos, self.dir, dir, map);
+        if shot {
+            println!("shot!");
         }
     }
 }
@@ -109,8 +134,8 @@ mod test {
         let c = camera(&p);
         let close_enemy_pos = Vec2::new(5.0, 3.5);
         // the player is not supposed to see the enemy in the begining
-        assert!(!c.can_see_enemy(&ENEMY_STARTING_POINT, &m));
+        assert!(!c.can_see_enemy(&ENEMY_STARTING_POINT, &m).0);
         // can the player see the enemy in the same room
-        assert!(c.can_see_enemy(&close_enemy_pos, &m));
+        assert!(c.can_see_enemy(&close_enemy_pos, &m).0);
     }
 }

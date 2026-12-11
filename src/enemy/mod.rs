@@ -80,12 +80,22 @@ impl Enemy {
 
      */
     /// function to see if the hit touch the enemy
-    pub(crate) fn try_receive_shot(&mut self, origin: Vec2, dir: Vec2, map: &GameMap) -> bool {
+    pub(crate) fn try_receive_shot(
+        &mut self,
+        origin: Vec2,
+        dir: Vec2,
+        good_dir: Vec2,
+        map: &GameMap,
+    ) -> bool {
         let shot = cast_ray(origin, dir, map);
         let dist_from_wall = shot.distance;
         let vector_toward_enemy = self.pos - origin;
+        //calculate the space between center of enemy & shot ( in cells )
+        let dist_between = vector_toward_enemy.x * dir.y - vector_toward_enemy.y * dir.x;
+        //is the space within the radius of the enemy
+        let touched = dist_between <= self.radius;
         let dist_to_enemy = vector_toward_enemy.length();
-        if dist_to_enemy < dist_from_wall {
+        if dist_to_enemy < dist_from_wall && touched {
             self.take_normal_hit(10);
             return true;
         }
@@ -156,10 +166,12 @@ mod test {
         let mut shot_origin = vec2(4.0, 5.0);
         // the shot direction is up ( toward enemy )
         let shot_dir = vec2(0.0, -1.0);
+        // the good direction
+        let shot_good_dir = vec2(0.0, -1.0);
         // we test a valid shot
-        assert!(e.try_receive_shot(shot_origin, shot_dir, &m));
+        assert!(e.try_receive_shot(shot_origin, shot_dir, shot_good_dir, &m));
         // we test an invalid shot
         shot_origin.x -= 1.0;
-        assert!(!e.try_receive_shot(shot_origin, shot_dir, &m));
+        assert!(!e.try_receive_shot(shot_origin, shot_dir, shot_good_dir, &m));
     }
 }
