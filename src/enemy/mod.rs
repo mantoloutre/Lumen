@@ -106,13 +106,13 @@ impl Enemy {
             return false;
         }
         // the gap between the shot line and the enemy center
-        let gap = (vector_toward_enemy.x * dir.y - vector_toward_enemy.y * dir.x);
+        let gap = (vector_toward_enemy.x * dir.y - vector_toward_enemy.y * dir.x).abs();
         // if the shot passes next to the enemy then it misses
         if gap > self.radius {
             return false;
         }
         // we need to check where the shot line enter the enemy circle
-        let half_chord = (self.radius * self.radius - gap * gap).sqrt();
+        let half_chord = (self.radius.powi(2) - gap.powi(2)).sqrt();
         let entry_distance = dist_al_shot - half_chord;
         // we check for walls
         let shot = cast_ray(origin, dir, map);
