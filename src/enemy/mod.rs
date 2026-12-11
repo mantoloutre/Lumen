@@ -70,7 +70,7 @@ impl Enemy {
         }
     }
     /// function to see if the hit touch the enemy
-    pub(crate) fn try_receive_shot(
+    pub(crate) fn try_receive_shot_v1(
         &mut self,
         origin: Vec2,
         dir: Vec2,
@@ -81,7 +81,7 @@ impl Enemy {
         let dist_from_wall = shot.distance;
         let vector_toward_enemy = self.pos - origin;
         // forgot to test the "in front" condition for the shot to register
-        let in_front = vector_toward_enemy.x * dir.x - vector_toward_enemy.y * dir.y;
+        let in_front = vector_toward_enemy.x * dir.x + vector_toward_enemy.y * dir.y;
         //return false if its not in fron
         if in_front >= 0.0 {
             return false;
@@ -92,6 +92,41 @@ impl Enemy {
         let touched = dist_between <= self.radius;
         let dist_to_enemy = vector_toward_enemy.length();
         if dist_to_enemy < dist_from_wall && touched {
+            self.take_normal_hit(10);
+            return true;
+        }
+        false
+    }
+    pub(crate) fn try_receive_shot(&mut self, origin: Vec2, dir: Vec2, map: &GameMap) -> bool {
+        let vector_toward_enemy = self.pos - origin;
+        // how far along the shot line the enemy is
+        let dist_al_shot = vector_toward_enemy.x * dir.x + vector_toward_enemy.y * dir.y;
+        // we return false if ennemy  is behind the player
+        if dist_al_shot < 0.0 {
+            return false;
+        }
+        // the gap between the shot line and the enemy center
+        let gap = (vector_toward_enemy.x * dir.y - vector_toward_enemy.y * dir.x);
+        // if the shot passes next to the enemy then it misses
+        if gap > self.radius {
+            return false;
+        }
+        // we need to check where the shot line enter the enemy circle
+        let half_chord = (self.radius * self.radius - gap * gap).sqrt();
+        let entry_distance = dist_al_shot - half_chord;
+        // we check for walls
+        let shot = cast_ray(origin, dir, map);
+        // if there is no wall ( unlikely since i usually put walls all around the map )
+        // but in case i decide do change that later ill still check for it
+        let dist_from_wall = if shot.hit {
+            // if hit then its the distance
+            shot.distance
+        } else {
+            // if no hit then to infinity and beyond :D!!!
+            f32::INFINITY
+        };
+        // then we verify that the enemy is infront of the wall
+        if entry_distance < dist_from_wall {
             self.take_normal_hit(10);
             return true;
         }
@@ -162,12 +197,10 @@ mod test {
         let mut shot_origin = vec2(4.0, 5.0);
         // the shot direction is up ( toward enemy )
         let shot_dir = vec2(0.0, -1.0);
-        // the good direction
-        let shot_good_dir = vec2(0.0, -1.0);
         // we test a valid shot
-        assert!(e.try_receive_shot(shot_origin, shot_dir, shot_good_dir, &m));
+        assert!(e.try_receive_shot(shot_origin, shot_dir, &m));
         // we test an invalid shot
         shot_origin.x -= 1.0;
-        assert!(!e.try_receive_shot(shot_origin, shot_dir, shot_good_dir, &m));
+        assert!(!e.try_receive_shot(shot_origin, shot_dir, &m));
     }
 }

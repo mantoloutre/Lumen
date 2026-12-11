@@ -101,7 +101,7 @@ impl Camera {
             return;
         }
         // can the camera see the enemy
-        let shot = enemy.try_receive_shot(self.pos, self.dir, dir, map);
+        let shot = enemy.try_receive_shot(self.pos, self.dir, map);
         if shot {
             // we add one to shot counter
             *nbs += 1;
