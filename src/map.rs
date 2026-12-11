@@ -131,7 +131,7 @@ impl GameMap {
         let tx = world_x as i32;
         let ty = world_y as i32;
         if tx < 0 || ty < 0 || tx >= self.width as i32 || ty >= self.height as i32 {
-            return true;
+            return false;
         }
         self.tiles[ty as usize][tx as usize] == GameMap::WALL
     }
