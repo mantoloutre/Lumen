@@ -5,9 +5,9 @@ with [macroquad](http://macroquad.rs), built around one idea: **light is everyth
 your health, lumens are your currency and the only one thing that's out there trying to get you is
 darkness :3.
 
-It's very much early days for the game. It runs, you can move, and the raycaster casts
-rays... <br>
-That's about it...
+It's very much early days for the game. There a 2d/3d view, a red square that follows you, you move,
+shoot and that's pretty much it.
+
 > Everything else is in the TODO list where it belongs this early in developement O-O
 
 ## what it looks like so far
@@ -18,7 +18,8 @@ That's about it...
 
 - wasd / arrow key moving (the classic )
 - mouse aiming (also the classic) (only works in 3d view)
-- tab to switch from 3d view to the minimap view
+- tab button to switch from 3d view to the minimap view
+- left-click to shoot (only in 3d view )
 
 ## the idea behind it
 
@@ -42,7 +43,7 @@ It was not tested on a virtual machine so I cannot guarantee it works on a virtu
 4. accept that I did not pay to sign the .exe so it’s not verified and the author is unknown even if
    I'm the author
 5. enjoy the game!!!
-6. stars this repo if you want to see the development :DDD
+6. star this repo if you want to see the development :DDD
 
 ## Linux
 
@@ -50,11 +51,11 @@ It was not tested on a virtual machine so I cannot guarantee it works on a virtu
     - libX11 and libXi (X11 windowing and XInput; works on Wayland via XWayland)
     - libGL (Mesa or proprietary GPU OpenGL drivers)
     - libasound (ALSA audio)
-3. download the latest released .tar.gz folder
-4. extract the executable file inside
-5. run the executable file
-6. enjoy!!!
-7. star this repo if you want to see the development :DDD
+2. download the latest released .tar.gz folder
+3. extract the executable file inside
+4. run the executable file
+5. enjoy!!!
+6. star this repo if you want to see the development :DDD
 
 ---
 
