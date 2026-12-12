@@ -19,16 +19,15 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
     let half_size = AIMING_SQUARE_SIZE / 2.0;
     // defining the corners of the aiming square
     let top_left_inside = vec2((center_x - half_size) - 2.0, (center_y - half_size) - 2.0);
-    let top_right_inside = vec2((center_x + half_size) - 2.0, (center_y - half_size) - 2.0);
-    let bottom_left_inside = vec2((center_x - half_size) - 2.0, (center_y + half_size) - 2.0);
-    let bottom_right_inside = vec2((center_x + half_size) - 2.0, (center_y + half_size) - 2.0);
+    let top_right_inside = vec2((center_x + half_size) + 2.0, (center_y - half_size) - 2.0);
+    let bottom_left_inside = vec2((center_x - half_size) - 2.0, (center_y + half_size) + 2.0);
+    let bottom_right_inside = vec2((center_x + half_size) + 2.0, (center_y + half_size) + 2.0);
     // defining the outside of the line
     //drawing the lines
-    let half_p_three = half_size + 3.0;
-    let top_left_outside = vec2(center_x - half_p_three, center_y - half_p_three);
-    let top_right_outside = vec2(center_x + half_p_three, center_y - half_p_three);
-    let bottom_left_outside = vec2(center_x - half_p_three, center_y + half_p_three);
-    let bottom_right_outside = vec2(center_x + half_p_three, center_y + half_p_three);
+    let top_left_outside = vec2((center_x - half_size) - 5.0, (center_y - half_size) - 5.0);
+    let top_right_outside = vec2((center_x + half_size) + 5.0, (center_y - half_size) - 5.0);
+    let bottom_left_outside = vec2((center_x - half_size) - 5.0, (center_y + half_size) + 5.0);
+    let bottom_right_outside = vec2((center_x + half_size) + 5.0, (center_y + half_size) + 5.0);
     draw_line(
         top_left_outside.x,
         top_left_outside.y,
