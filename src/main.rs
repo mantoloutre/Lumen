@@ -1,5 +1,6 @@
 mod enemy;
 mod game_state;
+mod hud;
 mod inventory;
 mod light;
 mod map;
@@ -7,7 +8,6 @@ mod player;
 mod ray;
 mod renderer3d;
 mod test;
-mod hud;
 
 use crate::enemy::EnemyType;
 use enemy::Enemy;
@@ -94,6 +94,7 @@ async fn game_rendering(
             show_mouse(false);
             renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy.pos);
             hud::draw_aiming_square();
+            hud::draw_hit_markers(player.hit_marker_timer)
         }
     }
 }

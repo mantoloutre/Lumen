@@ -136,7 +136,11 @@ impl Player {
             self.dir = vec2(self.angle.cos(), self.angle.sin());
         }
     }
-    ///update the player movement and stuff like that
+    /// function to update stuff about the player.
+    ///
+    /// - handles the moving
+    /// - handles the looking direction
+    /// - if applicable, reduce the hit_marker_timer so it can eventually disappear
     pub(crate) fn update(&mut self, delta_time: f32, map: &GameMap) {
         let moving_direction: Vec2 = self.input_moving_direction();
         //modify where he's looking at
@@ -144,6 +148,8 @@ impl Player {
         let move_direction = moving_direction.normalize_or_zero();
         let wanted_position = self.pos + move_direction * Self::PLAYER_SPEED * delta_time;
         self.try_moving(map, wanted_position);
+        // reduce the hit marker duration so it can eventually disappear
+        self.hit_marker_timer = (self.hit_marker_timer - delta_time).max(0.0);
     }
 
     ///function to see if a move is legal or not.
@@ -161,7 +167,11 @@ impl Player {
             self.pos.y = wp.y;
         }
     }
-    ///check if a move would happen, if it would hit a wall or not
+    /// function to check if, with the direction the player is going toward, would it go through the
+    /// wall. If the answer is yes, it's going to return either false or true for each axis the player
+    /// is moving toward.
+    ///
+    /// the reason it's like that is because instead of stopping, the player will slide on the wall.
     fn collide_at(&self, map: &GameMap, position: Vec2) -> (bool, bool) {
         let rad = self.radius;
         let distance_x = position.x - self.pos.x;

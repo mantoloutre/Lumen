@@ -8,9 +8,11 @@ pub(crate) fn draw_aiming_square() {
     draw_rectangle(pos_x, pos_y, AIMING_SQUARE_SIZE, AIMING_SQUARE_SIZE, BLUE);
 }
 /// function to draw a hit marker
-pub(crate) fn draw_hit_markers(hit_marker_timer: &mut f32, delta_time: f32) {
+pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
     //verifying if we need to draw it
-
+    if hit_marker_timer == 0.0 {
+        return;
+    }
     // the center variables
     let center_x = screen_width() / 2.0;
     let center_y = screen_height() / 2.0;
