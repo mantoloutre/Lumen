@@ -19,9 +19,12 @@ pub(crate) struct Player {
     pub(crate) lamp_radius: f32,
     //lamp: f32, // for the health // TODO
     //lumens: f32 // for economy //TODO
+    /// this is the fire rate of the player
+    pub(crate) shot_timer: f32,
 }
 impl Player {
     pub(crate) const PLAYER_SPEED: f32 = 4.0;
+    pub(crate) const SHOT_COOLDOWN: f32 = 0.5;
     pub(crate) fn new(pos: Vec2, dir: Vec2) -> Self {
         Player {
             radius: 0.4,
@@ -30,6 +33,7 @@ impl Player {
             mini_open: false,
             angle: 1.0, //random angle ( has to change )
             lamp_radius: 6.0,
+            shot_timer: Self::SHOT_COOLDOWN,
         }
     }
     /// function to open or close the minimap by setting
@@ -75,18 +79,25 @@ impl Player {
     }
     /// handles the shooting
     pub(crate) fn handle_shooting(
-        &self,
+        &mut self,
         camera: &Camera,
         nbs: &mut i32,
         map: &GameMap,
         enemy: &mut crate::Enemy,
+        delta_time: f32,
     ) {
-        //TODO do a timer to limit fire rate
-
-        // if isn't holding left mouse button, then isn't shooting
+        //verify if the player is shooting or trying to shoot
         if !is_mouse_button_down(MouseButton::Left) {
             return;
         }
+        // update the timer
+        self.shot_timer = (self.shot_timer - delta_time).max(0.0);
+        // verify if the player can shoot
+        if self.shot_timer > 0.0 {
+            return;
+        }
+        // reset the timer
+        self.shot_timer = Self::SHOT_COOLDOWN;
         let (can_see, dir) = camera.can_see_enemy(&enemy.pos, map);
         // we dont do nothing if the player cant see the enemy
         // TODO later on, maybe still do like a visual change that the player shot?

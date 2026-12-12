@@ -3,7 +3,7 @@
 //! it's going to deal with the 3d view & the shaders
 //! when I will do some
 //!
-//! yeet ( I had to mb )
+//! yeet ( I had to, mb )
 
 use crate::map::GameMap;
 use crate::player::camera::Camera;
@@ -18,10 +18,11 @@ use macroquad::prelude::{Vec2, draw_rectangle, screen_height, screen_width};
 /// - camera : the camera ( self-explanatory )
 /// - map : the map ( self-explanatory )
 /// - lamp_radius ( the lamp radius from the player )
+/// - enemy_pos ( the position of the enemy )
 pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, enemy_pos: &Vec2) {
     let screen_h = screen_height();
     let screen_w = screen_width();
-    // the z buffer is going to be useful for making the enemy not clip throught walls
+    // the z buffer is going to be useful for making the enemy not clip through walls
     let mut z_buffer: Vec<f32> = vec![0.0; screen_w as usize];
     {
         // drawing the ceiling and floor,
