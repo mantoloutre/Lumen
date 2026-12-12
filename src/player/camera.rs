@@ -71,7 +71,7 @@ impl Camera {
     /// 1. can the camera see the enemy
     /// 2. the direction from camera to enemy
     /// 3. the distance from camera to enemy
-    pub(crate) fn can_see_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> (bool, Vec2) {
+    pub(crate) fn can_see_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> bool {
         // the dir & dist to the enemy
         let (dir, enemy_dist) = self.get_to_enemy(enemy_pos, map);
         // casting a ray toward the enemy
@@ -79,7 +79,7 @@ impl Camera {
         // it can see if
         // 1: no hit ( prob never )
         // 2: first wall hit is farther than enemy ( so through it )
-        (!ray.hit || ray.distance > enemy_dist, dir)
+        (!ray.hit || ray.distance > enemy_dist)
     }
     /// function that returns two useful things :
     ///
@@ -120,8 +120,8 @@ mod test {
         let c = camera(&p);
         let close_enemy_pos = Vec2::new(5.0, 3.5);
         // the player is not supposed to see the enemy in the begining
-        assert!(!c.can_see_enemy(&ENEMY_STARTING_POINT, &m).0);
+        assert!(!c.can_see_enemy(&ENEMY_STARTING_POINT, &m));
         // can the player see the enemy in the same room
-        assert!(c.can_see_enemy(&close_enemy_pos, &m).0);
+        assert!(c.can_see_enemy(&close_enemy_pos, &m));
     }
 }

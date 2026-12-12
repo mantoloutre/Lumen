@@ -7,6 +7,7 @@ mod player;
 mod ray;
 mod renderer3d;
 mod test;
+mod hud;
 
 use crate::enemy::EnemyType;
 use enemy::Enemy;
@@ -92,7 +93,7 @@ async fn game_rendering(
             set_cursor_grab(true);
             show_mouse(false);
             renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy.pos);
-            player.draw_aiming_square();
+            hud::draw_aiming_square();
         }
     }
 }

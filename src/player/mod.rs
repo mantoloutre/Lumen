@@ -1,8 +1,9 @@
 use crate::map::GameMap;
-use crate::{offset, scale};
 use macroquad::prelude::*;
 
 pub(crate) mod camera;
+pub(crate) mod drawing;
+
 use camera::Camera;
 pub(crate) struct Player {
     ///size of the player ( not const ) ( in cell size )
@@ -21,10 +22,13 @@ pub(crate) struct Player {
     //lumens: f32 // for economy //TODO
     /// this is the fire rate of the player
     pub(crate) shot_timer: f32,
+    /// the duration of the hit marker
+    pub(crate) hit_marker_timer: f32,
 }
 impl Player {
     pub(crate) const PLAYER_SPEED: f32 = 4.0;
     pub(crate) const SHOT_COOLDOWN: f32 = 0.5;
+    pub(crate) const HIT_MARKER_DURATION: f32 = 0.15;
     pub(crate) fn new(pos: Vec2, dir: Vec2) -> Self {
         Player {
             radius: 0.4,
@@ -34,6 +38,7 @@ impl Player {
             angle: 1.0, //random angle ( has to change )
             lamp_radius: 6.0,
             shot_timer: 0.0,
+            hit_marker_timer: 0.0,
         }
     }
     /// function to open or close the minimap by setting
@@ -98,13 +103,13 @@ impl Player {
         }
         // reset the timer
         self.shot_timer = Self::SHOT_COOLDOWN;
-        let (can_see, dir) = camera.can_see_enemy(&enemy.pos, map);
+        let (can_see) = camera.can_see_enemy(&enemy.pos, map);
         // we dont do nothing if the player cant see the enemy
         // TODO later on, maybe still do like a visual change that the player shot?
+        // can the camera see the enemy
         if !can_see {
             return;
         }
-        // can the camera see the enemy
         let shot = enemy.try_receive_shot(self.pos, self.dir, map);
         if shot {
             // we add one to shot counter
@@ -113,6 +118,8 @@ impl Player {
             println!("shot number : {}", nbs);
             // print the health too
             println!("enemy health : {}", enemy.hp);
+            // we set the duration of the marker
+            self.hit_marker_timer = Self::HIT_MARKER_DURATION;
         }
     }
     /// function to be able to move the camera around
@@ -139,26 +146,6 @@ impl Player {
         self.try_moving(map, wanted_position);
     }
 
-    /// function to draw the aiming square for the player
-    pub(crate) fn draw_aiming_square(&self) {
-        // this is to draw the aiming dot
-        let dot_width = 5.0;
-        let dot_height = 5.0;
-        let pos_x = (screen_width() - dot_width) / 2.0;
-        let pos_y = (screen_height() - dot_height) / 2.0;
-        draw_rectangle(pos_x, pos_y, dot_width, dot_height, BLUE);
-    }
-    ///function to draw the player & where he's looking
-    ///
-    /// if player is clicking mouse button right,
-    /// will call draw_direction_arrow() to get
-    /// the red line
-    pub(crate) fn draw(&self) {
-        self.draw_player();
-        if is_mouse_button_down(MouseButton::Right) {
-            self.draw_direction_arrow();
-        }
-    }
     ///function to see if a move is legal or not.
     ///
     /// if for exemple x direction is out of bound but y direction isn't
@@ -211,27 +198,5 @@ impl Player {
     }
     fn verify_corner(&self, map: &GameMap, corner1: (f32, f32), corner2: (f32, f32)) -> bool {
         map.is_wall_at(corner1.0, corner1.1) || map.is_wall_at(corner2.0, corner2.1)
-    }
-    ///function to draw the player
-    fn draw_player(&self) {
-        let s = scale();
-        let offset = offset();
-        let screen = self.pos * s + offset;
-        draw_circle(screen.x, screen.y, self.radius * s, BLUE);
-    }
-    ///function to draw the red line of where the
-    /// player is facing
-    fn draw_direction_arrow(&self) {
-        const ARROW_LENGTH_CELLS: f32 = 1.5;
-        let s = scale();
-        let off = offset();
-        //the start of the arrow
-        let start = self.pos * s + off;
-        //the end of the arrow
-        let tip_world = self.pos + self.dir * ARROW_LENGTH_CELLS;
-        let tip = tip_world * s + off;
-        //where the mouse actually is
-        //drawing the line
-        draw_line(start.x, start.y, tip.x, tip.y, 2.0, RED);
     }
 }
