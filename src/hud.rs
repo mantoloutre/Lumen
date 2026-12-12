@@ -34,7 +34,7 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
         top_left_inside.x,
         top_left_inside.y,
         2.0,
-        PURPLE
+        BLUE,
     );
     draw_line(
         top_right_outside.x,
@@ -42,7 +42,7 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
         top_right_inside.x,
         top_right_inside.y,
         2.0,
-        PURPLE
+        BLUE,
     );
     draw_line(
         bottom_left_outside.x,
@@ -50,7 +50,7 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
         bottom_left_inside.x,
         bottom_left_inside.y,
         2.0,
-        PURPLE
+        BLUE,
     );
     draw_line(
         bottom_right_outside.x,
@@ -58,6 +58,6 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
         bottom_right_inside.x,
         bottom_right_inside.y,
         2.0,
-        PURPLE
+        BLUE,
     );
 }

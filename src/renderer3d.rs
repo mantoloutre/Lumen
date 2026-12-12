@@ -19,7 +19,12 @@ use macroquad::prelude::{Vec2, draw_rectangle, screen_height, screen_width};
 /// - map : the map ( self-explanatory )
 /// - lamp_radius ( the lamp radius from the player )
 /// - enemy_pos ( the position of the enemy )
-pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, enemy_pos: &Vec2) {
+pub(crate) fn draw_3d_view(
+    camera: &Camera,
+    map: &GameMap,
+    lamp_radius: &f32,
+    enemy_pos_list: &Vec<Vec2>,
+) {
     let screen_h = screen_height();
     let screen_w = screen_width();
     // the z buffer is going to be useful for making the enemy not clip through walls
@@ -55,47 +60,49 @@ pub(crate) fn draw_3d_view(camera: &Camera, map: &GameMap, lamp_radius: &f32, en
     }
     // the enemy now
     {
-        // making sure enemy is in front of player
-        let onscreen = camera.get_enemy_onscreen(enemy_pos);
-        if onscreen == Vec2::ZERO {
-            // catching if the enemy is behind
-            return;
-        }
-        // the wall height at the position
-        let wall_height = screen_h / onscreen.x;
-        // the enemy height at the position ( 60% of the wall )
-        let enemy_height = wall_height * 0.6; //TODO maybe change the number?
-        // position on horizontal of the screen
-        let fov_scale = camera.plane.length();
-        let pos_x = (screen_w / 2.0) * (1.0 + onscreen.y / (onscreen.x * fov_scale));
-        // position on vertical of the screen and enemy feet need to be on the ground
-        let screen_bottom = (screen_h / 2.0) + (wall_height / 2.0);
-        // the top of the enemy
-        let enemy_top = screen_bottom - enemy_height;
-        // TODO change this ( for now its gonna be a square for testing purpose )
-        let enemy_width = enemy_height;
-        // the left position of enemy
-        let left_x = pos_x - enemy_width / 2.0;
-        // the beginning and end of the drawing
-        let first_x_draw_enemy = left_x as usize;
-        let last_x_draw_enemy = (left_x + enemy_width) as usize;
-        // color now
-        let shade = 1.0 - (onscreen.x / lamp_radius).clamp(0.0, 1.0);
-        let base_color = Color::from_rgba(255, 0, 0, 255);
-        let shaded = Color::new(
-            base_color.r * shade,
-            base_color.g * shade,
-            base_color.b * shade,
-            1.0, // to have it mate, not transparent
-        );
-        for x in first_x_draw_enemy..last_x_draw_enemy {
-            // making sure the buffer wont overflow
-            if x >= z_buffer.len() {
-                continue;
+        for enemy_pos in enemy_pos_list {
+            // making sure enemy is in front of player
+            let onscreen = camera.get_enemy_onscreen(enemy_pos);
+            if onscreen == Vec2::ZERO {
+                // catching if the enemy is behind
+                return;
             }
-            // seeing if enemy is behind of in front of wall
-            if onscreen.x < z_buffer[x] {
-                draw_rectangle(x as f32, enemy_top, 1.0, enemy_height, shaded)
+            // the wall height at the position
+            let wall_height = screen_h / onscreen.x;
+            // the enemy height at the position ( 60% of the wall )
+            let enemy_height = wall_height * 0.6; //TODO maybe change the number?
+            // position on horizontal of the screen
+            let fov_scale = camera.plane.length();
+            let pos_x = (screen_w / 2.0) * (1.0 + onscreen.y / (onscreen.x * fov_scale));
+            // position on vertical of the screen and enemy feet need to be on the ground
+            let screen_bottom = (screen_h / 2.0) + (wall_height / 2.0);
+            // the top of the enemy
+            let enemy_top = screen_bottom - enemy_height;
+            // TODO change this ( for now its gonna be a square for testing purpose )
+            let enemy_width = enemy_height;
+            // the left position of enemy
+            let left_x = pos_x - enemy_width / 2.0;
+            // the beginning and end of the drawing
+            let first_x_draw_enemy = left_x as usize;
+            let last_x_draw_enemy = (left_x + enemy_width) as usize;
+            // color now
+            let shade = 1.0 - (onscreen.x / lamp_radius).clamp(0.0, 1.0);
+            let base_color = Color::from_rgba(255, 0, 0, 255);
+            let shaded = Color::new(
+                base_color.r * shade,
+                base_color.g * shade,
+                base_color.b * shade,
+                1.0, // to have it mate, not transparent
+            );
+            for x in first_x_draw_enemy..last_x_draw_enemy {
+                // making sure the buffer wont overflow
+                if x >= z_buffer.len() {
+                    continue;
+                }
+                // seeing if enemy is behind of in front of wall
+                if onscreen.x < z_buffer[x] {
+                    draw_rectangle(x as f32, enemy_top, 1.0, enemy_height, shaded)
+                }
             }
         }
     }

@@ -31,6 +31,9 @@ async fn main() {
     let mut player: Player = Player::new(PLAYER_STARTING_POINT, PLAYER_STARTING_LOOKING_DIRECTION);
     //this ennemy is for testing purpose todo remove and find a way to implement it automatically
     let mut enemy: Enemy = Enemy::new(ENEMY_STARTING_POINT, Vec2::new(1.0, 0.0), EnemyType::Lurker);
+    // the list containing all enemy
+    let mut enemy_list: Vec<Enemy> = Vec::new();
+    enemy_list.push(enemy);
     let mut camera: Camera = Camera::new();
     loop {
         let delta_time = get_frame_time();
@@ -48,7 +51,7 @@ async fn main() {
             game_rendering(
                 &map,
                 &mut player,
-                &mut enemy,
+                &mut enemy_list,
                 &mut camera,
                 delta_time,
                 &mut number_of_shot,
@@ -62,7 +65,7 @@ async fn main() {
 async fn game_rendering(
     map: &GameMap,
     player: &mut Player,
-    enemy: &mut Enemy,
+    enemy_list: &mut Vec<Enemy>,
     camera: &mut Camera,
     delta_time: f32,
     number_of_shots: &mut i32, //TODO remove when done testing :D
@@ -71,8 +74,10 @@ async fn game_rendering(
     {
         player.update(delta_time, map);
         camera.follow(player);
-        player.handle_shooting(camera, number_of_shots, map, enemy, delta_time);
-        enemy.update(delta_time, player, map);
+        for enemy in &mut *enemy_list {
+            player.handle_shooting(camera, number_of_shots, map, enemy, delta_time);
+            enemy.update(delta_time, player, map);
+        }
     }
     //updating screen
     {
@@ -87,12 +92,18 @@ async fn game_rendering(
             map.draw_grid();
             ray::ray_testing_v2(player, &map);
             player.draw();
-            enemy.draw();
+            for enemy in enemy_list {
+                enemy.draw();
+            }
         } else {
             // hiding the cursor & grabbing it
             set_cursor_grab(true);
             show_mouse(false);
-            renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy.pos);
+            let mut enemy_pos_list: Vec<Vec2> = Vec::new();
+            for enemy in enemy_list {
+                enemy_pos_list.push(enemy.pos);
+            }
+            renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy_pos_list);
             hud::draw_aiming_square();
             hud::draw_hit_markers(player.hit_marker_timer)
         }
