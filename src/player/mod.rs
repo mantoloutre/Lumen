@@ -33,7 +33,7 @@ impl Player {
             mini_open: false,
             angle: 1.0, //random angle ( has to change )
             lamp_radius: 6.0,
-            shot_timer: Self::SHOT_COOLDOWN,
+            shot_timer: 0.0,
         }
     }
     /// function to open or close the minimap by setting
@@ -86,12 +86,12 @@ impl Player {
         enemy: &mut crate::Enemy,
         delta_time: f32,
     ) {
+        // update the timer
+        self.shot_timer = (self.shot_timer - delta_time).max(0.0);
         //verify if the player is shooting or trying to shoot
         if !is_mouse_button_down(MouseButton::Left) {
             return;
         }
-        // update the timer
-        self.shot_timer = (self.shot_timer - delta_time).max(0.0);
         // verify if the player can shoot
         if self.shot_timer > 0.0 {
             return;
