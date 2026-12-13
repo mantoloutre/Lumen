@@ -129,6 +129,9 @@ impl Player {
                 println!("shot number : {}", nbs);
                 // print the health too
                 println!("enemy health : {}", enemy.hp);
+                // TODO not sure bout this one
+                // test to see if an enemy behind another enemy is indeed hidden
+                break;
             }
         }
         // we set the duration of the marker

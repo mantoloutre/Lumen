@@ -58,6 +58,13 @@ pub(crate) fn draw_3d_view(
             draw_rectangle(x as f32, y_start, 1.0, line_height, color_shaded);
         }
     }
+    //defining the priorities of the enemy
+    {
+        let order: Vec<u32> = Vec::new();
+        for enemy_pos in enemy_pos_list {
+           
+        }
+    }
     // the enemy now
     {
         for enemy_pos in enemy_pos_list {

@@ -54,6 +54,9 @@ async fn main() {
             show_mouse(true);
             game_state.draw_main_menu();
         } else {
+            for enemy_idx in 0..enemy_list.len() {
+                if enemy_list(0).
+            }
             game_rendering(
                 &map,
                 &mut player,

@@ -1,3 +1,5 @@
+mod lurker;
+mod moth;
 use crate::map::GameMap;
 use crate::player::Player;
 use crate::ray::cast_ray;
@@ -25,6 +27,8 @@ pub(crate) struct Enemy {
     pub(crate) hp: u32,
     /// the max hp
     max_hp: u32,
+    // the color of the enemy
+    //color: Color
 }
 impl Enemy {
     pub(crate) const ENEMY_SPEED: f32 = 1.0;
@@ -50,52 +54,21 @@ impl Enemy {
     }
     /// function to update the enemy
     pub(crate) fn update(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
-        /*
         // toward the player position
-        let toward_player: Vec2 = vec2(player.pos.x - self.pos.x, player.pos.y - self.pos.y);
-        //we need to set the movement toward the player in the .dir of the enemy struct
-        se
-        lf.get_movement_to_player(toward_player);
-         */
         self.follow_player(map, player.pos);
-        //now we go foward toward the player
+        //now we go forward toward the player
         self.pos = self.pos + self.dir * Self::ENEMY_SPEED * delta_time;
     }
     /// function to take a normal hit
     fn take_normal_hit(&mut self, damage: u32) {
         // removing hp and minimum 0 hp, cant go under
         self.hp = self.hp.saturating_sub(damage);
-        if self.hp == 0 {
-            //TODO the enemy needs to die
-        }
+        // NOTE: the dying is handled in the main, because this function only handles
+        // a single enemy, it doesn't know the existence of the others.
     }
-    /// function to see if the hit touch the enemy
-    pub(crate) fn try_receive_shot_v1(
-        &mut self,
-        origin: Vec2,
-        dir: Vec2,
-        good_dir: Vec2,
-        map: &GameMap,
-    ) -> bool {
-        let shot = cast_ray(origin, dir, map);
-        let dist_from_wall = shot.distance;
-        let vector_toward_enemy = self.pos - origin;
-        // forgot to test the "in front" condition for the shot to register
-        let in_front = vector_toward_enemy.x * dir.x + vector_toward_enemy.y * dir.y;
-        //return false if its not in fron
-        if in_front >= 0.0 {
-            return false;
-        }
-        //calculate the space between center of enemy & shot ( in cells )
-        let dist_between = vector_toward_enemy.x * dir.y - vector_toward_enemy.y * dir.x;
-        //is the space within the radius of the enemy
-        let touched = dist_between <= self.radius;
-        let dist_to_enemy = vector_toward_enemy.length();
-        if dist_to_enemy < dist_from_wall && touched {
-            self.take_normal_hit(10);
-            return true;
-        }
-        false
+    /// simple function to return if the enemy is dead or not
+    pub(crate) fn is_dead(&self) -> bool {
+        self.hp == 0
     }
     pub(crate) fn try_receive_shot(&mut self, origin: Vec2, dir: Vec2, map: &GameMap) -> bool {
         let vector_toward_enemy = self.pos - origin;
@@ -169,7 +142,7 @@ impl Enemy {
     ///
     /// This also means going through the walls
     fn get_movement_to_player(&mut self, toward_player: Vec2) {
-        // the disance between the player and the enemy
+        // the distance between the player and the enemy
         let dist_between = ((toward_player.x.powi(2)) + (toward_player.y.powi(2))).sqrt();
         self.dir = vec2(
             toward_player.x / dist_between,
