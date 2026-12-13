@@ -1,12 +1,12 @@
 //! the camera is the 3d view for the player.
 //!
-//! It's job is to hold information only meant for the graphic view.
+//! Its job is to hold information only meant for the graphic view.
 //!
 //! The rest of the information for the actual data, should be in the player/mod.rs file
 
 use super::Player;
 use crate::ray::cast_ray;
-use crate::{GameMap, scale};
+use crate::{GameMap};
 use macroquad::prelude::*;
 
 pub(crate) struct Camera {
@@ -14,7 +14,7 @@ pub(crate) struct Camera {
     pub(crate) pos: Vec2,
     /// the direction the Camera is facing
     pub(crate) dir: Vec2,
-    /// the plane ( cuz ofc we flying a plane )
+    /// the plane ( cuz ofc we're flying a plane )
     pub(crate) plane: Vec2,
 }
 impl Camera {
@@ -54,7 +54,7 @@ impl Camera {
         let rel_pos = *enemy_pos - self.pos;
         // how far from the front
         let depth = rel_pos.x * self.dir.x + rel_pos.y * self.dir.y;
-        // 90 degre rotation
+        // 90 degrees rotation
         let p = vec2(-self.dir.y, self.dir.x);
         let side = rel_pos.x * p.x + rel_pos.y * p.y;
         if depth <= 0.0 {
@@ -73,19 +73,19 @@ impl Camera {
     /// 3. the distance from camera to enemy
     pub(crate) fn can_see_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> bool {
         // the dir & dist to the enemy
-        let (dir, enemy_dist) = self.get_to_enemy(enemy_pos, map);
+        let (dir, enemy_dist) = self.get_to_enemy(enemy_pos);
         // casting a ray toward the enemy
         let ray = cast_ray(self.pos, dir, map);
         // it can see if
         // 1: no hit ( prob never )
         // 2: first wall hit is farther than enemy ( so through it )
-        (!ray.hit || ray.distance > enemy_dist)
+        !ray.hit || ray.distance > enemy_dist
     }
     /// function that returns two useful things :
     ///
     /// 1. the direction from the camera to the enemy ( Vec2 )
     /// 2. the distance from the camera to the enemy ( f32 )
-    fn get_to_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> (Vec2, f32) {
+    fn get_to_enemy(&self, enemy_pos: &Vec2) -> (Vec2, f32) {
         // the vector from the camera to the enemy, and it's true length
         let to_enemy = *enemy_pos - self.pos;
         let enemy_dist = to_enemy.length();
@@ -119,7 +119,7 @@ mod test {
         let p = player();
         let c = camera(&p);
         let close_enemy_pos = Vec2::new(5.0, 3.5);
-        // the player is not supposed to see the enemy in the begining
+        // the player is not supposed to see the enemy in the beginning
         assert!(!c.can_see_enemy(&ENEMY_STARTING_POINT, &m));
         // can the player see the enemy in the same room
         assert!(c.can_see_enemy(&close_enemy_pos, &m));

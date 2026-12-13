@@ -4,7 +4,9 @@ use macroquad::prelude::*;
 pub(crate) mod camera;
 pub(crate) mod drawing;
 
+use crate::enemy::Enemy;
 use camera::Camera;
+
 pub(crate) struct Player {
     ///size of the player ( not const ) ( in cell size )
     pub(crate) radius: f32,
@@ -24,6 +26,8 @@ pub(crate) struct Player {
     pub(crate) shot_timer: f32,
     /// the duration of the hit marker
     pub(crate) hit_marker_timer: f32,
+    /// if the player hit an enemy or no TODO maybe this doesn't belong here?
+    pub(crate) touched_enemy: bool,
 }
 impl Player {
     pub(crate) const PLAYER_SPEED: f32 = 4.0;
@@ -39,6 +43,7 @@ impl Player {
             lamp_radius: 6.0,
             shot_timer: 0.0,
             hit_marker_timer: 0.0,
+            touched_enemy: false,
         }
     }
     /// function to open or close the minimap by setting
@@ -88,9 +93,13 @@ impl Player {
         camera: &Camera,
         nbs: &mut i32,
         map: &GameMap,
-        enemy: &mut crate::Enemy,
+        enemy_list: &mut Vec<Enemy>,
         delta_time: f32,
     ) {
+        // if the marker duration is over ( 0.0 ), we set the touched_enemy back to false
+        if self.hit_marker_timer == 0.0 {
+            self.touched_enemy = false;
+        }
         // update the timer
         self.shot_timer = (self.shot_timer - delta_time).max(0.0);
         //verify if the player is shooting or trying to shoot
@@ -103,24 +112,27 @@ impl Player {
         }
         // reset the timer
         self.shot_timer = Self::SHOT_COOLDOWN;
-        let (can_see) = camera.can_see_enemy(&enemy.pos, map);
-        // we dont do nothing if the player cant see the enemy
-        // TODO later on, maybe still do like a visual change that the player shot?
-        // can the camera see the enemy
-        if !can_see {
-            return;
+        for enemy in enemy_list {
+            let can_see = camera.can_see_enemy(&enemy.pos, map);
+            // we don't do anything if the player cant see the enemy
+            if !can_see {
+                // TODO not sure bout this one but maybe
+                continue;
+            }
+            let shot = enemy.try_receive_shot(self.pos, self.dir, map);
+            if shot {
+                // we set the touched_enemy to true
+                self.touched_enemy = true;
+                // we add one to shot counter
+                *nbs += 1;
+                // we print it
+                println!("shot number : {}", nbs);
+                // print the health too
+                println!("enemy health : {}", enemy.hp);
+            }
         }
-        let shot = enemy.try_receive_shot(self.pos, self.dir, map);
-        if shot {
-            // we add one to shot counter
-            *nbs += 1;
-            // we print it
-            println!("shot number : {}", nbs);
-            // print the health too
-            println!("enemy health : {}", enemy.hp);
-            // we set the duration of the marker
-            self.hit_marker_timer = Self::HIT_MARKER_DURATION;
-        }
+        // we set the duration of the marker
+        self.hit_marker_timer = Self::HIT_MARKER_DURATION;
     }
     /// function to be able to move the camera around
     fn input_good_looking_direction(&mut self) {
@@ -158,11 +170,11 @@ impl Player {
     /// the y direction will change but the x direction will not
     fn try_moving(&mut self, map: &GameMap, wp: Vec2) {
         let (cant_move_x, cant_move_y) = self.collide_at(map, wp);
-        //move on x axis or not
+        //move on x-axis or not
         if !cant_move_x {
             self.pos.x = wp.x;
         }
-        //move on y axis or not
+        //move on y-axis or not
         if !cant_move_y {
             self.pos.y = wp.y;
         }

@@ -27,7 +27,7 @@ pub(crate) struct Enemy {
     max_hp: u32,
 }
 impl Enemy {
-    pub(crate) const ENEMY_SPEED: f32 = 3.0;
+    pub(crate) const ENEMY_SPEED: f32 = 1.0;
     /// creating a new enemy :D
     pub(crate) fn new(pos: Vec2, dir: Vec2, enemy_type: EnemyType) -> Self {
         /// local function to get the hp according to the enemy type

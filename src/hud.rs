@@ -8,10 +8,16 @@ pub(crate) fn draw_aiming_square() {
     draw_rectangle(pos_x, pos_y, AIMING_SQUARE_SIZE, AIMING_SQUARE_SIZE, BLUE);
 }
 /// function to draw a hit marker
-pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
+/// 
+/// the "touched" is to know the color of the drawing
+pub(crate) fn draw_hit_markers(hit_marker_timer: f32, touched: bool) {
     //verifying if we need to draw it
     if hit_marker_timer == 0.0 {
         return;
+    }
+    let mut color = RED;
+    if touched {
+        color = GREEN
     }
     // the center variables
     let center_x = screen_width() / 2.0;
@@ -34,7 +40,7 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
         top_left_inside.x,
         top_left_inside.y,
         2.0,
-        BLUE,
+        color,
     );
     draw_line(
         top_right_outside.x,
@@ -42,7 +48,7 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
         top_right_inside.x,
         top_right_inside.y,
         2.0,
-        BLUE,
+        color,
     );
     draw_line(
         bottom_left_outside.x,
@@ -50,7 +56,7 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
         bottom_left_inside.x,
         bottom_left_inside.y,
         2.0,
-        BLUE,
+        color,
     );
     draw_line(
         bottom_right_outside.x,
@@ -58,6 +64,6 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32) {
         bottom_right_inside.x,
         bottom_right_inside.y,
         2.0,
-        BLUE,
+        color,
     );
 }

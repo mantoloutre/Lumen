@@ -30,10 +30,16 @@ async fn main() {
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(PLAYER_STARTING_POINT, PLAYER_STARTING_LOOKING_DIRECTION);
     //this ennemy is for testing purpose todo remove and find a way to implement it automatically
-    let mut enemy: Enemy = Enemy::new(ENEMY_STARTING_POINT, Vec2::new(1.0, 0.0), EnemyType::Lurker);
+    let enemy: Enemy = Enemy::new(ENEMY_STARTING_POINT, Vec2::new(1.0, 0.0), EnemyType::Lurker);
+    let enemy2: Enemy = Enemy::new(
+        vec2(ENEMY_STARTING_POINT.x + 2.0, ENEMY_STARTING_POINT.y + 2.0),
+        vec2(1.0, 0.0),
+        EnemyType::Lurker,
+    );
     // the list containing all enemy
     let mut enemy_list: Vec<Enemy> = Vec::new();
     enemy_list.push(enemy);
+    enemy_list.push(enemy2);
     let mut camera: Camera = Camera::new();
     loop {
         let delta_time = get_frame_time();
@@ -74,8 +80,8 @@ async fn game_rendering(
     {
         player.update(delta_time, map);
         camera.follow(player);
+        player.handle_shooting(camera, number_of_shots, map, enemy_list, delta_time);
         for enemy in &mut *enemy_list {
-            player.handle_shooting(camera, number_of_shots, map, enemy, delta_time);
             enemy.update(delta_time, player, map);
         }
     }
@@ -105,7 +111,7 @@ async fn game_rendering(
             }
             renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy_pos_list);
             hud::draw_aiming_square();
-            hud::draw_hit_markers(player.hit_marker_timer)
+            hud::draw_hit_markers(player.hit_marker_timer, player.touched_enemy)
         }
     }
 }
