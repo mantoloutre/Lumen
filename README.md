@@ -5,23 +5,29 @@ with [macroquad](http://macroquad.rs), built around one idea: **light is everyth
 your health, lumens are your currency and the only one thing that's out there trying to get you is
 darkness :3.
 
-It's very much early days for the game. There a 2d/3d view, a red square that follows you, you move,
-shoot and that's pretty much it.
+The game is still in development. for now, there is two enemies (red square ) that chase you across
+the map. you can shoot & kill them and for now, they won't respawn.
+
+you also have the 2d and 3d view. (note that if you dont move, the enemies will overlap on each
+other. )
+
 
 > Everything else is in the TODO list where it belongs this early in developement O-O
 
-## what it looks like so far
+## Little view of in game
 
 ![Screenshot](screenshots/what_the_game_looks_like_right_now.png)
 
-## what's here so far:
+> i was getting chased and they fast so not the best pic sorry :c
+
+## What's here so far:
 
 - wasd / arrow key moving (the classic )
 - mouse aiming (also the classic) (only works in 3d view)
 - tab button to switch from 3d view to the minimap view
 - left-click to shoot (only in 3d view )
 
-## the idea behind it
+## The idea behind it
 
 As everyone would say, i wanted something pretty unique so I came up with this.
 
@@ -31,7 +37,7 @@ the game.
 Lanterns drain, darkness likes that cuz it want to get to you. Wether that end up fun is exactly
 what me building it is supposed to find out :D!
 
-## how to play
+## How to play
 
 ## Window
 
