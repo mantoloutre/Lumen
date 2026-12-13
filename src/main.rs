@@ -29,7 +29,7 @@ async fn main() {
     let mut game_state: GameState = GameState::new();
     let map: GameMap = GameMap::new(MAP_WIDTH, MAP_HEIGHT, 000000);
     let mut player: Player = Player::new(PLAYER_STARTING_POINT, PLAYER_STARTING_LOOKING_DIRECTION);
-    //this ennemy is for testing purpose todo remove and find a way to implement it automatically
+    //this enemy is for testing purpose todo remove and find a way to implement it automatically
     let enemy: Enemy = Enemy::new(ENEMY_STARTING_POINT, Vec2::new(1.0, 0.0), EnemyType::Lurker);
     let enemy2: Enemy = Enemy::new(
         vec2(ENEMY_STARTING_POINT.x + 2.0, ENEMY_STARTING_POINT.y + 2.0),

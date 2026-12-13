@@ -74,7 +74,7 @@ impl Enemy {
         let vector_toward_enemy = self.pos - origin;
         // how far along the shot line the enemy is
         let dist_al_shot = vector_toward_enemy.x * dir.x + vector_toward_enemy.y * dir.y;
-        // we return false if ennemy  is behind the player
+        // we return false if enemy  is behind the player
         if dist_al_shot < 0.0 {
             return false;
         }

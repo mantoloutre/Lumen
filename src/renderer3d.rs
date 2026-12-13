@@ -9,7 +9,7 @@ use crate::map::GameMap;
 use crate::player::camera::Camera;
 use crate::ray;
 use macroquad::color::{BLACK, Color};
-use macroquad::prelude::{Vec2, draw_rectangle, screen_height, screen_width};
+use macroquad::prelude::{Vec2, draw_rectangle, draw_rectangle_lines, screen_height, screen_width};
 
 /// function to draw the view in 3d :D
 ///
@@ -60,14 +60,19 @@ pub(crate) fn draw_3d_view(
     }
     //defining the priorities of the enemy
     {
-        let order: Vec<u32> = Vec::new();
+        // the vec containing the (distance, enemy_pos) for each enemy
+        let mut drawing_order: Vec<(f32, Vec2)> = Vec::new();
         for enemy_pos in enemy_pos_list {
-           
+            let toward: Vec2 = *enemy_pos - camera.pos;
+            let distance = toward.length();
+            drawing_order.push((distance, *enemy_pos));
         }
+        // then sorting them
+        drawing_order.sort_by(|a, b| b.0.total_cmp(&a.0))
     }
     // the enemy now
     {
-        for enemy_pos in enemy_pos_list {
+        for (_, enemy_pos) in drawing_order {
             // making sure enemy is in front of player
             let onscreen = camera.get_enemy_onscreen(enemy_pos);
             if onscreen == Vec2::ZERO {
@@ -102,13 +107,13 @@ pub(crate) fn draw_3d_view(
                 1.0, // to have it mate, not transparent
             );
             for x in first_x_draw_enemy..last_x_draw_enemy {
-                // making sure the buffer wont overflow
+                // making sure the buffer won't overflow
                 if x >= z_buffer.len() {
                     continue;
                 }
                 // seeing if enemy is behind of in front of wall
                 if onscreen.x < z_buffer[x] {
-                    draw_rectangle(x as f32, enemy_top, 1.0, enemy_height, shaded)
+                    draw_rectangle(x as f32, enemy_top, 1.0, enemy_height, shaded);
                 }
             }
         }
