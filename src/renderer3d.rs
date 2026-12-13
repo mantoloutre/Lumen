@@ -68,13 +68,11 @@ pub(crate) fn draw_3d_view(
             drawing_order.push((distance, *enemy_pos));
         }
         // then sorting them
-        drawing_order.sort_by(|a, b| b.0.total_cmp(&a.0))
-    }
-    // the enemy now
-    {
+        drawing_order.sort_by(|a, b| b.0.total_cmp(&a.0));
+        // now we draw the enemies
         for (_, enemy_pos) in drawing_order {
             // making sure enemy is in front of player
-            let onscreen = camera.get_enemy_onscreen(enemy_pos);
+            let onscreen = camera.get_enemy_onscreen(&enemy_pos);
             if onscreen == Vec2::ZERO {
                 // catching if the enemy is behind
                 continue;
