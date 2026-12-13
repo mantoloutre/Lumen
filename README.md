@@ -12,7 +12,7 @@ you also have the 2d and 3d view. (note that if you dont move, the enemies will 
 other. )
 
 
-> Everything else is in the TODO list where it belongs this early in developement O-O
+> Everything else is in the TODO list where it belongs this early in development O-O
 
 ## Little view of in game
 
