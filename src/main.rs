@@ -54,9 +54,6 @@ async fn main() {
             show_mouse(true);
             game_state.draw_main_menu();
         } else {
-            for enemy_idx in 0..enemy_list.len() {
-                if enemy_list(0).
-            }
             game_rendering(
                 &map,
                 &mut player,
@@ -84,9 +81,12 @@ async fn game_rendering(
         player.update(delta_time, map);
         camera.follow(player);
         player.handle_shooting(camera, number_of_shots, map, enemy_list, delta_time);
+        // updating each enemy
         for enemy in &mut *enemy_list {
             enemy.update(delta_time, player, map);
         }
+        // cleaning the list of dead enemies
+        enemy_list.retain(|e| !e.is_dead());
     }
     //updating screen
     {
