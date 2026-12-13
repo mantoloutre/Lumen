@@ -5,3 +5,5 @@
 .wakatime-project
 # this contains the map in a .drawio file
 other/
+# my script to make a release
+release.fish
