@@ -110,10 +110,8 @@ async fn game_rendering(
             // hiding the cursor & grabbing it
             set_cursor_grab(true);
             show_mouse(false);
-            let mut enemy_pos_list: Vec<Vec2> = Vec::new();
-            for enemy in enemy_list {
-                enemy_pos_list.push(enemy.pos);
-            }
+            // putting enemy pos in another vec
+            let enemy_pos_list: Vec<Vec2> = enemy_list.iter().map(|enemy| enemy.pos).collect();
             renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy_pos_list);
             hud::draw_aiming_square();
             hud::draw_hit_markers(player.hit_marker_timer, player.touched_enemy)
