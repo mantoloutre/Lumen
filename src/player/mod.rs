@@ -129,8 +129,6 @@ impl Player {
                 println!("shot number : {}", nbs);
                 // print the health too
                 println!("enemy health : {}", enemy.hp);
-                // TODO not sure bout this one
-                // test to see if an enemy behind another enemy is indeed hidden
                 break;
             }
         }
@@ -139,8 +137,7 @@ impl Player {
     }
     /// function to be able to move the camera around
     fn input_good_looking_direction(&mut self) {
-        if self.mini_open {
-        } else {
+        if !self.mini_open {
             // camera section
             //the first part is for fps mode
             const MOUSE_SENSITIVITY: f32 = 0.3; // radians per pixel

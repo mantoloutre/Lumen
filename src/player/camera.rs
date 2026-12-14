@@ -5,8 +5,8 @@
 //! The rest of the information for the actual data, should be in the player/mod.rs file
 
 use super::Player;
+use crate::GameMap;
 use crate::ray::cast_ray;
-use crate::{GameMap};
 use macroquad::prelude::*;
 
 pub(crate) struct Camera {
@@ -49,7 +49,7 @@ impl Camera {
         self.dir + self.plane * camera_x
     }
     /// get the position of the enemy on the screen
-    pub(crate) fn get_enemy_onscreen(&self, enemy_pos: &Vec2) -> Vec2 {
+    pub(crate) fn get_enemy_onscreen(&self, enemy_pos: &Vec2) -> Option<Vec2> {
         // the relative position from camera(player) to the enemy
         let rel_pos = *enemy_pos - self.pos;
         // how far from the front
@@ -59,9 +59,9 @@ impl Camera {
         let side = rel_pos.x * p.x + rel_pos.y * p.y;
         if depth <= 0.0 {
             // that mean the enemy is behind the player, so no drawing
-            return Vec2::ZERO;
+            return None;
         }
-        vec2(depth, side)
+        Some(vec2(depth, side))
     }
     /// by casting a ray from the camera toward the enemy position, this function returns true
     /// if the ray did hit the enemy or false if the ray hit a wall before seeing the enemy

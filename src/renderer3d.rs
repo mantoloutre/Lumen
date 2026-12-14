@@ -75,11 +75,9 @@ pub(crate) fn draw_3d_view(
         // now we draw the enemies
         for (_, enemy_pos) in drawing_order {
             // making sure enemy is in front of player
-            let onscreen = camera.get_enemy_onscreen(&enemy_pos);
-            if onscreen == Vec2::ZERO {
-                // catching if the enemy is behind
+            let Some(onscreen) = camera.get_enemy_onscreen(&enemy_pos) else {
                 continue;
-            }
+            };
             // the wall height at the position
             let wall_height = screen_h / onscreen.x;
             // the enemy height at the position ( 60% of the wall )
