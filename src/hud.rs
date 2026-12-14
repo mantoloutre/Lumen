@@ -25,16 +25,24 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32, touched: bool) {
     let half_size = AIMING_SQUARE_SIZE / 2.0;
     // defining the vec containing all insides corners
     let inside_corners = [
+        // top left inside corner
         vec2((center_x - half_size) - 2.0, (center_y - half_size) - 2.0),
+        // top right inside corner
         vec2((center_x + half_size) + 2.0, (center_y - half_size) - 2.0),
+        // bottom left inside corner
         vec2((center_x - half_size) - 2.0, (center_y + half_size) + 2.0),
+        // bottom right inside corner
         vec2((center_x + half_size) + 2.0, (center_y + half_size) + 2.0),
     ];
     // defining the vec containing all outsides corners
     let outside_corners = [
+        // top left outside corner
         vec2((center_x - half_size) - 5.0, (center_y - half_size) - 5.0),
+        // top right outside corner
         vec2((center_x + half_size) + 5.0, (center_y - half_size) - 5.0),
+        // bottom left outside corner
         vec2((center_x - half_size) - 5.0, (center_y + half_size) + 5.0),
+        // bottom right outside corner
         vec2((center_x + half_size) + 5.0, (center_y + half_size) + 5.0),
     ];
     //drawing the lines
