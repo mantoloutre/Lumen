@@ -40,13 +40,13 @@ pub(crate) fn draw_3d_view(
             //the shade
             let shade = 1.0 - (hit.distance / lamp_radius).clamp(0.0, 1.0);
             // lamp color
-            let light = Color::from_rgba(255, 208, 100, 255);
+            let light = Color::from_rgba(215, 205, 190, 255);
             // darkness color
-            let dark = Color::from_rgba(12, 10, 18, 255);
+            let dark = BLACK;
             let color_shaded = Color::new(
-                dark.r + light.r * shade,
-                dark.g + light.g * shade,
-                dark.b + light.b * shade,
+                dark.r + (light.r - dark.r) * shade,
+                dark.g + (light.g - dark.g) * shade,
+                dark.b + (light.b - dark.b) * shade,
                 1.0,
             );
             if !hit.hit {
