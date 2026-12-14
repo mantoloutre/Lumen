@@ -88,17 +88,35 @@ async fn game_rendering(
         // making sure enemies aren't overlapping
         for i in 0..enemy_list.len() {
             for j in (i + 1)..enemy_list.len() {
-                let enemy_a = &mut enemy_list[i];
-                let enemy_b = &mut enemy_list[j];
-                // the difference between two enemies
-                let diff = enemy_a.pos - enemy_b.pos;
-                // seeing if they are far enough from each other
-                let min_dist = (enemy_a.radius() / 2.0) + (enemy_b.radius() / 2.0);
-                if diff.length() < min_dist {
-                    let push = diff.normalize() * (min_dist - diff.length()) * 0.5;
-                    enemy_a.pos += push;
-                    enemy_b.pos += push;
+                // useful variables
+                let pos_a = enemy_list[i].pos;
+                let pos_b = enemy_list[j].pos;
+                let radius_a = enemy_list[i].radius();
+                let radius_b = enemy_list[j].radius();
+
+                // now we calculate
+                let diff: Vec2 = pos_a - pos_b;
+                // how far appart they are
+                let current_dist = diff.length();
+                // how far appart they are supposed to be
+                let min_dist = radius_a + radius_b;
+
+                // we don't do anything if they are enough far appart
+                if current_dist >= min_dist {
+                    continue;
                 }
+
+                //if there is something to do, we push
+                // the enemy only moves half the overlap
+                let half_overlap = (min_dist - current_dist) / 2.0;
+                let push_direction = diff / current_dist;
+                // the amount we push
+                let push_amount = push_direction * half_overlap;
+
+                // now we actually apply the push
+                // we dont push in the same direction too
+                enemy_list[i].pos += push_amount;
+                enemy_list[j].pos -= push_amount;
             }
         }
         // cleaning the list of dead enemies
