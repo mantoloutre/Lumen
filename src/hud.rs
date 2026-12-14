@@ -8,7 +8,7 @@ pub(crate) fn draw_aiming_square() {
     draw_rectangle(pos_x, pos_y, AIMING_SQUARE_SIZE, AIMING_SQUARE_SIZE, BLUE);
 }
 /// function to draw a hit marker
-/// 
+///
 /// the "touched" is to know the color of the drawing
 pub(crate) fn draw_hit_markers(hit_marker_timer: f32, touched: bool) {
     //verifying if we need to draw it
@@ -23,47 +23,29 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32, touched: bool) {
     let center_x = screen_width() / 2.0;
     let center_y = screen_height() / 2.0;
     let half_size = AIMING_SQUARE_SIZE / 2.0;
-    // defining the corners of the aiming square
-    let top_left_inside = vec2((center_x - half_size) - 2.0, (center_y - half_size) - 2.0);
-    let top_right_inside = vec2((center_x + half_size) + 2.0, (center_y - half_size) - 2.0);
-    let bottom_left_inside = vec2((center_x - half_size) - 2.0, (center_y + half_size) + 2.0);
-    let bottom_right_inside = vec2((center_x + half_size) + 2.0, (center_y + half_size) + 2.0);
-    // defining the outside of the line
+    // defining the vec containing all insides corners
+    let inside_corners = [
+        vec2((center_x - half_size) - 2.0, (center_y - half_size) - 2.0),
+        vec2((center_x + half_size) + 2.0, (center_y - half_size) - 2.0),
+        vec2((center_x - half_size) - 2.0, (center_y + half_size) + 2.0),
+        vec2((center_x + half_size) + 2.0, (center_y + half_size) + 2.0),
+    ];
+    // defining the vec containing all outsides corners
+    let outside_corners = [
+        vec2((center_x - half_size) - 5.0, (center_y - half_size) - 5.0),
+        vec2((center_x + half_size) + 5.0, (center_y - half_size) - 5.0),
+        vec2((center_x - half_size) - 5.0, (center_y + half_size) + 5.0),
+        vec2((center_x + half_size) + 5.0, (center_y + half_size) + 5.0),
+    ];
     //drawing the lines
-    let top_left_outside = vec2((center_x - half_size) - 5.0, (center_y - half_size) - 5.0);
-    let top_right_outside = vec2((center_x + half_size) + 5.0, (center_y - half_size) - 5.0);
-    let bottom_left_outside = vec2((center_x - half_size) - 5.0, (center_y + half_size) + 5.0);
-    let bottom_right_outside = vec2((center_x + half_size) + 5.0, (center_y + half_size) + 5.0);
-    draw_line(
-        top_left_outside.x,
-        top_left_outside.y,
-        top_left_inside.x,
-        top_left_inside.y,
-        2.0,
-        color,
-    );
-    draw_line(
-        top_right_outside.x,
-        top_right_outside.y,
-        top_right_inside.x,
-        top_right_inside.y,
-        2.0,
-        color,
-    );
-    draw_line(
-        bottom_left_outside.x,
-        bottom_left_outside.y,
-        bottom_left_inside.x,
-        bottom_left_inside.y,
-        2.0,
-        color,
-    );
-    draw_line(
-        bottom_right_outside.x,
-        bottom_right_outside.y,
-        bottom_right_inside.x,
-        bottom_right_inside.y,
-        2.0,
-        color,
-    );
+    for i in 0..inside_corners.len() {
+        draw_line(
+            outside_corners[i].x,
+            outside_corners[i].y,
+            inside_corners[i].x,
+            inside_corners[i].y,
+            2.0,
+            color,
+        );
+    }
 }
