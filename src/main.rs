@@ -85,6 +85,22 @@ async fn game_rendering(
         for enemy in &mut *enemy_list {
             enemy.update(delta_time, player, map);
         }
+        // making sure enemies aren't overlapping
+        for i in 0..enemy_list.len() {
+            for j in (i + 1)..enemy_list.len() {
+                let enemy_a = &mut enemy_list[i];
+                let enemy_b = &mut enemy_list[j];
+                // the difference between two enemies
+                let diff = enemy_a.pos - enemy_b.pos;
+                // seeing if they are far enough from each other
+                let min_dist = (enemy_a.radius() / 2.0) + (enemy_b.radius() / 2.0);
+                if diff.length() < min_dist {
+                    let push = diff.normalize() * (min_dist - diff.length()) * 0.5;
+                    enemy_a.pos += push;
+                    enemy_b.pos += push;
+                }
+            }
+        }
         // cleaning the list of dead enemies
         enemy_list.retain(|e| !e.is_dead());
     }

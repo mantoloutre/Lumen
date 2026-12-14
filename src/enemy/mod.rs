@@ -52,6 +52,10 @@ impl Enemy {
             max_hp,
         }
     }
+    /// function to return the radius of the enemy
+    pub(crate) fn radius(&self) -> f32 {
+        self.radius
+    }
     /// function to update the enemy
     pub(crate) fn update(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
         // toward the player position
