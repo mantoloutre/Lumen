@@ -86,48 +86,7 @@ async fn game_rendering(
             enemy.update(delta_time, player, map);
         }
         // making sure enemies aren't overlapping
-        for i in 0..enemy_list.len() {
-            for j in (i + 1)..enemy_list.len() {
-                // useful variables
-                let pos_a = enemy_list[i].pos;
-                let pos_b = enemy_list[j].pos;
-                let radius_a = enemy_list[i].radius();
-                let radius_b = enemy_list[j].radius();
-
-                // now we calculate
-                let diff: Vec2 = pos_a - pos_b;
-                // how far appart they are
-                let current_dist = diff.length();
-                // how far appart they are supposed to be
-                let min_dist = radius_a + radius_b;
-
-                // we don't do anything if they are enough far appart
-                if current_dist >= min_dist {
-                    continue;
-                }
-
-                //if there is something to do, we push
-                // the enemy only moves half the overlap
-                let half_overlap = (min_dist - current_dist) / 2.0;
-                let push_direction: Vec2;
-                // we need to handle in case the enemies ( unlikely to happen ) are almost same pos
-                // and normalizing would give NaN
-                if current_dist < 0.000001 {
-                    // simply going to push them on x-axis hoping this doesn't cause them
-                    // to clip in a wall.
-                    push_direction = vec2(1.0, 0.0)
-                } else {
-                    push_direction = diff / current_dist;
-                }
-                // the amount we push
-                let push_amount = push_direction * half_overlap;
-
-                // now we actually apply the push
-                // we dont push in the same direction too
-                enemy_list[i].pos += push_amount;
-                enemy_list[j].pos -= push_amount;
-            }
-        }
+        separate_enemies(enemy_list);
         // cleaning the list of dead enemies
         enemy_list.retain(|e| !e.is_dead());
     }
@@ -161,6 +120,52 @@ async fn game_rendering(
         }
     }
 }
+/// function to separate the enemies in case they are overlapping
+fn separate_enemies(enemy_list: &mut Vec<Enemy>) {
+    for i in 0..enemy_list.len() {
+        for j in (i + 1)..enemy_list.len() {
+            // useful variables
+            let pos_a = enemy_list[i].pos;
+            let pos_b = enemy_list[j].pos;
+            let radius_a = enemy_list[i].radius();
+            let radius_b = enemy_list[j].radius();
+
+            // now we calculate
+            let diff: Vec2 = pos_a - pos_b;
+            // how far appart they are
+            let current_dist = diff.length();
+            // how far appart they are supposed to be
+            let min_dist = radius_a + radius_b;
+
+            // we don't do anything if they are enough far appart
+            if current_dist >= min_dist {
+                continue;
+            }
+
+            //if there is something to do, we push
+            // the enemy only moves half the overlap
+            let half_overlap = (min_dist - current_dist) / 2.0;
+            let push_direction: Vec2;
+            // we need to handle in case the enemies ( unlikely to happen ) are almost same pos
+            // and normalizing would give NaN
+            if current_dist < 0.000001 {
+                // simply going to push them on x-axis hoping this doesn't cause them
+                // to clip in a wall.
+                push_direction = vec2(1.0, 0.0)
+            } else {
+                push_direction = diff / current_dist;
+            }
+            // the amount we push
+            let push_amount = push_direction * half_overlap;
+
+            // now we actually apply the push
+            // we don't push in the same direction too
+            enemy_list[i].pos += push_amount;
+            enemy_list[j].pos -= push_amount;
+        }
+    }
+}
+/// function for the configuration of the window
 fn window_configuration() -> Conf {
     Conf {
         window_title: "Lumen".to_owned(),
