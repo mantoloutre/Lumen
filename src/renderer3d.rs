@@ -39,12 +39,15 @@ pub(crate) fn draw_3d_view(
             let hit = ray::cast_ray(camera.pos, ray_dir, map);
             //the shade
             let shade = 1.0 - (hit.distance / lamp_radius).clamp(0.0, 1.0);
-            let base_color = Color::from_rgba(128, 128, 128, 255);
+            // lamp color
+            let light = Color::from_rgba(255, 208, 100, 255);
+            // darkness color
+            let dark = Color::from_rgba(12, 10, 18, 255);
             let color_shaded = Color::new(
-                base_color.r * shade,
-                base_color.g * shade,
-                base_color.b * shade,
-                1.0, //we want it mate, not transparent :D
+                dark.r + light.r * shade,
+                dark.g + light.g * shade,
+                dark.b + light.b * shade,
+                1.0,
             );
             if !hit.hit {
                 continue; //maybe useless since the room is made of walls... todo
@@ -97,7 +100,7 @@ pub(crate) fn draw_3d_view(
             let last_x_draw_enemy = (left_x + enemy_width) as usize;
             // color now
             let shade = 1.0 - (onscreen.x / lamp_radius).clamp(0.0, 1.0);
-            let base_color = Color::from_rgba(255, 0, 0, 255);
+            let base_color = Color::from_rgba(180, 40, 40, 255);
             let shaded = Color::new(
                 base_color.r * shade,
                 base_color.g * shade,

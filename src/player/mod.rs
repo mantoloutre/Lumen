@@ -40,7 +40,7 @@ impl Player {
             dir,
             mini_open: false,
             angle: 1.0, //random angle ( has to change )
-            lamp_radius: 6.0,
+            lamp_radius: 8.0,
             shot_timer: 0.0,
             hit_marker_timer: 0.0,
             touched_enemy: false,
