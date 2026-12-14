@@ -1,4 +1,3 @@
-use crate::test::map;
 use crate::{MAP_HEIGHT, MAP_WIDTH, offset, scale};
 use macroquad::prelude::*;
 use std::collections::VecDeque;
@@ -51,13 +50,10 @@ impl GameMap {
         ];
         //putting room in map
         for &(room_x, room_y, room_width, room_height) in &rooms {
-            for y in room_y..room_y + room_height {
-                for x in room_x..room_x + room_width {
-                    map[y][x] = Self::ROOM;
-                }
+            for row in map.iter_mut().skip(room_y).take(room_height) {
+                row[room_x..room_x + room_width].fill(Self::ROOM);
             }
         }
-        //corridor, todo
         map
     }
     /// function to get the tile you are in with a set of position
@@ -214,6 +210,7 @@ impl GameMap {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test::map;
     #[test]
     /// # description
     ///
