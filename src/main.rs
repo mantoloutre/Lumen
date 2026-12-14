@@ -109,7 +109,16 @@ async fn game_rendering(
                 //if there is something to do, we push
                 // the enemy only moves half the overlap
                 let half_overlap = (min_dist - current_dist) / 2.0;
-                let push_direction = diff / current_dist;
+                let push_direction: Vec2;
+                // we need to handle in case the enemies ( unlikely to happen ) are almost same pos
+                // and normalizing would give NaN
+                if current_dist < 0.000001 {
+                    // simply going to push them on x-axis hoping this doesn't cause them
+                    // to clip in a wall.
+                    push_direction = vec2(1.0, 0.0)
+                } else {
+                    push_direction = diff / current_dist;
+                }
                 // the amount we push
                 let push_amount = push_direction * half_overlap;
 
