@@ -14,8 +14,6 @@ pub(crate) struct Player {
     pub(crate) pos: Vec2,
     /// direction the player is facing
     pub(crate) dir: Vec2,
-    /// if the minimap is open or no TODO maybe remove this idk?
-    pub(crate) mini_open: bool,
     /// the angle player is looking at ( in radians )
     pub(crate) angle: f32,
     ///the light radius
@@ -42,7 +40,6 @@ impl Player {
             radius: 0.4,
             pos,
             dir,
-            mini_open: false,
             angle: 1.0, //random angle ( has to change )
             lamp_radius: 8.0,
             shot_timer: 0.0,
@@ -52,29 +49,39 @@ impl Player {
             max_hp: 100,
         }
     }
-    /// function to open or close the minimap by setting
-    /// the mini_open from the Player to either true or false
-    pub(crate) fn open_or_close_minimap(&mut self) {
-        self.mini_open = !self.mini_open;
-    }
 
     ///function to handle the input for moving and looking
     ///
-    /// forward will always be where the player is looking at, even if the
-    /// minimap is open
-    fn input_moving_direction(&self) -> Vec2 {
+    /// it handles if the player is either in small map ( for debug purpose )
+    /// or if the player is in full map
+    fn input_moving_direction(&self, mini_open: bool) -> Vec2 {
         let mut dir = Vec2::ZERO;
-        if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
-            dir += self.dir;
-        }
-        if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
-            dir -= self.dir;
-        }
-        if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
-            dir += vec2(self.dir.y, -self.dir.x);
-        }
-        if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
-            dir += vec2(-self.dir.y, self.dir.x);
+        if mini_open {
+            if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
+                dir.y -= 1.0;
+            }
+            if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
+                dir.y += 1.0;
+            }
+            if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
+                dir.x -= 1.0;
+            }
+            if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
+                dir.x += 1.0;
+            }
+        } else {
+            if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
+                dir += self.dir;
+            }
+            if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
+                dir -= self.dir;
+            }
+            if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
+                dir += vec2(self.dir.y, -self.dir.x);
+            }
+            if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
+                dir += vec2(-self.dir.y, self.dir.x);
+            }
         }
         dir
     }
@@ -127,27 +134,29 @@ impl Player {
         self.hit_marker_timer = Self::HIT_MARKER_DURATION;
     }
     /// function to be able to move the camera around
-    fn input_good_looking_direction(&mut self) {
-        if !self.mini_open {
-            // camera section
-            //the first part is for fps mode
-            const MOUSE_SENSITIVITY: f32 = 0.3; // radians per pixel
-            let distance = mouse_delta_position();
-            //simple little guard against one frame spikes
-            let distance_x = distance.x.clamp(-50.0, 50.0);
-            self.angle -= distance_x * MOUSE_SENSITIVITY;
-            self.dir = vec2(self.angle.cos(), self.angle.sin());
+    fn input_good_looking_direction(&mut self, mini_open: bool) {
+        // if the minimap is open, we don't apply the looking direction
+        if mini_open {
+            return;
         }
+        // camera section
+        //the first part is for fps mode
+        const MOUSE_SENSITIVITY: f32 = 0.3; // radians per pixel
+        let distance = mouse_delta_position();
+        //simple little guard against one frame spikes
+        let distance_x = distance.x.clamp(-50.0, 50.0);
+        self.angle -= distance_x * MOUSE_SENSITIVITY;
+        self.dir = vec2(self.angle.cos(), self.angle.sin());
     }
     /// function to update stuff about the player.
     ///
     /// - handles the moving
     /// - handles the looking direction
     /// - if applicable, reduce the hit_marker_timer so it can eventually disappear
-    pub(crate) fn update(&mut self, delta_time: f32, map: &GameMap) {
-        let moving_direction: Vec2 = self.input_moving_direction();
+    pub(crate) fn update(&mut self, delta_time: f32, map: &GameMap, mini_open: bool) {
+        let moving_direction: Vec2 = self.input_moving_direction(mini_open);
         //modify where he's looking at
-        self.input_good_looking_direction();
+        self.input_good_looking_direction(mini_open);
         let move_direction = moving_direction.normalize_or_zero();
         let wanted_position = self.pos + move_direction * Self::PLAYER_SPEED * delta_time;
         self.try_moving(map, wanted_position);

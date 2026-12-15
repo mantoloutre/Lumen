@@ -84,7 +84,7 @@ async fn game_rendering(
 ) {
     //updating data
     {
-        player.update(delta_time, map);
+        player.update(delta_time, map, game_state.minimap_open);
         camera.follow(player);
         player.handle_shooting(camera, number_of_shots, map, enemy_list, delta_time);
         // updating each enemy
@@ -102,7 +102,7 @@ async fn game_rendering(
         if is_key_pressed(KeyCode::Tab) {
             game_state.toggle_minimap();
         }
-        if game_state. {
+        if game_state.minimap_open {
             // showing the cursor & releasing it
             set_cursor_grab(false);
             show_mouse(true);

@@ -3,16 +3,16 @@ use crate::player::Player;
 use macroquad::prelude::*;
 
 pub(crate) struct GameState {
-    minimap_open: bool,
-    main_menu_open: bool,
-    player_dead: bool,
+    pub(crate) minimap_open: bool,
+    pub(crate) main_menu_open: bool,
+    pub(crate) player_dead: bool,
 }
 impl GameState {
     /// creating a new "GameState"
     pub(crate) fn new() -> Self {
         GameState {
             minimap_open: false,
-            pub(crate) main_menu_open: true,
+            main_menu_open: true,
             player_dead: false,
         }
     }
