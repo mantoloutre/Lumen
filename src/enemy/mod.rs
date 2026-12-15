@@ -58,12 +58,13 @@ impl Enemy {
             stats,
         }
     }
+    /// get the stats of the enemy depending on it's type
     fn stats(enemy_type: &EnemyType) -> EnemyStats {
         match enemy_type {
             EnemyType::Lurker { .. } => EnemyStats {
                 max_hp: 100,
                 dmg: 5,
-                attack_range: 0.0,
+                attack_range: 0.1,
                 radius: 0.4,
                 speed: 3.0,
                 color: Color::from_rgba(180, 40, 40, 255), // darkish red
@@ -72,7 +73,7 @@ impl Enemy {
                 // TODO
                 max_hp: 100,
                 dmg: 5,
-                attack_range: 0.0,
+                attack_range: 0.1,
                 radius: 0.4,
                 speed: 3.0,
                 color: GREEN,
@@ -81,7 +82,7 @@ impl Enemy {
                 // TODO
                 max_hp: 100,
                 dmg: 5,
-                attack_range: 0.0,
+                attack_range: 0.1,
                 radius: 0.4,
                 speed: 3.0,
                 color: BLUE,
@@ -99,11 +100,19 @@ impl Enemy {
         //now we go forward toward the player
         self.pos += self.dir * Self::ENEMY_SPEED * delta_time;
     }
-    /// function to see if the enemy can damage the player
-    fn can_damage_player(&self, player_pos: Vec2) -> bool {
-        let diff = self.pos - player_pos;
+    /// if the player is in the attack range of the player
+    fn try_damage_player(&self, player: &mut Player, dmg: u32) -> bool {
+        let diff = self.pos - player.pos;
         let dist = diff.length();
-        dist < self.stats.attack_range
+        if dist < self.stats.attack_range {
+            // the damage dealt to the player and making sure doesn't go below 0
+            player.hp = player.hp.saturating_sub(dmg);
+            if player.hp == 0 {
+                // TODO die
+            }
+            return true;
+        }
+        false
     }
     /// function to take a normal hit
     fn take_normal_hit(&mut self, damage: u32) {

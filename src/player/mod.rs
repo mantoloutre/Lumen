@@ -28,6 +28,10 @@ pub(crate) struct Player {
     pub(crate) hit_marker_timer: f32,
     /// if the player hit an enemy or no TODO maybe this doesn't belong here?
     pub(crate) touched_enemy: bool,
+    /// the hp of the player
+    pub(crate) hp: u32,
+    /// max hp of the player
+    pub(crate) max_hp: u32,
 }
 impl Player {
     pub(crate) const PLAYER_SPEED: f32 = 4.0;
@@ -44,6 +48,8 @@ impl Player {
             shot_timer: 0.0,
             hit_marker_timer: 0.0,
             touched_enemy: false,
+            hp: 100,
+            max_hp: 100,
         }
     }
     /// function to open or close the minimap by setting
