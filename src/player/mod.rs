@@ -60,36 +60,21 @@ impl Player {
 
     ///function to handle the input for moving and looking
     ///
-    /// it handles if the player is either in small map ( for debug purpose )
-    /// or if the player is in full map
+    /// forward will always be where the player is looking at, even if the
+    /// minimap is open
     fn input_moving_direction(&self) -> Vec2 {
         let mut dir = Vec2::ZERO;
-        if self.mini_open {
-            if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
-                dir.y -= 1.0;
-            }
-            if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
-                dir.y += 1.0;
-            }
-            if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
-                dir.x -= 1.0;
-            }
-            if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
-                dir.x += 1.0;
-            }
-        } else {
-            if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
-                dir += self.dir;
-            }
-            if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
-                dir -= self.dir;
-            }
-            if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
-                dir += vec2(self.dir.y, -self.dir.x);
-            }
-            if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
-                dir += vec2(-self.dir.y, self.dir.x);
-            }
+        if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
+            dir += self.dir;
+        }
+        if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
+            dir -= self.dir;
+        }
+        if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
+            dir += vec2(self.dir.y, -self.dir.x);
+        }
+        if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
+            dir += vec2(-self.dir.y, self.dir.x);
         }
         dir
     }
