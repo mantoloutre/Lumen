@@ -18,5 +18,9 @@ pub(crate) fn map() -> GameMap {
 ///
 /// the type of this enemy is a lurker
 pub(crate) fn enemy() -> Enemy {
-    Enemy::new(vec2(4.0, 4.0), vec2(0.0, 1.0), EnemyType::Lurker)
+    Enemy::new(
+        vec2(4.0, 4.0),
+        vec2(0.0, 1.0),
+        EnemyType::Lurker { frozen_timer: 0.0 },
+    )
 }

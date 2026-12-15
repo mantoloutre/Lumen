@@ -10,7 +10,7 @@ use macroquad::prelude::*;
 
 pub(crate) enum EnemyType {
     /// the lurker basically freeze at lights ( im not sure how i wanna do it)
-    Lurker,
+    Lurker { frozen_timer: f32 },
     /// suicide enemy, get as close as it can do you and explode on u ( idk if i wanna do
     /// explosion )
     Moth,
@@ -23,64 +23,74 @@ pub(crate) struct Enemy {
     pub(crate) pos: Vec2,
     ///direction the enemy is facing
     dir: Vec2,
-    ///the radius of the enemy
-    radius: f32,
     /// the hp
     pub(crate) hp: u32,
-    /// the max hp
+    /// what kind of enemy is it ( i can't use type, it's a special word )
+    kind: EnemyType,
+    stats: EnemyStats,
+}
+pub(crate) struct EnemyStats {
+    /// the max hp of the enemy
     max_hp: u32,
-    // the color of the enemy
-    //color: Color
     /// the damage the enemy does
     dmg: u32,
     /// the attack range of the enemy
     attack_range: f32,
+    /// the radius of the enemy
+    radius: f32,
+    /// the speed of the enemy
+    speed: f32,
+    /// the color of the enemy
+    color: Color,
 }
 impl Enemy {
     pub(crate) const ENEMY_SPEED: f32 = 3.0;
     /// creating a new enemy :D
     pub(crate) fn new(pos: Vec2, dir: Vec2, enemy_type: EnemyType) -> Self {
-        /// local function to get the hp according to the enemy type
-        fn get_max_hp(enemy_type: &EnemyType) -> u32 {
-            match enemy_type {
-                EnemyType::Lurker => 100,
-                EnemyType::Moth => 100,
-                EnemyType::LightThief => 100,
-            }
-        }
-        /// local function to get the damage the enemy does
-        fn get_dmg(enemy_type: &EnemyType) -> u32 {
-            match enemy_type {
-                EnemyType::Lurker => 5,
-                EnemyType::Moth => 5,
-                EnemyType::LightThief => 5,
-            }
-        }
-        /// local function to get the attack range
-        fn get_attack_range(enemy_type: &EnemyType) -> f32 {
-            match enemy_type {
-                EnemyType::Lurker => 0.0,
-                EnemyType::Moth => 0.0,
-                EnemyType::LightThief => 0.0,
-            }
-        }
-        let max_hp = get_max_hp(&enemy_type);
-        let dmg = get_dmg(&enemy_type);
-        let attack_range = get_attack_range(&enemy_type);
+        // the stats of the enemy
+        let stats = Self::stats(&enemy_type);
         // we create the enemy
         Enemy {
             pos,
             dir,
-            radius: 0.4,
-            hp: max_hp,
-            max_hp,
-            dmg,
-            attack_range,
+            hp: stats.max_hp,
+            kind: enemy_type,
+            stats,
+        }
+    }
+    fn stats(enemy_type: &EnemyType) -> EnemyStats {
+        match enemy_type {
+            EnemyType::Lurker { .. } => EnemyStats {
+                max_hp: 100,
+                dmg: 5,
+                attack_range: 0.0,
+                radius: 0.4,
+                speed: 3.0,
+                color: Color::from_rgba(180, 40, 40, 255), // darkish red
+            },
+            EnemyType::Moth => EnemyStats {
+                // TODO
+                max_hp: 100,
+                dmg: 5,
+                attack_range: 0.0,
+                radius: 0.4,
+                speed: 3.0,
+                color: GREEN,
+            },
+            EnemyType::LightThief => EnemyStats {
+                // TODO
+                max_hp: 100,
+                dmg: 5,
+                attack_range: 0.0,
+                radius: 0.4,
+                speed: 3.0,
+                color: BLUE,
+            },
         }
     }
     /// function to return the radius of the enemy
     pub(crate) fn radius(&self) -> f32 {
-        self.radius
+        self.stats.radius
     }
     /// function to update the enemy
     pub(crate) fn update(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
@@ -93,7 +103,7 @@ impl Enemy {
     fn can_damage_player(&self, player_pos: Vec2) -> bool {
         let diff = self.pos - player_pos;
         let dist = diff.length();
-        dist < self.attack_range
+        dist < self.stats.attack_range
     }
     /// function to take a normal hit
     fn take_normal_hit(&mut self, damage: u32) {
@@ -117,11 +127,11 @@ impl Enemy {
         // the gap between the shot line and the enemy center
         let gap = (vector_toward_enemy.x * dir.y - vector_toward_enemy.y * dir.x).abs();
         // if the shot passes next to the enemy then it misses
-        if gap > self.radius {
+        if gap > self.stats.radius {
             return false;
         }
         // we need to check where the shot line enter the enemy circle
-        let half_chord = (self.radius.powi(2) - gap.powi(2)).sqrt();
+        let half_chord = (self.stats.radius.powi(2) - gap.powi(2)).sqrt();
         let entry_distance = dist_al_shot - half_chord;
         // we check for walls
         let shot = cast_ray(origin, dir, map);
@@ -191,7 +201,7 @@ impl Enemy {
     pub(crate) fn draw(&self) {
         let s = scale();
         let screen_pos = self.pos * s + offset();
-        draw_circle(screen_pos.x, screen_pos.y, self.radius * s, RED);
+        draw_circle(screen_pos.x, screen_pos.y, self.stats.radius * s, RED);
     }
 }
 #[cfg(test)]
