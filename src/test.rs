@@ -24,3 +24,9 @@ pub(crate) fn enemy() -> Enemy {
         EnemyType::Lurker { frozen_timer: 0.0 },
     )
 }
+/// function to create a player at the position 4.0, 4.0
+///
+/// the facing direction is useless here
+pub(crate) fn player() -> Player {
+    Player::new(vec2(4.0, 4.0), vec2(0.0, 1.0))
+}
