@@ -163,7 +163,6 @@ impl Player {
         // reduce the hit marker duration so it can eventually disappear
         self.hit_marker_timer = (self.hit_marker_timer - delta_time).max(0.0);
     }
-
     ///function to see if a move is legal or not.
     ///
     /// if for exemple x direction is out of bound but y direction isn't

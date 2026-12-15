@@ -176,10 +176,10 @@ impl GameMap {
         //distance from the player
         let mut distance = vec![vec![INFINITE; self.width]; self.height];
         let starting_point = GameMap::get_tile_with_pos(player_pos);
-        //making the itinial be 0
+        //making the initial be 0
         distance[starting_point.y as usize][starting_point.x as usize] = 0;
         queue.push_back(starting_point);
-        // as long as the queue isnt empty
+        // as long as the queue isn't empty
         while let Some(current) = queue.pop_front() {
             // useful variable to set the correct distance
             let dist = distance[current.y as usize][current.x as usize];
@@ -247,7 +247,7 @@ mod tests {
         assert_eq!(m.get_tile_right(vec2(22.0, 2.0)), (vec2(23.0, 2.0), 1));
     }
     #[test]
-    /// testing inbound & outbound to make sure it get catched proprely
+    /// testing inbound & outbound to make sure it get caught properly
     fn tests_inbound_outbound() {
         let m = map();
         assert!(!m.is_inbound(vec2(-1.0, 10.0)));

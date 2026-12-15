@@ -1,5 +1,7 @@
+mod light_thief;
 mod lurker;
 mod moth;
+
 use crate::map::GameMap;
 use crate::player::Player;
 use crate::ray::cast_ray;
@@ -29,20 +31,42 @@ pub(crate) struct Enemy {
     max_hp: u32,
     // the color of the enemy
     //color: Color
+    /// the damage the enemy does
+    dmg: u32,
+    /// the attack range of the enemy
+    attack_range: f32,
 }
 impl Enemy {
     pub(crate) const ENEMY_SPEED: f32 = 3.0;
     /// creating a new enemy :D
     pub(crate) fn new(pos: Vec2, dir: Vec2, enemy_type: EnemyType) -> Self {
         /// local function to get the hp according to the enemy type
-        fn get_max_hp(enemy_type: EnemyType) -> u32 {
+        fn get_max_hp(enemy_type: &EnemyType) -> u32 {
             match enemy_type {
                 EnemyType::Lurker => 100,
                 EnemyType::Moth => 100,
                 EnemyType::LightThief => 100,
             }
         }
-        let max_hp = get_max_hp(enemy_type);
+        /// local function to get the damage the enemy does
+        fn get_dmg(enemy_type: &EnemyType) -> u32 {
+            match enemy_type {
+                EnemyType::Lurker => 5,
+                EnemyType::Moth => 5,
+                EnemyType::LightThief => 5,
+            }
+        }
+        /// local function to get the attack range
+        fn get_attack_range(enemy_type: &EnemyType) -> f32 {
+            match enemy_type {
+                EnemyType::Lurker => 0.0,
+                EnemyType::Moth => 0.0,
+                EnemyType::LightThief => 0.0,
+            }
+        }
+        let max_hp = get_max_hp(&enemy_type);
+        let dmg = get_dmg(&enemy_type);
+        let attack_range = get_attack_range(&enemy_type);
         // we create the enemy
         Enemy {
             pos,
@@ -50,6 +74,8 @@ impl Enemy {
             radius: 0.4,
             hp: max_hp,
             max_hp,
+            dmg,
+            attack_range,
         }
     }
     /// function to return the radius of the enemy
@@ -61,7 +87,13 @@ impl Enemy {
         // toward the player position
         self.follow_player(map, player.pos);
         //now we go forward toward the player
-        self.pos = self.pos + self.dir * Self::ENEMY_SPEED * delta_time;
+        self.pos += self.dir * Self::ENEMY_SPEED * delta_time;
+    }
+    /// function to see if the enemy can damage the player
+    fn can_damage_player(&self, player_pos: Vec2) -> bool {
+        let diff = self.pos - player_pos;
+        let dist = diff.length();
+        dist < self.attack_range
     }
     /// function to take a normal hit
     fn take_normal_hit(&mut self, damage: u32) {
