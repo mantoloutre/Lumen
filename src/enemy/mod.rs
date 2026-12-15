@@ -7,7 +7,6 @@ use crate::player::Player;
 use crate::ray::cast_ray;
 use crate::{offset, scale};
 use macroquad::prelude::*;
-
 pub(crate) enum EnemyType {
     /// the lurker basically freeze at lights ( im not sure how i wanna do it)
     Lurker { frozen_timer: f32 },
@@ -108,7 +107,7 @@ impl Enemy {
             // the damage dealt to the player and making sure doesn't go below 0
             player.hp = player.hp.saturating_sub(dmg);
             if player.hp == 0 {
-                // TODO die
+                // TODO kill the player
             }
             return true;
         }
@@ -165,7 +164,7 @@ impl Enemy {
         // the enemy tile
         let enemy_tile = GameMap::get_tile_with_pos(self.pos);
         let paths = map.path_finder(player_pos);
-        // now we need to find best path ( getting ready )
+        // now we need to find the best path ( getting ready )
         let mut best = enemy_tile;
         let mut best_distance = paths[enemy_tile.y as usize][enemy_tile.x as usize];
         // now we compare
@@ -230,5 +229,13 @@ mod test {
         // we test an invalid shot
         shot_origin.x -= 1.0;
         assert!(!e.try_receive_shot(shot_origin, shot_dir, &m));
+    }
+    #[test]
+    fn test_damage_player() {
+        let m = map();
+        // TODO make the test to see if we managed to damage the player
+        //
+        // also think if we want to make it so death is verified after
+        //
     }
 }

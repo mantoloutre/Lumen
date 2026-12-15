@@ -1,18 +1,31 @@
+use crate::enemy::Enemy;
+use crate::player::Player;
 use macroquad::prelude::*;
+
 pub(crate) struct GameState {
+    minimap_open: bool,
     main_menu_open: bool,
+    player_dead: bool,
 }
 impl GameState {
     /// creating a new "GameState"
     pub(crate) fn new() -> Self {
         GameState {
-            main_menu_open: true,
+            minimap_open: false,
+            pub(crate) main_menu_open: true,
+            player_dead: false,
         }
     }
+    pub(crate) fn reset_gameplay(enemy_list: &mut Vec<Enemy>, player: &mut Player) {}
     /// opening or closing the menu depending on
     /// if it's already open or not
     pub(crate) fn open_or_close_main_menu(&mut self) {
         self.main_menu_open = !self.main_menu_open
+    }
+    /// opening or closing the minimap depending on
+    /// if it's already open or not
+    pub(crate) fn toggle_minimap(&mut self) {
+        self.minimap_open = !self.minimap_open;
     }
     /// function to know if the main menu is open or not
     pub(crate) fn main_menu_open(&self) -> bool {

@@ -64,6 +64,7 @@ async fn main() {
                 &mut enemy_list,
                 &mut camera,
                 delta_time,
+                &mut game_state,
                 &mut number_of_shot,
             )
             .await;
@@ -78,6 +79,7 @@ async fn game_rendering(
     enemy_list: &mut Vec<Enemy>,
     camera: &mut Camera,
     delta_time: f32,
+    game_state: &mut GameState,
     number_of_shots: &mut i32, //TODO remove when done testing :D
 ) {
     //updating data
@@ -98,9 +100,9 @@ async fn game_rendering(
     {
         clear_background(Color::from(GRAY));
         if is_key_pressed(KeyCode::Tab) {
-            player.open_or_close_minimap();
+            game_state.toggle_minimap();
         }
-        if player.mini_open {
+        if game_state. {
             // showing the cursor & releasing it
             set_cursor_grab(false);
             show_mouse(true);
