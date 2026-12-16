@@ -33,12 +33,12 @@ async fn main() {
     let enemy: Enemy = Enemy::new(
         ENEMY_STARTING_POINT,
         Vec2::new(1.0, 0.0),
-        EnemyType::Lurker { frozen_timer: 0.0 },
+        EnemyType::Lurker { frozen: false },
     );
     let enemy2: Enemy = Enemy::new(
         vec2(ENEMY_STARTING_POINT.x + 2.0, ENEMY_STARTING_POINT.y + 2.0),
         vec2(1.0, 0.0),
-        EnemyType::Lurker { frozen_timer: 0.0 },
+        EnemyType::Lurker { frozen: false },
     );
     // the list containing all enemy
     let mut enemy_list: Vec<Enemy> = Vec::new();

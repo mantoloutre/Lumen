@@ -30,7 +30,6 @@ impl GameState {
         player: &mut Player,
         camera: &mut player::camera::Camera,
     ) {
-        // TODO function to reset the gameplay
         // first make the player not dead anymore
         self.player_dead = false;
         // second close the minimap if it was open
@@ -48,12 +47,12 @@ impl GameState {
             let enemy_1 = Enemy::new(
                 Self::ENEMY_SPAWN_1,
                 Self::ENEMY_LOOKING_DIR,
-                EnemyType::Lurker { frozen_timer: 0.0 },
+                EnemyType::Lurker { frozen: false },
             );
             let enemy_2 = Enemy::new(
                 Self::ENEMY_SPAWN_1,
                 Self::ENEMY_LOOKING_DIR,
-                EnemyType::Lurker { frozen_timer: 0.0 },
+                EnemyType::Lurker { frozen: false },
             );
             enemy_list.push(enemy_1);
             enemy_list.push(enemy_2);

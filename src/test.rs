@@ -22,7 +22,7 @@ pub(crate) fn enemy() -> Enemy {
     Enemy::new(
         vec2(4.0, 4.0),
         vec2(0.0, 1.0),
-        EnemyType::Lurker { frozen_timer: 0.0 },
+        EnemyType::Lurker { frozen: false },
     )
 }
 /// function to create a player at the position 4.0, 4.0

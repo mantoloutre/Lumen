@@ -9,7 +9,7 @@ use crate::{offset, scale};
 use macroquad::prelude::*;
 pub(crate) enum EnemyType {
     /// the lurker basically freeze at lights ( im not sure how i wanna do it)
-    Lurker { frozen_timer: f32 },
+    Lurker { frozen: bool },
     /// suicide enemy, get as close as it can do you and explode on u ( idk if i wanna do
     /// explosion )
     Moth,
