@@ -16,7 +16,33 @@ impl GameState {
             player_dead: false,
         }
     }
-    pub(crate) fn reset_gameplay(enemy_list: &mut Vec<Enemy>, player: &mut Player) {}
+    const ENEMY_SPAWN_LIST: Vec<Vec2> = vec![vec2(18.0, 16.0)]
+    const ENEMY_SPAWN_1: Vec2 = Vec2::new(18.0, 16.0);
+    const ENEMY_SPAWN_2: Vec2 = Vec2::new(20.0, 18.0);
+    const FIRST_PLAYER_SPAWN_POINT: Vec2 = Vec2::new(2.5, 3.5);
+    const ORIGINAL_MAP_WIDTH: usize = 24;
+    const ORIGINAL_MAP_HEIGHT: usize = 20;
+    const ORIGINAL_PLAYER_LOOKING_DIR: Vec2 = Vec2::new(1.0, 0.0);
+    pub(crate) fn reset_gameplay(&mut self, enemy_list: &mut Vec<Enemy>, player: &mut Player) {
+        // TODO function to reset the gameplay
+        // first make the player not dead anymore
+        self.player_dead = false;
+        // second close the minimap if it was open
+        self.minimap_open = false;
+        // third open the start menu
+        self.main_menu_open = true;
+        // reset player stats
+        player.pos = Self::FIRST_PLAYER_SPAWN_POINT;
+        player.dir = Self::ORIGINAL_PLAYER_LOOKING_DIR;
+        player.hp = player.max_hp;
+        // reset enemy stats
+        for x in 0..enemy_list.len() {
+            // the hp
+            enemy_list[x].hp = enemy_list[x].stats.max_hp;
+            // the position
+
+        }
+    }
     /// opening or closing the menu depending on
     /// if it's already open or not
     pub(crate) fn open_or_close_main_menu(&mut self) {

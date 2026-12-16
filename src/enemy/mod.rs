@@ -26,11 +26,11 @@ pub(crate) struct Enemy {
     pub(crate) hp: u32,
     /// what kind of enemy is it ( i can't use type, it's a special word )
     kind: EnemyType,
-    stats: EnemyStats,
+    pub(crate) stats: EnemyStats,
 }
 pub(crate) struct EnemyStats {
     /// the max hp of the enemy
-    max_hp: u32,
+    pub(crate) max_hp: u32,
     /// the damage the enemy does
     dmg: u32,
     /// the attack range of the enemy
@@ -124,6 +124,7 @@ impl Enemy {
     pub(crate) fn is_dead(&self) -> bool {
         self.hp == 0
     }
+    /// function to see if the enemy can receive the shot sent by the player
     pub(crate) fn try_receive_shot(&mut self, origin: Vec2, dir: Vec2, map: &GameMap) -> bool {
         let vector_toward_enemy = self.pos - origin;
         // how far along the shot line the enemy is
