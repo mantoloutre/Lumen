@@ -1,4 +1,5 @@
-use crate::enemy::Enemy;
+use crate::enemy::{Enemy, EnemyType};
+use crate::player;
 use crate::player::Player;
 use macroquad::prelude::*;
 
@@ -16,14 +17,19 @@ impl GameState {
             player_dead: false,
         }
     }
-    const ENEMY_SPAWN_LIST: Vec<Vec2> = vec![vec2(18.0, 16.0)]
     const ENEMY_SPAWN_1: Vec2 = Vec2::new(18.0, 16.0);
     const ENEMY_SPAWN_2: Vec2 = Vec2::new(20.0, 18.0);
+    const ENEMY_LOOKING_DIR: Vec2 = Vec2::new(1.0, 0.0);
     const FIRST_PLAYER_SPAWN_POINT: Vec2 = Vec2::new(2.5, 3.5);
     const ORIGINAL_MAP_WIDTH: usize = 24;
     const ORIGINAL_MAP_HEIGHT: usize = 20;
     const ORIGINAL_PLAYER_LOOKING_DIR: Vec2 = Vec2::new(1.0, 0.0);
-    pub(crate) fn reset_gameplay(&mut self, enemy_list: &mut Vec<Enemy>, player: &mut Player) {
+    pub(crate) fn reset_gameplay(
+        &mut self,
+        enemy_list: &mut Vec<Enemy>,
+        player: &mut Player,
+        camera: &mut player::camera::Camera,
+    ) {
         // TODO function to reset the gameplay
         // first make the player not dead anymore
         self.player_dead = false;
@@ -33,14 +39,31 @@ impl GameState {
         self.main_menu_open = true;
         // reset player stats
         player.pos = Self::FIRST_PLAYER_SPAWN_POINT;
-        player.dir = Self::ORIGINAL_PLAYER_LOOKING_DIR;
+        player.angle = 1.0;
+        // reset camera stats
+        camera.follow(player);
         player.hp = player.max_hp;
+        // see if the enemy list is empty
+        if enemy_list.is_empty() {
+            let enemy_1 = Enemy::new(
+                Self::ENEMY_SPAWN_1,
+                Self::ENEMY_LOOKING_DIR,
+                EnemyType::Lurker { frozen_timer: 0.0 },
+            );
+            let enemy_2 = Enemy::new(
+                Self::ENEMY_SPAWN_1,
+                Self::ENEMY_LOOKING_DIR,
+                EnemyType::Lurker { frozen_timer: 0.0 },
+            );
+            enemy_list.push(enemy_1);
+            enemy_list.push(enemy_2);
+        }
         // reset enemy stats
         for x in 0..enemy_list.len() {
             // the hp
             enemy_list[x].hp = enemy_list[x].stats.max_hp;
             // the position
-
+            enemy_list[x].pos = Self::ENEMY_SPAWN_1;
         }
     }
     /// opening or closing the menu depending on

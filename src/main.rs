@@ -47,10 +47,14 @@ async fn main() {
     let mut camera: Camera = Camera::new();
     loop {
         let delta_time = get_frame_time();
-        // m to open or close the menu
-        if is_key_pressed(KeyCode::M) {
-            game_state.open_or_close_main_menu();
-        }
+        // handles the key down before the main loop ( as the function name says )
+        handle_key_down_before_main_loop(
+            &mut game_state,
+            &mut enemy_list,
+            &mut player,
+            &mut camera,
+        )
+        .await;
         if game_state.main_menu_open() {
             //in case the cursor is grabbed
             set_cursor_grab(false);
@@ -70,6 +74,21 @@ async fn main() {
             .await;
         }
         next_frame().await;
+    }
+}
+/// pretty self explanatory function to
+async fn handle_key_down_before_main_loop(
+    game_state: &mut GameState,
+    enemy_list: &mut Vec<Enemy>,
+    player: &mut Player,
+    camera: &mut Camera,
+) {
+    // m to open or close the menu
+    if is_key_pressed(KeyCode::M) {
+        game_state.open_or_close_main_menu();
+    }
+    if is_key_pressed(KeyCode::L) {
+        game_state.reset_gameplay(enemy_list, player, camera);
     }
 }
 /// function to start the game
