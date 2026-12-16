@@ -75,7 +75,7 @@ pub(crate) fn draw_3d_view(
         // now we draw the enemies
         for (_, enemy_pos) in drawing_order {
             // making sure enemy is in front of player
-            let Some(onscreen) = camera.get_enemy_onscreen(&enemy_pos, map) else {
+            let Some(onscreen) = camera.get_enemy_onscreen(&enemy_pos) else {
                 continue;
             };
             // the wall height at the position

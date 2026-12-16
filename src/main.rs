@@ -108,7 +108,7 @@ async fn game_rendering(
         player.handle_shooting(camera, number_of_shots, map, enemy_list, delta_time);
         // updating each enemy
         for enemy in &mut *enemy_list {
-            let can_see_enemy = camera.get_enemy_onscreen(&enemy.pos, map);
+            let can_see_enemy = camera.get_enemy_onscreen(&enemy.pos);
             enemy.update(delta_time, player, map, &can_see_enemy.is_some());
         }
         // making sure enemies aren't overlapping
