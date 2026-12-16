@@ -64,14 +64,16 @@ impl Camera {
         Some(vec2(depth, side))
     }
     /// by casting a ray from the camera toward the enemy position, this function returns true
-    /// if the ray did hit the enemy or false if the ray hit a wall before seeing the enemy
+    /// if a ray can be casted directly from the camera to the enemy.
     ///
-    /// # returns
+    /// # important
     ///
-    /// 1. can the camera see the enemy
-    /// 2. the direction from camera to enemy
-    /// 3. the distance from camera to enemy
-    pub(crate) fn can_see_enemy(&self, enemy_pos: &Vec2, map: &GameMap) -> bool {
+    /// it doesn't check if the enemy is infront!!!
+    ///
+    /// for this, go with camera.get_enemy_onscreen which returns some or none
+    ///
+    /// TODO maybe remove this function, i'm not sure it's useful
+    pub(crate) fn no_wall_between(&self, enemy_pos: &Vec2, map: &GameMap) -> bool {
         // the dir & dist to the enemy
         let (dir, enemy_dist) = self.get_to_enemy(enemy_pos);
         // casting a ray toward the enemy
@@ -113,15 +115,15 @@ mod test {
         )
     }
     #[test]
-    /// testing the function can_see_enemy to make sure it works well
+    /// testing the function no_wall_between to make sure it works well
     fn seeing_enemy() {
         let m = map();
         let p = player();
         let c = camera(&p);
         let close_enemy_pos = Vec2::new(5.0, 3.5);
         // the player is not supposed to see the enemy in the beginning
-        assert!(!c.can_see_enemy(&ENEMY_STARTING_POINT, &m));
+        assert!(!c.no_wall_between(&ENEMY_STARTING_POINT, &m));
         // can the player see the enemy in the same room
-        assert!(c.can_see_enemy(&close_enemy_pos, &m));
+        assert!(c.no_wall_between(&close_enemy_pos, &m));
     }
 }
