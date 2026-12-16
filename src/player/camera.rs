@@ -49,40 +49,35 @@ impl Camera {
         self.dir + self.plane * camera_x
     }
     /// get the position of the enemy on the screen
-    pub(crate) fn get_enemy_onscreen(&self, enemy_pos: &Vec2) -> Option<Vec2> {
-        // the relative position from camera(player) to the enemy
-        let rel_pos = *enemy_pos - self.pos;
-        // how far from the front
-        let depth = rel_pos.x * self.dir.x + rel_pos.y * self.dir.y;
-        // 90 degrees rotation
-        let p = vec2(-self.dir.y, self.dir.x);
-        let side = rel_pos.x * p.x + rel_pos.y * p.y;
-        let half_fov_tan = self.plane.length();
-        if (depth <= 0.0) || side.abs() > depth * half_fov_tan {
-            // that mean the enemy is behind the player, so no drawing
-            return None;
+    pub(crate) fn get_enemy_onscreen(&self, enemy_pos: &Vec2, map: &GameMap) -> Option<Vec2> {
+        // first we check if there is a wall between
+        {
+            // the dir & dist to the enemy
+            let (dir, enemy_dist) = self.get_to_enemy(enemy_pos);
+            // casting a ray toward the enemy
+            let ray = cast_ray(self.pos, dir, map);
+            // can't see if there isn't a hit ( shouldnt happen )
+            // or if the wall is closer than the enemy
+            if !ray.hit || ray.distance < enemy_dist {
+                return None;
+            }
         }
-        Some(vec2(depth, side))
-    }
-    /// by casting a ray from the camera toward the enemy position, this function returns true
-    /// if a ray can be casted directly from the camera to the enemy.
-    ///
-    /// # important
-    ///
-    /// it doesn't check if the enemy is infront!!!
-    ///
-    /// for this, go with camera.get_enemy_onscreen which returns some or none
-    ///
-    /// TODO maybe remove this function, i'm not sure it's useful
-    pub(crate) fn no_wall_between(&self, enemy_pos: &Vec2, map: &GameMap) -> bool {
-        // the dir & dist to the enemy
-        let (dir, enemy_dist) = self.get_to_enemy(enemy_pos);
-        // casting a ray toward the enemy
-        let ray = cast_ray(self.pos, dir, map);
-        // it can see if
-        // 1: no hit ( prob never )
-        // 2: first wall hit is farther than enemy ( so through it )
-        !ray.hit || ray.distance > enemy_dist
+        // then we calculate it's position on the screen
+        {
+            // the relative position from camera(player) to the enemy
+            let rel_pos = *enemy_pos - self.pos;
+            // how far from the front
+            let depth = rel_pos.x * self.dir.x + rel_pos.y * self.dir.y;
+            // 90 degrees rotation
+            let p = vec2(-self.dir.y, self.dir.x);
+            let side = rel_pos.x * p.x + rel_pos.y * p.y;
+            let half_fov_tan = self.plane.length();
+            if (depth <= 0.0) || side.abs() > depth * half_fov_tan {
+                // that mean the enemy is behind the player, so no drawing
+                return None;
+            }
+            Some(vec2(depth, side))
+        }
     }
     /// function that returns two useful things :
     ///
@@ -114,17 +109,5 @@ mod test {
             crate::PLAYER_STARTING_POINT,
             crate::PLAYER_STARTING_LOOKING_DIRECTION,
         )
-    }
-    #[test]
-    /// testing the function no_wall_between to make sure it works well
-    fn seeing_enemy() {
-        let m = map();
-        let p = player();
-        let c = camera(&p);
-        let close_enemy_pos = Vec2::new(5.0, 3.5);
-        // the player is not supposed to see the enemy in the beginning
-        assert!(!c.no_wall_between(&ENEMY_STARTING_POINT, &m));
-        // can the player see the enemy in the same room
-        assert!(c.no_wall_between(&close_enemy_pos, &m));
     }
 }

@@ -111,7 +111,7 @@ impl Player {
         // reset the timer
         self.shot_timer = Self::SHOT_COOLDOWN;
         for enemy in enemy_list {
-            let can_see = camera.no_wall_between(&enemy.pos, map);
+            let can_see = camera.get_enemy_onscreen(&enemy.pos, map).is_some();
             // we don't do anything if the player cant see the enemy
             if !can_see {
                 continue;
