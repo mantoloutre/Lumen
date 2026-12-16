@@ -49,6 +49,8 @@ impl Camera {
         self.dir + self.plane * camera_x
     }
     /// get the position of the enemy on the screen
+    ///
+    /// this doesn't check if the enemy is behind a wall, if you need to check that, see
     pub(crate) fn get_enemy_onscreen(&self, enemy_pos: &Vec2) -> Option<Vec2> {
         // the relative position from camera(player) to the enemy
         let rel_pos = *enemy_pos - self.pos;
@@ -72,8 +74,6 @@ impl Camera {
     /// it doesn't check if the enemy is infront!!!
     ///
     /// for this, go with camera.get_enemy_onscreen which returns some or none
-    ///
-    /// TODO maybe remove this function, i'm not sure it's useful
     pub(crate) fn no_wall_between(&self, enemy_pos: &Vec2, map: &GameMap) -> bool {
         // the dir & dist to the enemy
         let (dir, enemy_dist) = self.get_to_enemy(enemy_pos);
