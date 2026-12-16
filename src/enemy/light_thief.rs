@@ -1,7 +1,7 @@
 use crate::enemy::Enemy;
 use crate::map::GameMap;
-use crate::player;
 use crate::player::Player;
+use crate::{player, scale};
 
 impl Enemy {
     fn update_light_thief(
@@ -11,10 +11,6 @@ impl Enemy {
         map: &GameMap,
         camera: &player::camera::Camera,
     ) {
-        // distance from player to enemy
-        let v = self.pos - player.pos;
-        let dist = v.length();
-        self.follow_player(map, player.pos);
-        // going forward toward the player
+        //TODO
     }
 }

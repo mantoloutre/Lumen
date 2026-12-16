@@ -94,10 +94,14 @@ impl Enemy {
     }
     /// function to update the enemy
     pub(crate) fn update(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
+        match self.kind {
+            EnemyType::Lurker { .. } => self.update_lurker(delta_time, player, map),
+            _ => {}
+        }
         // toward the player position
         self.follow_player(map, player.pos);
         //now we go forward toward the player
-        self.pos += self.dir * Self::ENEMY_SPEED * delta_time;
+        self.pos += self.dir * self.stats.speed * delta_time;
     }
     /// if the player is in the attack range of the player
     fn try_damage_player(&self, player: &mut Player, dmg: u32) -> bool {
