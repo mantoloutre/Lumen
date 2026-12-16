@@ -57,7 +57,8 @@ impl Camera {
         // 90 degrees rotation
         let p = vec2(-self.dir.y, self.dir.x);
         let side = rel_pos.x * p.x + rel_pos.y * p.y;
-        if depth <= 0.0 {
+        let half_fov_tan = self.plane.length();
+        if (depth <= 0.0) || side.abs() > depth * half_fov_tan {
             // that mean the enemy is behind the player, so no drawing
             return None;
         }
