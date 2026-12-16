@@ -1,23 +1,28 @@
 use crate::enemy::{Enemy, EnemyType};
 use crate::map::GameMap;
 use crate::player::Player;
+use crate::player::camera::Camera;
 use crate::scale;
 
 impl Enemy {
     /// function to update the lurker
-    pub(crate) fn update_lurker(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
+    pub(crate) fn update_lurker(
+        &mut self,
+        delta_time: f32,
+        player: &Player,
+        map: &GameMap,
+        can_see_enemy: &bool,
+    ) {
         // distance from player to enemy
         let dist_vec = self.pos - player.pos;
         // see if we need to freeze the enemy
-        // we freeze if the enemy is inside the lamp radius.
-        if dist_vec.length_squared() < player.lamp_radius.powi(2) {
+        // we freeze if the enemy is inside the lamp radius and camera can see enemy
+        if (dist_vec.length_squared() < player.lamp_radius.powi(2)) && *can_see_enemy {
             self.freeze();
-        }
-        // checking if the enemy is outside the player lamp radius
-        if self.is_frozen() {
-            // moving if its not freezed
-            self.follow_player(map, player.pos);
         } else {
+            // if it's all good then we move
+            self.follow_player(map, player.pos);
+            self.pos += self.dir * self.stats.speed * delta_time;
         }
     }
     /// function to know if the lurker is frozen or not

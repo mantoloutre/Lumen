@@ -5,7 +5,7 @@ mod moth;
 use crate::map::GameMap;
 use crate::player::Player;
 use crate::ray::cast_ray;
-use crate::{offset, scale};
+use crate::{offset, player, scale};
 use macroquad::prelude::*;
 pub(crate) enum EnemyType {
     /// the lurker basically freeze at lights ( im not sure how i wanna do it)
@@ -93,15 +93,17 @@ impl Enemy {
         self.stats.radius
     }
     /// function to update the enemy
-    pub(crate) fn update(&mut self, delta_time: f32, player: &Player, map: &GameMap) {
+    pub(crate) fn update(
+        &mut self,
+        delta_time: f32,
+        player: &Player,
+        map: &GameMap,
+        can_see_enemy: &bool,
+    ) {
         match self.kind {
-            EnemyType::Lurker { .. } => self.update_lurker(delta_time, player, map),
+            EnemyType::Lurker { .. } => self.update_lurker(delta_time, player, map, can_see_enemy),
             _ => {}
         }
-        // toward the player position
-        self.follow_player(map, player.pos);
-        //now we go forward toward the player
-        self.pos += self.dir * self.stats.speed * delta_time;
     }
     /// if the player is in the attack range of the player
     fn try_damage_player(&self, player: &mut Player, dmg: u32) -> bool {
