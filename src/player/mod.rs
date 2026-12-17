@@ -56,30 +56,34 @@ impl Player {
     /// or if the player is in full map
     fn input_moving_direction(&self, mini_open: bool) -> Vec2 {
         let mut dir = Vec2::ZERO;
+        let up = is_key_down(KeyCode::W) || is_key_down(KeyCode::Up);
+        let down = is_key_down(KeyCode::S) || is_key_down(KeyCode::Down);
+        let left = is_key_down(KeyCode::A) || is_key_down(KeyCode::Left);
+        let right = is_key_down(KeyCode::D) || is_key_down(KeyCode::Right);
         if mini_open {
-            if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
+            if up {
                 dir.y -= 1.0;
             }
-            if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
+            if down {
                 dir.y += 1.0;
             }
-            if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
+            if left {
                 dir.x -= 1.0;
             }
-            if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
+            if right {
                 dir.x += 1.0;
             }
         } else {
-            if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
+            if up {
                 dir += self.dir;
             }
-            if is_key_down(KeyCode::S) || is_key_down(KeyCode::Down) {
+            if down {
                 dir -= self.dir;
             }
-            if is_key_down(KeyCode::A) || is_key_down(KeyCode::Left) {
+            if left {
                 dir += vec2(self.dir.y, -self.dir.x);
             }
-            if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
+            if right {
                 dir += vec2(-self.dir.y, self.dir.x);
             }
         }
