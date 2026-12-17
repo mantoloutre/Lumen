@@ -54,18 +54,10 @@ impl Enemy {
         Enemy {
             pos,
             dir,
-            attack_cooldown: Self::attack_cooldown(&enemy_type),
+            attack_cooldown: 0.0,
             hp: stats.max_hp,
             kind: enemy_type,
             stats,
-        }
-    }
-    /// get the attack cooldown of the enemy
-    fn attack_cooldown(enemy_type: &EnemyType) -> f32 {
-        match enemy_type {
-            EnemyType::Lurker { .. } => Self::LURKER_ATTACK_COOLDOWN,
-            EnemyType::Moth { .. } => Self::MOTH_ATTACK_COOLDOWN,
-            EnemyType::LightThief { .. } => Self::LIGHT_THIEF_ATTACK_COOLDOWN,
         }
     }
     /// get the stats of the enemy depending on it's type
@@ -117,10 +109,10 @@ impl Enemy {
         }
     }
     /// function to try to damage the player. it will return true if it hits the player and
-    /// false if it didnt.
+    /// false if it didn't.
     ///
     /// the function checks if the cooldown is 0, then will check if the player is in the range
-    /// of the enemy, then if yes, will deal damage and reset it's cooldown.
+    /// of the enemy, then if yes, will deal damage and reset its cooldown.
     fn try_damage_player(&self, player: &mut Player, dmg: u32, delta_time: f32) -> bool {
         // verify if the attack cooldown is over
         if self.attack_cooldown > 0.0 {
