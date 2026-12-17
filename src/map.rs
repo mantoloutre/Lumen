@@ -24,16 +24,13 @@ impl GameMap {
         }
     }
     pub(crate) fn new_v2(level: usize) -> Self {
-        let file_path = format!("../assets/level{}.txt", level);
+        let file_path = format!("assets/level{}.txt", level);
 
         fn read_map_from_text(file_path: &str) -> std::io::Result<Vec<Vec<u8>>> {
             // TODO
-            match File::open(file_path) {
-                Ok(file) => {
-                    //TODO read the map
-                }
-                Err(e) => println!("can't open file : {}", e),
-            }
+            let file = match File::open(file_path)
+                .unwrap_or_else(|_| File::open("assets/default_map.txt") {
+
         }
     }
     /// function to create a map with a seed
