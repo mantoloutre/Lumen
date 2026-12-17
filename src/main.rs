@@ -144,7 +144,8 @@ async fn game_rendering(
             let enemy_pos_list: Vec<Vec2> = enemy_list.iter().map(|enemy| enemy.pos).collect();
             renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy_pos_list);
             hud::draw_aiming_square();
-            hud::draw_hit_markers(player.hit_marker_timer, player.touched_enemy)
+            hud::draw_hit_markers(player.hit_marker_timer, player.touched_enemy);
+            hud::draw_player_health(player.hp);
         }
     }
 }
