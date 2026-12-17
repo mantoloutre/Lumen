@@ -10,7 +10,7 @@ use macroquad::prelude::vec2;
 
 /// utility function to create a map for testing purposes
 pub(crate) fn map() -> GameMap {
-    GameMap::new(MAP_WIDTH, MAP_HEIGHT, 00000000)
+    GameMap::new_default()
 }
 
 /// function to create an enemy at the position 4.0, 4.0

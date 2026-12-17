@@ -9,7 +9,7 @@ pub(crate) struct GameState {
     pub(crate) player_dead: bool,
 }
 impl GameState {
-    /// creating a new "GameState"
+    /// creating a new_default "GameState"
     pub(crate) fn new() -> Self {
         GameState {
             minimap_open: false,

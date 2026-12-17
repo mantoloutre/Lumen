@@ -2,6 +2,7 @@ use crate::{MAP_HEIGHT, MAP_WIDTH, offset, scale};
 use macroquad::prelude::*;
 use std::collections::VecDeque;
 use std::fs::File;
+use std::io;
 use std::io::{BufRead, BufReader};
 
 pub struct GameMap {
@@ -16,15 +17,19 @@ impl GameMap {
     pub(crate) const ROOM: u8 = 0;
     pub(crate) const ENEMY_SPAWN: u8 = 5;
     pub(crate) const PLAYER_SPAWN: u8 = 4;
-    pub(crate) fn new(width: usize, height: usize, seed: u64) -> Self {
+    /// function to create a new default map
+    pub(crate) fn new_default() -> Self {
+        let (tiles, width, height) = Self::default_map();
         GameMap {
-            tiles: Self::default_map().0,
+            tiles,
             width,
             height,
         }
     }
     pub(crate) fn new_v2(level: usize) -> Self {
+        // create the file path depending on the level the player is at
         let file_path = format!("assets/level{}.txt", level);
+        // create the tile, width and height to create a GameMap
         let (tiles, width, height) = Self::read_map_from_text(&file_path).unwrap_or_else(|e| {
             println!("Couldnt open the file :{}", e);
             Self::default_map()
@@ -36,7 +41,7 @@ impl GameMap {
         }
     }
     /// this function returns Result<(map, width, height)>
-    fn read_map_from_text(file_path: &str) -> Result<(Vec<Vec<u8>>, usize, usize), String> {
+    fn read_map_from_text(file_path: &str) -> io::Result<(Vec<Vec<u8>>, usize, usize)> {
         // TODO
         match File::open(file_path) {
             Ok(file) => {
@@ -56,22 +61,21 @@ impl GameMap {
                 let mut tiles = vec![];
                 // for each line we read and convert to a Vec<Vec<u8>>
                 for line in reader.lines() {
-                    let row: Vec<u8> = line?
-                        .chars()
-                        .map(|c| match c {
-                            '0' => GameMap::ROOM,
-                            '1' => GameMap::WALL,
-                            '4' => {
-                                player_spawn += 1;
-                                GameMap::PLAYER_SPAWN
-                            }
-                            '5' => {
-                                enemy_spawn += 1;
-                                GameMap::ENEMY_SPAWN
-                            }
-                            _ => GameMap::WALL,
-                        })
-                        .collect();
+                    let mut row: Vec<u8> = vec![GameMap::WALL]; // wall at beginning
+                    row.extend(line?.chars().map(|c| match c {
+                        '0' => GameMap::ROOM,
+                        '1' => GameMap::WALL,
+                        '4' => {
+                            player_spawn += 1;
+                            GameMap::PLAYER_SPAWN
+                        }
+                        '5' => {
+                            enemy_spawn += 1;
+                            GameMap::ENEMY_SPAWN
+                        }
+                        _ => GameMap::WALL,
+                    }));
+                    row.push(GameMap::WALL);
                     tiles.push(row);
                 }
                 if width >= MIN_WIDTH // enough width?
@@ -82,10 +86,13 @@ impl GameMap {
                 {
                     Ok((tiles, width, height))
                 } else {
-                    Err("Minimum map condition not met".to_string())
+                    Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "map requirement not met",
+                    ))
                 }
             }
-            Err(e) => Err(e.to_string()),
+            Err(e) => Err(e),
         }
     }
     /// function to create the default map

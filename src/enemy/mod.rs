@@ -49,7 +49,7 @@ pub(crate) struct EnemyStats {
 }
 impl Enemy {
     pub(crate) const ENEMY_SPEED: f32 = 3.0;
-    /// creating a new enemy :D
+    /// creating a new_default enemy :D
     pub(crate) fn new(pos: Vec2, dir: Vec2, enemy_type: EnemyType) -> Self {
         // the stats of the enemy
         let stats = Self::stats(&enemy_type);
