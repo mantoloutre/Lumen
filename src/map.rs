@@ -10,14 +10,15 @@ pub struct GameMap {
     ///the cell number
     width: usize,
     height: usize,
-    seed: u64,
 }
 impl GameMap {
     pub(crate) const WALL: u8 = 1;
     pub(crate) const ROOM: u8 = 0;
+    pub(crate) const ENEMY_SPAWN: u8 = 5;
+    pub(crate) const PLAYER_SPAWN: u8 = 4;
     pub(crate) fn new(width: usize, height: usize, seed: u64) -> Self {
         GameMap {
-            tiles: Self::make_the_beautiful_map(width, height, seed),
+            tiles: Self::default_map(),
             width,
             height,
             seed,
@@ -25,23 +26,59 @@ impl GameMap {
     }
     pub(crate) fn new_v2(level: usize) -> Self {
         let file_path = format!("assets/level{}.txt", level);
+        GameMap {
+            tiles: Self::read_map_from_text(&file_path).unwrap_or_else(|e| Self::default_map()),
 
-        fn read_map_from_text(file_path: &str) -> std::io::Result<Vec<Vec<u8>>> {
-            // TODO
-            let file = match File::open(file_path)
-                .unwrap_or_else(|_| File::open("assets/default_map.txt") {
+        }
+        fn read_default_map() -> Vec<Vec<u8>> {
+            let reader = BufReader::new(File::open("assets/default_map.txt");
+            let mut tiles = vec![];
 
         }
     }
-    /// function to create a map with a seed
+    /// this function returns Result<(map, width, height)>
+    fn read_map_from_text(file_path: &str) -> std::io::Result<(Vec<Vec<u8>>, usize, usize)> {
+        // TODO
+        match File::open(file_path) {
+            Ok(file) => {
+            },
+            Err(e) => Err(e)
+        }
+        fn read_map(file: File) -> std::io::Result<(Vec<Vec<u8>>, usize, usize)> {
+            const MIN_WIDTH: usize = 3;
+            const MIN_HEIGHT: usize = 3;
+            const PLAYER_SPAWN_COUNT: usize = 1;
+            const MIN_ENEMY_SPAWN_COUNT: usize = 1;
+            // the width and height
+            let mut width: usize = 2;
+            let mut height: usize = 2;
+            // the reader to read the file
+            let reader = BufReader::new(file);
+            // the tile we will return
+            let mut tiles = vec![];
+            for line in reader.lines() {
+                let row: Vec<u8> = line?.chars().map(|c| match c {
+                    '0' => GameMap::ROOM,
+                    '1' => GameMap::WALL,
+                    _ => GameMap::WALL,
+                }).collect();
+                tiles.push(row);
+            }
+            if
+            Ok((tiles, width, height))
+        }
+    }
+    /// function to create the default map
     ///
-    /// ## note
-    /// for now, the seed is completely useless <br>
-    /// - todo implement the map_seed
-    fn make_the_beautiful_map(width: usize, height: usize, map_seed: u64) -> Vec<Vec<u8>> {
+    /// ## returns
+    ///
+    /// (tiles, width, height)
+    fn default_map() -> (Vec<Vec<u8>>, usize, usize) {
+        const MAP_WIDTH: usize = 24;
+        const MAP_HEIGHT:
         //creating the map would be the first step
         //for now everything is wall ( 1 )
-        let mut map = vec![vec![1u8; width]; height];
+        let mut map = vec![vec![1u8; 24]; 20];
         //creating the rooms
         //size is 24 width by 20 height ( in code size: 23 by 19 )
         //room is position_x, position_y, length going right, height going down
@@ -66,7 +103,7 @@ impl GameMap {
                 row[room_x..room_x + room_width].fill(Self::ROOM);
             }
         }
-        map
+        (map, 24, 20)
     }
     /// function to get the tile you are in with a set of position
     pub(crate) fn get_tile_with_pos(pos: Vec2) -> Vec2 {
