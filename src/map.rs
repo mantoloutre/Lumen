@@ -29,8 +29,10 @@ impl GameMap {
         fn read_map_from_text(file_path: &str) -> std::io::Result<Vec<Vec<u8>>> {
             // TODO
             match File::open(file_path) {
-                Ok(f) => f,
-                Err(e) => return Err(e),
+                Ok(file) => {
+                    //TODO read the map
+                }
+                Err(e) => println!("can't open file : {}", e),
             }
         }
     }
