@@ -61,21 +61,24 @@ impl GameMap {
                 let mut tiles = vec![];
                 // for each line we read and convert to a Vec<Vec<u8>>
                 for line in reader.lines() {
-                    let mut row: Vec<u8> = vec![GameMap::WALL]; // wall at beginning
-                    row.extend(line?.chars().map(|c| match c {
-                        '0' => GameMap::ROOM,
-                        '1' => GameMap::WALL,
-                        '4' => {
-                            player_spawn += 1;
-                            GameMap::PLAYER_SPAWN
-                        }
-                        '5' => {
-                            enemy_spawn += 1;
-                            GameMap::ENEMY_SPAWN
-                        }
-                        _ => GameMap::WALL,
-                    }));
-                    row.push(GameMap::WALL);
+                    let row: Vec<u8> = std::iter::once(GameMap::WALL)
+                        .chain(line?.chars().map(|c| match c {
+                            '0' => {
+                                GameMap::ROOM
+                            },
+                            '1' => {
+                                GameMap::WALL,
+                            },
+                            '4' => {
+                                player_spawn += 1;
+                                GameMap::PLAYER_SPAWN
+                            },
+                            '5' => {
+                                enemy_spawn += 1;
+                                GameMap::ENEMY_SPAWN
+                            }
+                            _ => GameMap::WALL
+                        }))
                     tiles.push(row);
                 }
                 if width >= MIN_WIDTH // enough width?
@@ -339,5 +342,38 @@ mod tests {
         assert_eq!(distances[2][2], 1);
         // a certain distance to the player
         assert_eq!(distances[18][22], 35);
+    }
+    /// not idiomatic rust ( kinda java style )
+    fn get_formatted_hand(hand: Vec<(&str, &str)>) -> String {
+        let mut output = String::new();
+        let mut i = 0;
+        while i < hand.len() {
+            let rank = hand[i].0;
+            let suit = hand[i].1;
+
+            // wasteful: new allocation every loop
+            output = output + rank + " of " + suit;
+
+            // manual separator logic
+            if i < hand.len() - 1 {
+                output = output + ", ";
+            }
+
+            // increment manually
+            i = i + 1;
+        }
+
+        // redundant conversion
+        return output.to_string();
+    }
+    /// idiomatic rust
+    fn formatted_hand(hand: &[(&str, &str)]) -> String {
+        hand.iter()
+            // transform each cards, no index variable needed, no while loop, no off by one risk.
+            .map(|(rank, suit)| format!("{rank} of {suit}"))
+            .collect::<Vec<_>>()
+            .join(", ") // separator problem solved with standard library
+        // if u realise there is no ;, since its the return value
+        // also not mut anywhere :D
     }
 }
