@@ -50,9 +50,6 @@ impl GameMap {
                 const MIN_HEIGHT: usize = 3;
                 const PLAYER_SPAWN_COUNT: usize = 1;
                 const MIN_ENEMY_SPAWN_COUNT: usize = 1;
-                // useful var to make sure there is enough of every thing needed
-                let mut width = 2;
-                let mut height = 2;
                 let mut player_spawn = 0;
                 let mut enemy_spawn = 0;
                 // the reader to read the file
@@ -68,26 +65,35 @@ impl GameMap {
                     if line.trim().is_empty() {
                         continue;
                     }
-                    let row: Vec<u8> = std::iter::once(GameMap::WALL)
-                        // first char is a wall
-                        .chain(line?.chars().map(|c| match c {
-                            '0' => GameMap::ROOM,
-                            '1' => GameMap::WALL,
-                            '4' => {
-                                player_spawn += 1;
-                                GameMap::PLAYER_SPAWN
-                            }
-                            '5' => {
-                                enemy_spawn += 1;
-                                GameMap::ENEMY_SPAWN
-                            }
-                            _ => GameMap::WALL,
-                        }))
-                        // last char also a wall
-                        .chain(std::iter::once(GameMap::WALL))
-                        .collect();
+                    let mut row: Vec<u8> = vec![GameMap::WALL];
+                    row.extend(line.chars().map(|c| match c {
+                        '0' => GameMap::ROOM,
+                        '1' => GameMap::WALL,
+                        '4' => {
+                            player_spawn += 1;
+                            GameMap::PLAYER_SPAWN
+                        }
+                        '5' => {
+                            enemy_spawn += 1;
+                            GameMap::ENEMY_SPAWN
+                        }
+                        _ => GameMap::WALL,
+                    }));
+                    row.push(GameMap::WALL);
                     tiles.push(row);
                 }
+                //making sure tiles isnt empty
+                if tiles.is_empty() {
+                    return Err(std::io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "map is empty :/",
+                    ));
+                }
+                // we put walls on first and last line
+                let width = tiles[0].len();
+                let height = tiles.len();
+                tiles.insert(0, vec![GameMap::WALL; width]);
+                tiles.push(vec![GameMap::WALL; width]);
                 if width >= MIN_WIDTH // enough width?
                     && height >= MIN_HEIGHT // enough height?
                     && player_spawn == PLAYER_SPAWN_COUNT // enough player spawn point?
