@@ -18,54 +18,74 @@ impl GameMap {
     pub(crate) const PLAYER_SPAWN: u8 = 4;
     pub(crate) fn new(width: usize, height: usize, seed: u64) -> Self {
         GameMap {
-            tiles: Self::default_map(),
+            tiles: Self::default_map().0,
             width,
             height,
-            seed,
         }
     }
     pub(crate) fn new_v2(level: usize) -> Self {
         let file_path = format!("assets/level{}.txt", level);
+        let (tiles, width, height) = Self::read_map_from_text(&file_path).unwrap_or_else(|e| {
+            println!("Couldnt open the file :{}", e);
+            Self::default_map()
+        });
         GameMap {
-            tiles: Self::read_map_from_text(&file_path).unwrap_or_else(|e| Self::default_map()),
-
-        }
-        fn read_default_map() -> Vec<Vec<u8>> {
-            let reader = BufReader::new(File::open("assets/default_map.txt");
-            let mut tiles = vec![];
-
+            tiles,
+            width,
+            height,
         }
     }
     /// this function returns Result<(map, width, height)>
-    fn read_map_from_text(file_path: &str) -> std::io::Result<(Vec<Vec<u8>>, usize, usize)> {
+    fn read_map_from_text(file_path: &str) -> Result<(Vec<Vec<u8>>, usize, usize), String> {
         // TODO
         match File::open(file_path) {
             Ok(file) => {
-            },
-            Err(e) => Err(e)
-        }
-        fn read_map(file: File) -> std::io::Result<(Vec<Vec<u8>>, usize, usize)> {
-            const MIN_WIDTH: usize = 3;
-            const MIN_HEIGHT: usize = 3;
-            const PLAYER_SPAWN_COUNT: usize = 1;
-            const MIN_ENEMY_SPAWN_COUNT: usize = 1;
-            // the width and height
-            let mut width: usize = 2;
-            let mut height: usize = 2;
-            // the reader to read the file
-            let reader = BufReader::new(file);
-            // the tile we will return
-            let mut tiles = vec![];
-            for line in reader.lines() {
-                let row: Vec<u8> = line?.chars().map(|c| match c {
-                    '0' => GameMap::ROOM,
-                    '1' => GameMap::WALL,
-                    _ => GameMap::WALL,
-                }).collect();
-                tiles.push(row);
+                // useful const
+                const MIN_WIDTH: usize = 3;
+                const MIN_HEIGHT: usize = 3;
+                const PLAYER_SPAWN_COUNT: usize = 1;
+                const MIN_ENEMY_SPAWN_COUNT: usize = 1;
+                // useful var to make sure there is enough of every thing needed
+                let mut width = 2;
+                let mut height = 2;
+                let mut player_spawn = 0;
+                let mut enemy_spawn = 0;
+                // the reader to read the file
+                let reader = BufReader::new(file);
+                // the tile we will return
+                let mut tiles = vec![];
+                // for each line we read and convert to a Vec<Vec<u8>>
+                for line in reader.lines() {
+                    let row: Vec<u8> = line?
+                        .chars()
+                        .map(|c| match c {
+                            '0' => GameMap::ROOM,
+                            '1' => GameMap::WALL,
+                            '4' => {
+                                player_spawn += 1;
+                                GameMap::PLAYER_SPAWN
+                            }
+                            '5' => {
+                                enemy_spawn += 1;
+                                GameMap::ENEMY_SPAWN
+                            }
+                            _ => GameMap::WALL,
+                        })
+                        .collect();
+                    tiles.push(row);
+                }
+                if width >= MIN_WIDTH // enough width?
+                    && height >= MIN_HEIGHT // enough height?
+                    && player_spawn == PLAYER_SPAWN_COUNT // enough player spawn point?
+                    && enemy_spawn >= MIN_ENEMY_SPAWN_COUNT
+                // enough enemy spawn point?
+                {
+                    Ok((tiles, width, height))
+                } else {
+                    Err("Minimum map condition not met".to_string())
+                }
             }
-            if
-            Ok((tiles, width, height))
+            Err(e) => Err(e.to_string()),
         }
     }
     /// function to create the default map
@@ -75,7 +95,7 @@ impl GameMap {
     /// (tiles, width, height)
     fn default_map() -> (Vec<Vec<u8>>, usize, usize) {
         const MAP_WIDTH: usize = 24;
-        const MAP_HEIGHT:
+        const MAP_HEIGHT: usize = 20;
         //creating the map would be the first step
         //for now everything is wall ( 1 )
         let mut map = vec![vec![1u8; 24]; 20];
@@ -103,7 +123,7 @@ impl GameMap {
                 row[room_x..room_x + room_width].fill(Self::ROOM);
             }
         }
-        (map, 24, 20)
+        (map, MAP_WIDTH, MAP_HEIGHT)
     }
     /// function to get the tile you are in with a set of position
     pub(crate) fn get_tile_with_pos(pos: Vec2) -> Vec2 {
