@@ -84,16 +84,16 @@ impl GameMap {
                 }
                 //making sure tiles isnt empty
                 if tiles.is_empty() {
-                    return Err(std::io::Error::new(
+                    return Err(io::Error::new(
                         io::ErrorKind::InvalidData,
                         "map is empty :/",
                     ));
                 }
                 // we put walls on first and last line
                 let width = tiles[0].len();
-                let height = tiles.len();
                 tiles.insert(0, vec![GameMap::WALL; width]);
                 tiles.push(vec![GameMap::WALL; width]);
+                let height = tiles.len();
                 if width >= MIN_WIDTH // enough width?
                     && height >= MIN_HEIGHT // enough height?
                     && player_spawn == PLAYER_SPAWN_COUNT // enough player spawn point?
