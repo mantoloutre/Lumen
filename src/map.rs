@@ -59,26 +59,33 @@ impl GameMap {
                 let reader = BufReader::new(file);
                 // the tile we will return
                 let mut tiles = vec![];
+                // the length of a line to make sure its always same length
+                let mut expected_length: Option<usize> = None;
                 // for each line we read and convert to a Vec<Vec<u8>>
                 for line in reader.lines() {
+                    let line = line?;
+                    // making sure there is no empty lines
+                    if line.trim().is_empty() {
+                        continue;
+                    }
                     let row: Vec<u8> = std::iter::once(GameMap::WALL)
+                        // first char is a wall
                         .chain(line?.chars().map(|c| match c {
-                            '0' => {
-                                GameMap::ROOM
-                            },
-                            '1' => {
-                                GameMap::WALL,
-                            },
+                            '0' => GameMap::ROOM,
+                            '1' => GameMap::WALL,
                             '4' => {
                                 player_spawn += 1;
                                 GameMap::PLAYER_SPAWN
-                            },
+                            }
                             '5' => {
                                 enemy_spawn += 1;
                                 GameMap::ENEMY_SPAWN
                             }
-                            _ => GameMap::WALL
+                            _ => GameMap::WALL,
                         }))
+                        // last char also a wall
+                        .chain(std::iter::once(GameMap::WALL))
+                        .collect();
                     tiles.push(row);
                 }
                 if width >= MIN_WIDTH // enough width?
