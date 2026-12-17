@@ -70,7 +70,7 @@ impl Enemy {
                 max_hp: 100,
                 dmg: 5,
                 attack_cooldown: 1.0,
-                attack_range: 0.1,
+                attack_range: 1.0,
                 radius: 0.4,
                 speed: 3.5,
                 color: Color::from_rgba(180, 40, 40, 255), // darkish red
@@ -80,7 +80,7 @@ impl Enemy {
                 max_hp: 100,
                 dmg: 5,
                 attack_cooldown: 1.0,
-                attack_range: 0.1,
+                attack_range: 1.0,
                 radius: 0.4,
                 speed: 3.0,
                 color: GREEN,
@@ -90,7 +90,7 @@ impl Enemy {
                 max_hp: 100,
                 dmg: 5,
                 attack_cooldown: 1.0,
-                attack_range: 0.1,
+                attack_range: 1.0,
                 radius: 0.4,
                 speed: 3.0,
                 color: BLUE,
@@ -170,9 +170,9 @@ impl Enemy {
         // we check for walls
         let shot = cast_ray(origin, dir, map);
         // if there is no wall ( unlikely since i usually put walls all around the map )
-        // but in case i decide do change that later ill still check for it
+        // but in case I decide do change that later ill still check for it
         let dist_from_wall = if shot.hit {
-            // if hit then its the distance
+            // if hit then it's the distance
             shot.distance
         } else {
             // if no hit then to infinity and beyond :D!!!
@@ -185,7 +185,7 @@ impl Enemy {
         }
         false
     }
-    /// function to use the path finder to get to the player
+    /// function to use the pathfinder to get to the player
     fn follow_player(&mut self, map: &GameMap, player_pos: Vec2) {
         // the enemy tile
         let enemy_tile = GameMap::get_tile_with_pos(self.pos);
