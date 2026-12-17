@@ -48,13 +48,8 @@ async fn main() {
     loop {
         let delta_time = get_frame_time();
         // handles the key down before the main loop ( as the function name says )
-        handle_key_down_before_main_loop(
-            &mut game_state,
-            &mut enemy_list,
-            &mut player,
-            &mut camera,
-        )
-        .await;
+        stuff_before_main_game_loop(&mut game_state, &mut enemy_list, &mut player, &mut camera)
+            .await;
         if game_state.main_menu_open() {
             //in case the cursor is grabbed
             set_cursor_grab(false);
@@ -77,12 +72,13 @@ async fn main() {
     }
 }
 /// pretty self-explanatory function :D
-async fn handle_key_down_before_main_loop(
+async fn stuff_before_main_game_loop(
     game_state: &mut GameState,
     enemy_list: &mut Vec<Enemy>,
     player: &mut Player,
     camera: &mut Camera,
 ) {
+    // is the player dead
     // m to open or close the menu
     if is_key_pressed(KeyCode::M) {
         game_state.open_or_close_main_menu();
@@ -91,7 +87,7 @@ async fn handle_key_down_before_main_loop(
         game_state.reset_gameplay(enemy_list, player, camera);
     }
 }
-/// function to start the game
+/// function that does the most of the game logic & rendering.
 async fn game_rendering(
     map: &GameMap,
     player: &mut Player,
@@ -119,6 +115,7 @@ async fn game_rendering(
         separate_enemies(enemy_list);
         // cleaning the list of dead enemies
         enemy_list.retain(|e| !e.is_dead());
+        // seeing if its game over
     }
     //updating screen
     {

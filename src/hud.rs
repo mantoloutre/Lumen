@@ -7,6 +7,7 @@ pub(crate) fn draw_aiming_square() {
     let pos_y = (screen_height() - AIMING_SQUARE_SIZE) / 2.0;
     draw_rectangle(pos_x, pos_y, AIMING_SQUARE_SIZE, AIMING_SQUARE_SIZE, BLUE);
 }
+/// function to draw the player health on the screen
 pub(crate) fn draw_player_health(player_health: u32) {
     let text = format!("HP: {}", player_health);
     draw_text(text, 20.0, 30.0, 24.0, GREEN);

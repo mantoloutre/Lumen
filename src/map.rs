@@ -1,6 +1,7 @@
 use crate::{MAP_HEIGHT, MAP_WIDTH, offset, scale};
 use macroquad::prelude::*;
 use std::collections::VecDeque;
+use std::io::{BufRead, BufReader};
 
 pub struct GameMap {
     ///the vec containing all tiles
@@ -20,6 +21,19 @@ impl GameMap {
             height,
             seed,
         }
+    }
+    pub(crate) fn new_v2(level: usize) -> Self {
+        let file_path = format!("../assets/level{}.txt", level);
+        let result = Self::read_map_from_text(&file_path);
+        match result {
+            Ok(tiles) => {
+
+            }
+        }
+        fn get_file(file_path: &str)
+    }
+    pub(crate) fn read_map_from_text(file_path: &str) -> std::io::Result<Vec<Vec<u8>>> {
+        // TODO
     }
     /// function to create a map with a seed
     ///

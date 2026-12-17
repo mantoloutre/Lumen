@@ -129,7 +129,6 @@ impl Enemy {
         if dist < self.stats.attack_range {
             // the damage dealt to the player and making sure doesn't go below 0
             player.hp = player.hp.saturating_sub(self.stats.dmg);
-            println!("player health: {}", player.hp); // TODO remove when done testing
             // resetting the cooldown
             self.attack_timer = self.stats.attack_cooldown;
             // verifying if the player is dead
