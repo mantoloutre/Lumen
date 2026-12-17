@@ -8,8 +8,7 @@ darkness :3.
 The game is still in development. for now, there is two enemies (red square ) that chase you across
 the map. you can shoot & kill them and for now, they won't respawn.
 
-you also have the 2d and 3d view. (note that if you dont move, the enemies will overlap on each
-other. )
+you also have the 2d and 3d view.
 
 
 > Everything else is in the TODO list where it belongs this early in development O-O
@@ -29,7 +28,7 @@ other. )
 
 ## The idea behind it
 
-As everyone would say, i wanted something pretty unique so I came up with this.
+As everyone would say, i wanted something pretty unique, so I came up with this.
 
 Most games treat light as simply rendering, well, I’ve taken this a bit farther. In the game, light
 is
@@ -41,7 +40,7 @@ what me building it is supposed to find out :D!
 
 ## Window
 
-It was not tested on a virtual machine so I cannot guarantee it works on a virtual machine.
+It was not tested on a virtual machine, so I cannot guarantee it works on a virtual machine.
 
 1. download the latest released .zip folder
 2. extract the .exe

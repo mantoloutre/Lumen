@@ -22,12 +22,13 @@ pub(crate) struct Enemy {
     pub(crate) pos: Vec2,
     ///direction the enemy is facing
     dir: Vec2,
-    /// attack speed
-    attack_cooldown: f32,
+    /// the timer for the attack ( this one that changes )
+    attack_timer: f32,
     /// the hp
     pub(crate) hp: u32,
-    /// what kind of enemy is it ( i can't use type, it's a special word )
+    /// what kind of enemy is it ( I can't use "type", it's a special word :c )
     kind: EnemyType,
+    /// contain stats for each enemy type
     pub(crate) stats: EnemyStats,
 }
 pub(crate) struct EnemyStats {
@@ -35,6 +36,8 @@ pub(crate) struct EnemyStats {
     pub(crate) max_hp: u32,
     /// the damage the enemy does
     dmg: u32,
+    /// the attack cooldown
+    attack_cooldown: f32,
     /// the attack range of the enemy
     attack_range: f32,
     /// the radius of the enemy
@@ -54,7 +57,7 @@ impl Enemy {
         Enemy {
             pos,
             dir,
-            attack_cooldown: 0.0,
+            attack_timer: 0.0,
             hp: stats.max_hp,
             kind: enemy_type,
             stats,
@@ -66,6 +69,7 @@ impl Enemy {
             EnemyType::Lurker { .. } => EnemyStats {
                 max_hp: 100,
                 dmg: 5,
+                attack_cooldown: 1.0,
                 attack_range: 0.1,
                 radius: 0.4,
                 speed: 3.5,
@@ -75,6 +79,7 @@ impl Enemy {
                 // TODO
                 max_hp: 100,
                 dmg: 5,
+                attack_cooldown: 1.0,
                 attack_range: 0.1,
                 radius: 0.4,
                 speed: 3.0,
@@ -84,6 +89,7 @@ impl Enemy {
                 // TODO
                 max_hp: 100,
                 dmg: 5,
+                attack_cooldown: 1.0,
                 attack_range: 0.1,
                 radius: 0.4,
                 speed: 3.0,
@@ -95,7 +101,7 @@ impl Enemy {
     pub(crate) fn radius(&self) -> f32 {
         self.stats.radius
     }
-    /// function to update the enemy
+    /// function to update the enemy depending on it's type
     pub(crate) fn update(
         &mut self,
         delta_time: f32,
@@ -108,27 +114,29 @@ impl Enemy {
             _ => {}
         }
     }
-    /// function to try to damage the player. it will return true if it hits the player and
-    /// false if it didn't.
-    ///
     /// the function checks if the cooldown is 0, then will check if the player is in the range
     /// of the enemy, then if yes, will deal damage and reset its cooldown.
-    fn try_damage_player(&self, player: &mut Player, dmg: u32, delta_time: f32) -> bool {
+    pub(crate) fn try_damage_player(&mut self, player: &mut Player, delta_time: f32) {
+        // reduce the timer
+        self.attack_timer = (self.attack_timer - delta_time).max(0.0);
         // verify if the attack cooldown is over
-        if self.attack_cooldown > 0.0 {
-            return false;
+        if self.attack_timer > 0.0 {
+            return;
         }
         let diff = self.pos - player.pos;
         let dist = diff.length();
+        // verifying if the player is in the attack range
         if dist < self.stats.attack_range {
             // the damage dealt to the player and making sure doesn't go below 0
-            player.hp = player.hp.saturating_sub(dmg);
+            player.hp = player.hp.saturating_sub(self.stats.dmg);
+            println!("player health: {}", player.hp); // TODO remove when done testing
+            // resetting the cooldown
+            self.attack_timer = self.stats.attack_cooldown;
+            // verifying if the player is dead
             if player.hp == 0 {
                 // TODO kill the player
             }
-            return true;
         }
-        false
     }
     /// function to take a normal hit
     fn take_normal_hit(&mut self, damage: u32) {

@@ -76,7 +76,7 @@ async fn main() {
         next_frame().await;
     }
 }
-/// pretty self explanatory function to
+/// pretty self-explanatory function :D
 async fn handle_key_down_before_main_loop(
     game_state: &mut GameState,
     enemy_list: &mut Vec<Enemy>,
@@ -110,7 +110,10 @@ async fn game_rendering(
         for enemy in &mut *enemy_list {
             let can_see_enemy = camera.get_enemy_onscreen(&enemy.pos).is_some()
                 && camera.no_wall_between(&enemy.pos, map);
+            // update position and state of enemy
             enemy.update(delta_time, player, map, &can_see_enemy);
+            // see if the enemy can maybe damage the player
+            enemy.try_damage_player(player, delta_time);
         }
         // making sure enemies aren't overlapping
         separate_enemies(enemy_list);
