@@ -80,8 +80,6 @@ impl GameState {
         self.main_menu_open
     }
     /// function to draw the main menu
-    ///
-    ///
     pub(crate) fn draw_main_menu(&self) {
         let screen_w = screen_width();
         let screen_h = screen_height();

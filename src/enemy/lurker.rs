@@ -5,6 +5,8 @@ use crate::player::camera::Camera;
 use crate::scale;
 
 impl Enemy {
+    /// the attack cooldown of the lurker
+    pub(super) const LURKER_ATTACK_COOLDOWN: f32 = 1.0;
     /// function to update the lurker
     pub(crate) fn update_lurker(
         &mut self,

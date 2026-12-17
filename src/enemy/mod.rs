@@ -22,6 +22,8 @@ pub(crate) struct Enemy {
     pub(crate) pos: Vec2,
     ///direction the enemy is facing
     dir: Vec2,
+    /// attack speed
+    attack_cooldown: f32,
     /// the hp
     pub(crate) hp: u32,
     /// what kind of enemy is it ( i can't use type, it's a special word )
@@ -52,9 +54,18 @@ impl Enemy {
         Enemy {
             pos,
             dir,
+            attack_cooldown: Self::attack_cooldown(&enemy_type),
             hp: stats.max_hp,
             kind: enemy_type,
             stats,
+        }
+    }
+    /// get the attack cooldown of the enemy
+    fn attack_cooldown(enemy_type: &EnemyType) -> f32 {
+        match enemy_type {
+            EnemyType::Lurker { .. } => Self::LURKER_ATTACK_COOLDOWN,
+            EnemyType::Moth { .. } => Self::MOTH_ATTACK_COOLDOWN,
+            EnemyType::LightThief { .. } => Self::LIGHT_THIEF_ATTACK_COOLDOWN,
         }
     }
     /// get the stats of the enemy depending on it's type
@@ -65,7 +76,7 @@ impl Enemy {
                 dmg: 5,
                 attack_range: 0.1,
                 radius: 0.4,
-                speed: 3.0,
+                speed: 3.5,
                 color: Color::from_rgba(180, 40, 40, 255), // darkish red
             },
             EnemyType::Moth => EnemyStats {
@@ -105,8 +116,16 @@ impl Enemy {
             _ => {}
         }
     }
-    /// if the player is in the attack range of the player
-    fn try_damage_player(&self, player: &mut Player, dmg: u32) -> bool {
+    /// function to try to damage the player. it will return true if it hits the player and
+    /// false if it didnt.
+    ///
+    /// the function checks if the cooldown is 0, then will check if the player is in the range
+    /// of the enemy, then if yes, will deal damage and reset it's cooldown.
+    fn try_damage_player(&self, player: &mut Player, dmg: u32, delta_time: f32) -> bool {
+        // verify if the attack cooldown is over
+        if self.attack_cooldown > 0.0 {
+            return false;
+        }
         let diff = self.pos - player.pos;
         let dist = diff.length();
         if dist < self.stats.attack_range {
