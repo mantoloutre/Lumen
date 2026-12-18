@@ -66,6 +66,21 @@ impl Enemy {
             stats,
         }
     }
+    /// function to update the enemy depending on it's type
+    pub(crate) fn update(
+        &mut self,
+        delta_time: f32,
+        player: &Player,
+        map: &GameMap,
+        can_see_enemy: &bool,
+    ) {
+        match self.kind {
+            EnemyType::Lurker { .. } => self.update_lurker(delta_time, player, map, can_see_enemy),
+            EnemyType::Crawler { .. } => self.update_crawler(delta_time, player, map),
+            EnemyType::Moth { .. } => self.update_moth(delta_time, player, map),
+            EnemyType::LightThief { .. } => self.update_light_thief(delta_time, player, map),
+        }
+    }
     /// get the stats of the enemy depending on it's type
     fn stats(enemy_type: &EnemyType) -> EnemyStats {
         match enemy_type {
@@ -113,22 +128,6 @@ impl Enemy {
     /// function to return the radius of the enemy
     pub(crate) fn radius(&self) -> f32 {
         self.stats.radius
-    }
-    /// function to update the enemy depending on it's type
-    pub(crate) fn update(
-        &mut self,
-        delta_time: f32,
-        player: &Player,
-        map: &GameMap,
-        can_see_enemy: &bool,
-    ) {
-        match self.kind {
-            EnemyType::Lurker { .. } => self.update_lurker(delta_time, player, map, can_see_enemy),
-            EnemyType::Crawler { .. } => self.update_crawler(delta_time, player, map),
-            EnemyType::Moth { .. } => self.update_moth(delta_time, player, map),
-            EnemyType::LightThief { .. } => self.update_moth(delta_time, player, map),
-            _ => self.update_position(delta_time, map, player),
-        }
     }
     /// function to update the position of the enemy when it's all good
     pub(super) fn update_position(&mut self, delta_time: f32, map: &GameMap, player: &Player) {
