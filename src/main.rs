@@ -200,6 +200,21 @@ fn window_configuration() -> Conf {
         ..Default::default()
     }
 }
+/// TODO finish this function
+///
+/// this function will return the size of the cell depending on the width
+/// and the height of the map ( so you can give it any size ( preferably give the
+/// GameMap.width and GameMap.height ( the object ))
+fn scale_v2(width: usize, height: usize) -> f32 {
+    (screen_width() / width as f32).min(screen_height() / height as f32)
+}
+fn offset_v2(width: usize, height: usize) -> Vec2 {
+    let s = scale_v2(width, height);
+    vec2(
+        (screen_width() - s * width as f32) * 0.5,
+        (screen_height() - s * height as f32) * 0.5,
+    )
+}
 /// size of a cell on the screen, square
 fn scale() -> f32 {
     (screen_width() / MAP_WIDTH as f32).min(screen_height() / MAP_HEIGHT as f32)
