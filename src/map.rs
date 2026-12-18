@@ -223,6 +223,8 @@ fn read_map_from_text(
             let mut tiles = vec![];
             // the length of a line to make sure its always same length
             let mut expected_length: Option<usize> = None;
+            // y variable to be able to use to set spawns
+            let mut y: usize = 0;
             // for each line we read and convert to a Vec<Vec<u8>>
             for line in reader.lines() {
                 let line = line?;
@@ -231,13 +233,15 @@ fn read_map_from_text(
                     continue;
                 }
                 let mut row: Vec<u8> = vec![GameMap::WALL];
-                row.extend(line.chars().map(|c| match c {
+                row.extend(line.chars().enumerate().map(|(x, c)| match c {
                     '0' => GameMap::ROOM,
                     '1' => GameMap::WALL,
                     '4' => {
+                        player_spawn += 1;
                         // only set the spawn point the first time
                         if player_spawn_point == Vec2::ZERO {
-                            player_spawn += 1;
+                            // set the x and y
+                            player_spawn_point = vec2(x as f32, y as f32);
                         }
                         GameMap::PLAYER_SPAWN
                     }
@@ -249,6 +253,7 @@ fn read_map_from_text(
                 }));
                 row.push(GameMap::WALL);
                 tiles.push(row);
+                y += 1;
             }
             //making sure tiles isn't empty
             if tiles.is_empty() {
@@ -374,38 +379,5 @@ mod tests {
         assert_eq!(distances[2][2], 1);
         // a certain distance to the player
         assert_eq!(distances[18][22], 35);
-    }
-    /// not idiomatic rust ( kinda java style )
-    fn get_formatted_hand(hand: Vec<(&str, &str)>) -> String {
-        let mut output = String::new();
-        let mut i = 0;
-        while i < hand.len() {
-            let rank = hand[i].0;
-            let suit = hand[i].1;
-
-            // wasteful: new allocation every loop
-            output = output + rank + " of " + suit;
-
-            // manual separator logic
-            if i < hand.len() - 1 {
-                output = output + ", ";
-            }
-
-            // increment manually
-            i = i + 1;
-        }
-
-        // redundant conversion
-        return output.to_string();
-    }
-    /// idiomatic rust
-    fn formatted_hand(hand: &[(&str, &str)]) -> String {
-        hand.iter()
-            // transform each cards, no index variable needed, no while loop, no off by one risk.
-            .map(|(rank, suit)| format!("{rank} of {suit}"))
-            .collect::<Vec<_>>()
-            .join(", ") // separator problem solved with standard library
-        // if u realise there is no ;, since its the return value
-        // also not mut anywhere :D
     }
 }

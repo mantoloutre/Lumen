@@ -28,15 +28,15 @@ async fn main() {
     let mut number_of_shot = 0;
     let mut game_state: GameState = GameState::new();
     let map: GameMap = GameMap::new_v2(3);
-    let mut player: Player = Player::new(PLAYER_STARTING_POINT, PLAYER_STARTING_LOOKING_DIRECTION);
+    let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
     //this enemy is for testing purpose todo remove and find a way to implement it automatically
     let enemy: Enemy = Enemy::new(
-        ENEMY_STARTING_POINT,
+        map.enemy_spawn[0],
         Vec2::new(1.0, 0.0),
         EnemyType::Lurker { frozen: false },
     );
     let enemy2: Enemy = Enemy::new(
-        vec2(ENEMY_STARTING_POINT.x + 2.0, ENEMY_STARTING_POINT.y + 2.0),
+        map.enemy_spawn[0],
         vec2(1.0, 0.0),
         EnemyType::Lurker { frozen: false },
     );
@@ -200,7 +200,7 @@ fn window_configuration() -> Conf {
         ..Default::default()
     }
 }
-/// TODO finish this function
+/// TODO finish this function and use it
 ///
 /// this function will return the size of the cell depending on the width
 /// and the height of the map ( so you can give it any size ( preferably give the
@@ -208,6 +208,7 @@ fn window_configuration() -> Conf {
 fn scale_v2(width: usize, height: usize) -> f32 {
     (screen_width() / width as f32).min(screen_height() / height as f32)
 }
+/// TODO finish this function and use it
 fn offset_v2(width: usize, height: usize) -> Vec2 {
     let s = scale_v2(width, height);
     vec2(
