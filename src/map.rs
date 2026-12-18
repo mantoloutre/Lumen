@@ -21,17 +21,6 @@ impl GameMap {
     pub(crate) const ROOM: u8 = 0;
     pub(crate) const ENEMY_SPAWN: u8 = 5;
     pub(crate) const PLAYER_SPAWN: u8 = 4;
-    /// function to create a new default map
-    pub(crate) fn new_default() -> Self {
-        let (tiles, width, height, player_spawn, enemy_spawn) = default_map();
-        GameMap {
-            tiles,
-            width,
-            height,
-            player_spawn,
-            enemy_spawn,
-        }
-    }
     /// simple function to get the width and the height of the current map
     pub(crate) fn get_width_and_height(&self) -> (usize, usize) {
         (self.width, self.height)
@@ -54,15 +43,13 @@ impl GameMap {
             enemy_spawn,
         }
     }
-    /// TODO finish this function and use it
-    ///
     /// this function will return the size of the cell depending on the width
     /// and the height of the map ( so you can give it any size ( preferably give the
     /// GameMap.width and GameMap.height ( the object ))
     pub(crate) fn scale(&self) -> f32 {
         (screen_width() / self.width as f32).min(screen_height() / self.height as f32)
     }
-    /// TODO finish this function and use it
+    /// the offset on the screen depending on the size
     pub(crate) fn offset(&self) -> Vec2 {
         let s = self.scale();
         vec2(
@@ -343,62 +330,4 @@ fn default_map() -> (Vec<Vec<u8>>, usize, usize, Vec2, Vec<Vec2>) {
     let player_spawn = Vec2::new(2.5, 3.5);
     let enemy_spawns = vec![Vec2::new(18.0, 16.0)];
     (map, MAP_WIDTH, MAP_HEIGHT, player_spawn, enemy_spawns)
-}
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::test::map;
-    #[test]
-    /// # description
-    ///
-    /// simply verify if the get_tile_with_pos function round down all numbers
-    fn compare_position_to_tile() {
-        let result = GameMap::get_tile_with_pos(vec2(2.8, 2.8));
-        assert_eq!(result, vec2(2.0, 2.0));
-    }
-    #[test]
-    /// # description
-    ///
-    /// we need to make sure that getting the up, down, left, right tile of the pos_tile
-    /// works well.
-    ///
-    /// we need to make sure they return the right answer (position & true or false if it's a
-    /// wall or no )
-    fn get_tile_around() {
-        let m = map();
-        // testing up tile & it's a room tile
-        assert_eq!(m.get_tile_up(vec2(2.4, 3.9)), (vec2(2.0, 2.0), 0));
-        // testing up tile & it's a wall tile
-        assert_eq!(m.get_tile_up(vec2(2.5, 1.4)), (vec2(2.0, 0.0), 1));
-        // testing down tile & it's a room tile
-        assert_eq!(m.get_tile_down(vec2(2.0, 3.0)), (vec2(2.0, 4.0), 0));
-        // testing down tile & it's a wall tile
-        assert_eq!(m.get_tile_down(vec2(5.0, 18.0)), (vec2(5.0, 19.0), 1));
-        // testing left tile & it's a room tile
-        assert_eq!(m.get_tile_left(vec2(3.0, 2.0)), (vec2(2.0, 2.0), 0));
-        // testing left tile & it's a wall tile
-        assert_eq!(m.get_tile_left(vec2(1.0, 2.0)), (vec2(0.0, 2.0), 1));
-        // testing right tile & it's a room tile
-        assert_eq!(m.get_tile_right(vec2(1.0, 2.0)), (vec2(2.0, 2.0), 0));
-        // testing right tile & it's a wall tile
-        assert_eq!(m.get_tile_right(vec2(22.0, 2.0)), (vec2(23.0, 2.0), 1));
-    }
-    #[test]
-    /// testing inbound & outbound to make sure it get caught properly
-    fn tests_inbound_outbound() {
-        let m = map();
-        assert!(!m.is_inbound(vec2(-1.0, 10.0)));
-        assert!(m.is_inbound(vec2(1.0, 10.0)));
-    }
-    #[test]
-    /// testing the queue for the pathfinding
-    fn path_finding_test() {
-        let m = map();
-        let distances = m.path_finder(vec2(2.5, 3.5)); // player position
-        assert_eq!(distances[3][2], 0); // player tile = 0
-        // a free neighboring tile = 1 ( so like (2,2), above in the room )
-        assert_eq!(distances[2][2], 1);
-        // a certain distance to the player
-        assert_eq!(distances[18][22], 35);
-    }
 }

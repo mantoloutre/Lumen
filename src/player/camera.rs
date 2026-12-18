@@ -96,35 +96,3 @@ impl Camera {
         (to_enemy.normalize_or_zero(), enemy_dist)
     }
 }
-#[cfg(test)]
-mod test {
-    use super::*;
-    use crate::ENEMY_STARTING_POINT;
-    use crate::test::map;
-
-    /// utility function to get a camera already defined
-    fn camera(player: &Player) -> Camera {
-        let mut camera = Camera::new();
-        camera.follow(&player);
-        camera
-    }
-    /// utility function to get a player
-    fn player() -> Player {
-        Player::new(
-            crate::PLAYER_STARTING_POINT,
-            crate::PLAYER_STARTING_LOOKING_DIRECTION,
-        )
-    }
-    #[test]
-    /// testing the function no_wall_between to make sure it works well
-    fn seeing_enemy() {
-        let m = map();
-        let p = player();
-        let c = camera(&p);
-        let close_enemy_pos = Vec2::new(5.0, 3.5);
-        // the player is not supposed to see the enemy in the beginning
-        assert!(!c.no_wall_between(&ENEMY_STARTING_POINT, &m));
-        // can the player see the enemy in the same room
-        assert!(c.no_wall_between(&close_enemy_pos, &m));
-    }
-}

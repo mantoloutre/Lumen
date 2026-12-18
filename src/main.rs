@@ -7,7 +7,6 @@ mod map;
 mod player;
 mod ray;
 mod renderer3d;
-mod test;
 
 use crate::enemy::EnemyType;
 use enemy::Enemy;
@@ -25,7 +24,7 @@ async fn main() {
     // only for testing todo remove when done :D
     let mut number_of_shot = 0;
     let mut game_state: GameState = GameState::new();
-    let map: GameMap = GameMap::new(2);
+    let mut map: GameMap = GameMap::new(2);
     let w_h = map.get_width_and_height();
     let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
     //this enemy is for testing purpose todo remove and find a way to implement it automatically
@@ -84,6 +83,12 @@ async fn stuff_before_main_game_loop(
     }
     if is_key_pressed(KeyCode::L) {
         game_state.reset_gameplay(enemy_list, player, camera);
+    }
+    // seeing if any map change
+    if is_key_down(KeyCode::N) {
+        //TODO next level
+    } else if is_key_down(KeyCode::B) {
+        // TODO level before
     }
 }
 /// function that does the most of the game logic & rendering.

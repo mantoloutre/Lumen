@@ -18,7 +18,6 @@ impl GameState {
         }
     }
     const ENEMY_SPAWN_1: Vec2 = Vec2::new(18.0, 16.0);
-    const ENEMY_SPAWN_2: Vec2 = Vec2::new(20.0, 18.0);
     const ENEMY_LOOKING_DIR: Vec2 = Vec2::new(1.0, 0.0);
     const FIRST_PLAYER_SPAWN_POINT: Vec2 = Vec2::new(2.5, 3.5);
     const ORIGINAL_MAP_WIDTH: usize = 24;
