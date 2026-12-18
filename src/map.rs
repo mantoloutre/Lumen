@@ -216,7 +216,7 @@ fn read_map_from_text(
             let mut player_spawn = 0;
             let mut enemy_spawn = 0;
             let mut player_spawn_point = Vec2::ZERO;
-            let mut enemy_spawn_point = vec![Vec2::ZERO];
+            let mut enemy_spawn_point = vec![];
             // the reader to read the file
             let reader = BufReader::new(file);
             // the tile we will return
@@ -232,6 +232,7 @@ fn read_map_from_text(
                 if line.trim().is_empty() {
                     continue;
                 }
+                y += 1;
                 let mut row: Vec<u8> = vec![GameMap::WALL];
                 row.extend(line.chars().enumerate().map(|(x, c)| match c {
                     '0' => GameMap::ROOM,
@@ -241,11 +242,12 @@ fn read_map_from_text(
                         // only set the spawn point the first time
                         if player_spawn_point == Vec2::ZERO {
                             // set the x and y
-                            player_spawn_point = vec2(x as f32, y as f32);
+                            player_spawn_point = vec2((x + 1) as f32 + 0.5, (y as f32) + 0.5);
                         }
                         GameMap::PLAYER_SPAWN
                     }
                     '5' => {
+                        enemy_spawn_point.push(vec2(((x + 1) as f32 + 0.5), (y as f32) + 0.5));
                         enemy_spawn += 1;
                         GameMap::ENEMY_SPAWN
                     }
@@ -253,7 +255,6 @@ fn read_map_from_text(
                 }));
                 row.push(GameMap::WALL);
                 tiles.push(row);
-                y += 1;
             }
             //making sure tiles isn't empty
             if tiles.is_empty() {
