@@ -223,6 +223,10 @@ fn read_map_from_text(
             let mut enemy_spawn = 0;
             let mut player_spawn_point = Vec2::ZERO;
             let mut enemy_spawn_point = vec![];
+            let mut nb_crawlers: usize = 0;
+            let mut nb_lurker: usize = 0;
+            let mut nb_moth: usize = 0;
+            let mut nb_light_thief: usize = 0;
             // the reader to read the file
             let reader = BufReader::new(file);
             // the tile we will return
@@ -239,6 +243,16 @@ fn read_map_from_text(
                     continue;
                 }
                 y += 1;
+                // for the first 4 lines we will have the number of enemy of each type
+                if y <= 4 {
+                    if let Some(content) = line.strip_prefix("Crawler:") {
+                        nb_crawlers = content.trim().parse()?;
+                    } else if let Some(content) = line.strip_prefix("Lurker:") {
+                        nb_lurker = content.trim().parse()?;
+                    } else if let Some(content) = line.strip_prefix("Moth:") {
+                        nb_moth = content.trim().parse()?;
+                    }
+                }
                 let mut row: Vec<u8> = vec![GameMap::WALL];
                 row.extend(line.chars().enumerate().map(|(x, c)| match c {
                     '0' => GameMap::ROOM,

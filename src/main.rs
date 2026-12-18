@@ -22,8 +22,6 @@ const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
 const ENEMY_STARTING_POINT: Vec2 = Vec2::new(18.0, 16.0);
 #[macroquad::main(window_configuration)]
 async fn main() {
-    // only for testing todo remove when done :D
-    let mut number_of_shot = 0;
     let mut game_state: GameState = GameState::new();
     let mut map: GameMap = GameMap::new(2);
     let w_h = map.get_width_and_height();
