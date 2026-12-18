@@ -18,6 +18,8 @@ pub(crate) struct Player {
     pub(crate) angle: f32,
     ///the light radius
     pub(crate) lamp_radius: f32,
+    /// the max lamp radius of the player
+    pub(crate) max_lamp_radius: f32,
     //lamp: f32, // for the health // TODO
     //lumens: f32 // for economy //TODO
     /// this is the fire rate of the player
@@ -42,6 +44,7 @@ impl Player {
             dir,
             angle: 1.0, //random angle ( has to change )
             lamp_radius: 8.0,
+            max_lamp_radius: 8.0,
             shot_timer: 0.0,
             hit_marker_timer: 0.0,
             touched_enemy: false,

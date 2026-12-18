@@ -39,6 +39,7 @@ impl GameState {
         // reset player stats
         player.pos = Self::FIRST_PLAYER_SPAWN_POINT;
         player.angle = 1.0;
+        player.lamp_radius = player.max_lamp_radius;
         // reset camera stats
         camera.follow(player);
         player.hp = player.max_hp;
