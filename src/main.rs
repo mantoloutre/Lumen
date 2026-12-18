@@ -1,3 +1,4 @@
+mod Rng;
 mod enemy;
 mod game_state;
 mod hud;
@@ -46,8 +47,14 @@ async fn main() {
     loop {
         let delta_time = get_frame_time();
         // handles the key down before the main loop ( as the function name says )
-        stuff_before_main_game_loop(&mut game_state, &mut enemy_list, &mut player, &mut camera)
-            .await;
+        stuff_before_main_game_loop(
+            &mut game_state,
+            &mut enemy_list,
+            &mut player,
+            &mut camera,
+            &mut map,
+        )
+        .await;
         if game_state.main_menu_open() {
             //in case the cursor is grabbed
             set_cursor_grab(false);
@@ -62,7 +69,6 @@ async fn main() {
                 &mut camera,
                 delta_time,
                 &mut game_state,
-                &mut number_of_shot,
             )
             .await;
         }
@@ -75,6 +81,7 @@ async fn stuff_before_main_game_loop(
     enemy_list: &mut Vec<Enemy>,
     player: &mut Player,
     camera: &mut Camera,
+    map: &mut GameMap,
 ) {
     // is the player dead
     // m to open or close the menu
@@ -86,6 +93,7 @@ async fn stuff_before_main_game_loop(
     }
     // seeing if any map change
     if is_key_down(KeyCode::N) {
+
         //TODO next level
     } else if is_key_down(KeyCode::B) {
         // TODO level before
@@ -99,13 +107,12 @@ async fn game_rendering(
     camera: &mut Camera,
     delta_time: f32,
     game_state: &mut GameState,
-    number_of_shots: &mut i32, //TODO remove when done testing :D
 ) {
     //updating data
     {
         player.update(delta_time, map, game_state.minimap_open);
         camera.follow(player);
-        player.handle_shooting(camera, number_of_shots, map, enemy_list, delta_time);
+        player.handle_shooting(camera, map, enemy_list, delta_time);
         // updating each enemy
         for enemy in &mut *enemy_list {
             let can_see_enemy = camera.get_enemy_onscreen(&enemy.pos).is_some()

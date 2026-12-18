@@ -96,7 +96,6 @@ impl Player {
     pub(crate) fn handle_shooting(
         &mut self,
         camera: &Camera,
-        nbs: &mut i32,
         map: &GameMap,
         enemy_list: &mut Vec<Enemy>,
         delta_time: f32,
@@ -127,12 +126,6 @@ impl Player {
             if shot {
                 // we set the touched_enemy to true
                 self.touched_enemy = true;
-                // we add one to shot counter
-                *nbs += 1;
-                // we print it
-                println!("shot number : {}", nbs);
-                // print the health too
-                println!("enemy health : {}", enemy.hp);
                 break;
             }
         }

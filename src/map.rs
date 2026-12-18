@@ -61,8 +61,7 @@ impl GameMap {
     pub(crate) fn get_tile_with_pos(pos: Vec2) -> Vec2 {
         vec2(pos.x.floor(), pos.y.floor())
     }
-    /// if i didn't do random stuff, this function should
-    /// return the tile up of the giving tile position
+    /// get the tile up from the tile you give this function
     ///
     /// ## note
     ///
@@ -212,7 +211,7 @@ impl GameMap {
 fn read_map_from_text(
     file_path: &str,
 ) -> io::Result<(Vec<Vec<u8>>, usize, usize, Vec2, Vec<Vec2>)> {
-    // TODO
+    // TODOb
     match File::open(file_path) {
         Ok(file) => {
             // useful const & var
@@ -277,9 +276,9 @@ fn read_map_from_text(
             let height = tiles.len();
             if width >= MIN_WIDTH // enough width?
                 && height >= MIN_HEIGHT // enough height?
-                && player_spawn == PLAYER_SPAWN_COUNT // enough player spawn point?
+                && player_spawn == PLAYER_SPAWN_COUNT // 1 player spawn point
+                // min 1 enemy spawn point
                 && enemy_spawn >= MIN_ENEMY_SPAWN_COUNT
-            // enough enemy spawn point?
             {
                 Ok((tiles, width, height, player_spawn_point, enemy_spawn_point))
             } else {

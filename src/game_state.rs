@@ -7,6 +7,7 @@ pub(crate) struct GameState {
     pub(crate) minimap_open: bool,
     pub(crate) main_menu_open: bool,
     pub(crate) player_dead: bool,
+    pub(crate) level: u64,
 }
 impl GameState {
     /// creating a new_default "GameState"
@@ -15,6 +16,7 @@ impl GameState {
             minimap_open: false,
             main_menu_open: true,
             player_dead: false,
+            level: 1,
         }
     }
     const ENEMY_SPAWN_1: Vec2 = Vec2::new(18.0, 16.0);
