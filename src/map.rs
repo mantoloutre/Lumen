@@ -1,4 +1,3 @@
-use crate::{MAP_HEIGHT, MAP_WIDTH, offset, scale};
 use macroquad::prelude::*;
 use std::collections::VecDeque;
 use std::fs::File;
@@ -55,7 +54,22 @@ impl GameMap {
             enemy_spawn,
         }
     }
-
+    /// TODO finish this function and use it
+    ///
+    /// this function will return the size of the cell depending on the width
+    /// and the height of the map ( so you can give it any size ( preferably give the
+    /// GameMap.width and GameMap.height ( the object ))
+    pub(crate) fn scale(&self) -> f32 {
+        (screen_width() / self.width as f32).min(screen_height() / self.height as f32)
+    }
+    /// TODO finish this function and use it
+    pub(crate) fn offset(&self) -> Vec2 {
+        let s = self.scale();
+        vec2(
+            (screen_width() - s * self.width as f32) * 0.5,
+            (screen_height() - s * self.height as f32) * 0.5,
+        )
+    }
     /// function to get the tile you are in with a set of position
     pub(crate) fn get_tile_with_pos(pos: Vec2) -> Vec2 {
         vec2(pos.x.floor(), pos.y.floor())
@@ -137,8 +151,8 @@ impl GameMap {
     /// it's not really a grid tho, just saying
     pub(crate) fn draw_grid(&self) {
         let (width, height) = self.get_width_and_height();
-        let s = scale(width, height);
-        let offset = offset(width, height);
+        let s = self.scale();
+        let offset = self.offset();
         for row in 0..height {
             for column in 0..width {
                 let screen_x: f32 = column as f32 * s + offset.x;

@@ -5,7 +5,6 @@
 use crate::enemy::{Enemy, EnemyType};
 use crate::map::GameMap;
 use crate::player::Player;
-use crate::{MAP_HEIGHT, MAP_WIDTH};
 use macroquad::prelude::vec2;
 
 /// utility function to create a map for testing purposes

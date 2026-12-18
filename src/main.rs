@@ -20,8 +20,6 @@ use player::camera::Camera;
 const PLAYER_STARTING_POINT: Vec2 = Vec2::new(2.5, 3.5);
 const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
 const ENEMY_STARTING_POINT: Vec2 = Vec2::new(18.0, 16.0);
-const MAP_WIDTH: usize = 24;
-const MAP_HEIGHT: usize = 20;
 #[macroquad::main(window_configuration)]
 async fn main() {
     // only for testing todo remove when done :D
@@ -130,9 +128,9 @@ async fn game_rendering(
             show_mouse(true);
             map.draw_grid();
             ray::ray_testing_v2(player, &map);
-            player.draw();
+            player.draw(map);
             for enemy in enemy_list {
-                enemy.draw();
+                enemy.draw(&map);
             }
         } else {
             // hiding the cursor & grabbing it
@@ -200,32 +198,4 @@ fn window_configuration() -> Conf {
         window_height: 480,
         ..Default::default()
     }
-}
-/// TODO finish this function and use it
-///
-/// this function will return the size of the cell depending on the width
-/// and the height of the map ( so you can give it any size ( preferably give the
-/// GameMap.width and GameMap.height ( the object ))
-fn scale(width: usize, height: usize) -> f32 {
-    (screen_width() / width as f32).min(screen_height() / height as f32)
-}
-/// TODO finish this function and use it
-fn offset(width: usize, height: usize) -> Vec2 {
-    let s = scale(width, height);
-    vec2(
-        (screen_width() - s * width as f32) * 0.5,
-        (screen_height() - s * height as f32) * 0.5,
-    )
-}
-/// size of a cell on the screen, square
-fn scale_v2() -> f32 {
-    (screen_width() / MAP_WIDTH as f32).min(screen_height() / MAP_HEIGHT as f32)
-}
-/// offset to center the game in the middle of the screen if the window is bigger
-fn offset_v2() -> Vec2 {
-    let s = scale_v2();
-    vec2(
-        (screen_width() - s * MAP_WIDTH as f32) * 0.5,
-        (screen_height() - s * MAP_HEIGHT as f32) * 0.5,
-    )
 }

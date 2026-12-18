@@ -5,7 +5,6 @@ mod moth;
 use crate::map::GameMap;
 use crate::player::Player;
 use crate::ray::cast_ray;
-use crate::{offset, player, scale};
 use macroquad::prelude::*;
 pub(crate) enum EnemyType {
     /// the lurker basically freeze at lights ( im not sure how i wanna do it)
@@ -231,9 +230,9 @@ impl Enemy {
     ///function to draw the enemy on the map
     ///
     /// only draws it on 2d map tho, the 3d is not handled here
-    pub(crate) fn draw(&self) {
-        let s = scale();
-        let screen_pos = self.pos * s + offset();
+    pub(crate) fn draw(&self, map: &GameMap) {
+        let s = map.scale();
+        let screen_pos = self.pos * s + map.offset();
         draw_circle(screen_pos.x, screen_pos.y, self.stats.radius * s, RED);
     }
 }

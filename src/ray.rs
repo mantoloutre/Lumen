@@ -1,6 +1,5 @@
 use crate::map::GameMap;
 use crate::player::Player;
-use crate::{offset, scale};
 use macroquad::color::DARKBROWN;
 use macroquad::math::Vec2;
 use macroquad::prelude::draw_line;
@@ -30,9 +29,9 @@ impl RayHit {
     /// # paramaters
     ///
     /// - start: the start of the ray  ( need to be player.pos * scale() + offset() )
-    pub fn draw(&self, start: &Vec2) {
+    pub fn draw(&self, start: &Vec2, map: &GameMap) {
         if self.hit {
-            let tip = self.impact_point * scale() + offset();
+            let tip = self.impact_point * map.scale() + map.offset();
             draw_line(start.x, start.y, tip.x, tip.y, 2.0, DARKBROWN);
         }
     }
@@ -79,8 +78,8 @@ pub(crate) fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
 pub(crate) fn ray_testing_v2(player: &Player, map: &GameMap) {
     let (width, height) = map.get_width_and_height();
     //useful variables for all ray
-    let s: f32 = scale(width, height);
-    let off: Vec2 = offset();
+    let s: f32 = map.scale();
+    let off: Vec2 = map.offset();
     let start: Vec2 = player.pos * s + off;
     //casting the ray ( front ray )
     {
@@ -102,7 +101,7 @@ pub(crate) fn ray_testing_v2(player: &Player, map: &GameMap) {
                 player.dir.x * angle.sin() + player.dir.y * angle.cos(),
             );
             let ray_hit = cast_ray(player.pos, ray, map);
-            ray_hit.draw(&start);
+            ray_hit.draw(&start, map);
         }
     }
 }

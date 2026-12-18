@@ -1,8 +1,6 @@
 use crate::enemy::{Enemy, EnemyType};
 use crate::map::GameMap;
 use crate::player::Player;
-use crate::player::camera::Camera;
-use crate::scale;
 
 impl Enemy {
     /// function to update the lurker
