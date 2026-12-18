@@ -10,8 +10,6 @@ pub(crate) struct RayHit {
     pub(crate) distance: f32,
     ///the point on the map it touched something
     pub(crate) impact_point: Vec2,
-    ///the type of tiles it touched
-    pub(crate) tile: u8,
 }
 
 impl RayHit {
@@ -21,12 +19,11 @@ impl RayHit {
             hit: false,
             distance: 0.0,
             impact_point: Vec2::ZERO,
-            tile: 0,
         }
     }
     /// function to draw a ray on the map
     ///
-    /// # paramaters
+    /// # parameters
     ///
     /// - start: the start of the ray  ( need to be player.pos * scale() + offset() )
     pub fn draw(&self, start: &Vec2, map: &GameMap) {
@@ -64,7 +61,6 @@ pub(crate) fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
                 hit: true,
                 distance: dist,
                 impact_point: pt,
-                tile: GameMap::WALL,
             };
         }
         // guard clause in case its too big
