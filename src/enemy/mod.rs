@@ -128,6 +128,8 @@ impl Enemy {
         if dist < self.stats.attack_range {
             // the damage dealt to the player and making sure doesn't go below 0
             player.hp = player.hp.saturating_sub(self.stats.dmg);
+            // to calculate lamp radius its basically (current * hp) / max_hp ( so like in % )
+            player.lamp_radius = (player.lamp_radius * player.hp as f32) / player.max_hp as f32;
             // resetting the cooldown
             self.attack_timer = self.stats.attack_cooldown;
             // verifying if the player is dead
