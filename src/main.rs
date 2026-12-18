@@ -92,14 +92,18 @@ async fn stuff_before_main_game_loop(
         game_state.reset_gameplay(enemy_list, player, camera);
     }
     // seeing if any map change
-    if is_key_down(KeyCode::N) {
-        game_state.level += 1;
-        *map = GameMap::new(game_state.level as usize);
-    } else if is_key_down(KeyCode::B) {
-        // reducing level
-        game_state.level -= 1;
+    if is_key_pressed(KeyCode::N) {
+        // adding one ( with guard )
+        game_state.level = game_state.level.saturating_add(1);
         // creating the new map
-        *map = GameMap::new(game_state.level as usize);
+        *map = GameMap::new(game_state.level);
+        // resetting the game
+        game_state.reset_gameplay(enemy_list, player, camera);
+    } else if is_key_pressed(KeyCode::B) {
+        // reducing level ( min 0 )
+        game_state.level = game_state.level.saturating_sub(1);
+        // creating the new map
+        *map = GameMap::new(game_state.level);
         // resetting the game
         game_state.reset_gameplay(enemy_list, player, camera);
     }
