@@ -1,3 +1,4 @@
+mod crawler;
 mod light_thief;
 mod lurker;
 mod moth;
@@ -7,8 +8,11 @@ use crate::player::Player;
 use crate::ray::cast_ray;
 use macroquad::prelude::*;
 pub(crate) enum EnemyType {
+    Crawler,
     /// the lurker basically freeze at lights ( im not sure how i wanna do it)
-    Lurker { frozen: bool },
+    Lurker {
+        frozen: bool,
+    },
     /// suicide enemy, get as close as it can do you and explode on u ( idk if i wanna do
     /// explosion )
     Moth,
@@ -94,6 +98,16 @@ impl Enemy {
                 speed: 3.0,
                 color: BLUE,
             },
+            EnemyType::Crawler => EnemyStats {
+                // TODO
+                max_hp: 100,
+                dmg: 5,
+                attack_cooldown: 1.0,
+                attack_range: 1.5,
+                radius: 0.4,
+                speed: 2.0,
+                color: YELLOW,
+            },
         }
     }
     /// function to return the radius of the enemy
@@ -110,8 +124,16 @@ impl Enemy {
     ) {
         match self.kind {
             EnemyType::Lurker { .. } => self.update_lurker(delta_time, player, map, can_see_enemy),
-            _ => {}
+            EnemyType::Crawler { .. } => self.update_crawler(delta_time, player, map),
+            EnemyType::Moth { .. } => self.update_moth(delta_time, player, map),
+            EnemyType::LightThief { .. } => self.update_moth(delta_time, player, map),
+            _ => self.update_position(delta_time, map, player),
         }
+    }
+    /// function to update the position of the enemy when it's all good
+    pub(super) fn update_position(&mut self, delta_time: f32, map: &GameMap, player: &Player) {
+        self.follow_player(map, player.pos);
+        self.pos += self.dir * self.stats.speed * delta_time;
     }
     /// the function checks if the cooldown is 0, then will check if the player is in the range
     /// of the enemy, then if yes, will deal damage and reset its cooldown.

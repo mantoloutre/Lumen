@@ -11,6 +11,6 @@ impl Enemy {
         map: &GameMap,
         camera: &player::camera::Camera,
     ) {
-        //TODO
+        self.update_position(delta_time, map, player);
     }
 }

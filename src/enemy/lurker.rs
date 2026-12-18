@@ -4,7 +4,7 @@ use crate::player::Player;
 
 impl Enemy {
     /// function to update the lurker
-    pub(crate) fn update_lurker(
+    pub(super) fn update_lurker(
         &mut self,
         delta_time: f32,
         player: &Player,
@@ -19,8 +19,7 @@ impl Enemy {
             self.freeze();
         } else {
             // if it's all good then we move
-            self.follow_player(map, player.pos);
-            self.pos += self.dir * self.stats.speed * delta_time;
+            self.update_position(delta_time, map, player);
         }
     }
     /// function to know if the lurker is frozen or not
