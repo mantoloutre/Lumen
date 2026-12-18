@@ -27,7 +27,8 @@ async fn main() {
     // only for testing todo remove when done :D
     let mut number_of_shot = 0;
     let mut game_state: GameState = GameState::new();
-    let map: GameMap = GameMap::new_v2(3);
+    let map: GameMap = GameMap::new(1);
+    let w_h = map.get_width_and_height();
     let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
     //this enemy is for testing purpose todo remove and find a way to implement it automatically
     let enemy: Enemy = Enemy::new(
@@ -205,24 +206,24 @@ fn window_configuration() -> Conf {
 /// this function will return the size of the cell depending on the width
 /// and the height of the map ( so you can give it any size ( preferably give the
 /// GameMap.width and GameMap.height ( the object ))
-fn scale_v2(width: usize, height: usize) -> f32 {
+fn scale(width: usize, height: usize) -> f32 {
     (screen_width() / width as f32).min(screen_height() / height as f32)
 }
 /// TODO finish this function and use it
-fn offset_v2(width: usize, height: usize) -> Vec2 {
-    let s = scale_v2(width, height);
+fn offset(width: usize, height: usize) -> Vec2 {
+    let s = scale(width, height);
     vec2(
         (screen_width() - s * width as f32) * 0.5,
         (screen_height() - s * height as f32) * 0.5,
     )
 }
 /// size of a cell on the screen, square
-fn scale() -> f32 {
+fn scale_v2() -> f32 {
     (screen_width() / MAP_WIDTH as f32).min(screen_height() / MAP_HEIGHT as f32)
 }
 /// offset to center the game in the middle of the screen if the window is bigger
-fn offset() -> Vec2 {
-    let s = scale();
+fn offset_v2() -> Vec2 {
+    let s = scale_v2();
     vec2(
         (screen_width() - s * MAP_WIDTH as f32) * 0.5,
         (screen_height() - s * MAP_HEIGHT as f32) * 0.5,

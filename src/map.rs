@@ -33,7 +33,12 @@ impl GameMap {
             enemy_spawn,
         }
     }
-    pub(crate) fn new_v2(level: usize) -> Self {
+    /// simple function to get the width and the height of the current map
+    pub(crate) fn get_width_and_height(&self) -> (usize, usize) {
+        (self.width, self.height)
+    }
+    /// function to create a new map. you have to give the level you want
+    pub(crate) fn new(level: usize) -> Self {
         // create the file path depending on the level the player is at
         let file_path = format!("assets/level{}.txt", level);
         // create the tile, width and height to create a GameMap
@@ -131,10 +136,11 @@ impl GameMap {
     ///
     /// it's not really a grid tho, just saying
     pub(crate) fn draw_grid(&self) {
-        let s = scale();
-        let offset = offset();
-        for row in 0..MAP_HEIGHT {
-            for column in 0..MAP_WIDTH {
+        let (width, height) = self.get_width_and_height();
+        let s = scale(width, height);
+        let offset = offset(width, height);
+        for row in 0..height {
+            for column in 0..width {
                 let screen_x: f32 = column as f32 * s + offset.x;
                 let screen_y: f32 = row as f32 * s + offset.y;
                 draw_rectangle(
@@ -201,7 +207,7 @@ impl GameMap {
         distance
     }
 }
-/// this function returns Result<(map, width, height)>
+/// this function returns Result<(map, width, height, player_spawn_point, Vec<enemy_spawn_points)>
 fn read_map_from_text(
     file_path: &str,
 ) -> io::Result<(Vec<Vec<u8>>, usize, usize, Vec2, Vec<Vec2>)> {

@@ -77,8 +77,9 @@ pub(crate) fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
 /// this function is to show the rays ( the general location the player is looking at)
 /// in the minimap
 pub(crate) fn ray_testing_v2(player: &Player, map: &GameMap) {
+    let (width, height) = map.get_width_and_height();
     //useful variables for all ray
-    let s: f32 = scale();
+    let s: f32 = scale(width, height);
     let off: Vec2 = offset();
     let start: Vec2 = player.pos * s + off;
     //casting the ray ( front ray )
