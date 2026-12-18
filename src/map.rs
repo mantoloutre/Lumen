@@ -8,9 +8,14 @@ use std::io::{BufRead, BufReader};
 pub struct GameMap {
     ///the vec containing all tiles
     pub(crate) tiles: Vec<Vec<u8>>,
-    ///the cell number
+    /// width of the map
     width: usize,
+    /// height of the map
     height: usize,
+    /// the player spawn (unique)
+    pub(crate) player_spawn: Vec2,
+    /// the enemy spawn ( can be multiple )
+    pub(crate) enemy_spawn: Vec<Vec2>,
 }
 impl GameMap {
     pub(crate) const WALL: u8 = 1;
@@ -19,135 +24,33 @@ impl GameMap {
     pub(crate) const PLAYER_SPAWN: u8 = 4;
     /// function to create a new default map
     pub(crate) fn new_default() -> Self {
-        let (tiles, width, height) = Self::default_map();
+        let (tiles, width, height, player_spawn, enemy_spawn) = default_map();
         GameMap {
             tiles,
             width,
             height,
+            player_spawn,
+            enemy_spawn,
         }
     }
     pub(crate) fn new_v2(level: usize) -> Self {
         // create the file path depending on the level the player is at
         let file_path = format!("assets/level{}.txt", level);
         // create the tile, width and height to create a GameMap
-        let (tiles, width, height) = Self::read_map_from_text(&file_path).unwrap_or_else(|e| {
-            println!("Couldnt open the file :{}", e);
-            Self::default_map()
-        });
+        let (tiles, width, height, player_spawn, enemy_spawn) = read_map_from_text(&file_path)
+            .unwrap_or_else(|e| {
+                println!("Couldnt open the file :{}", e);
+                default_map()
+            });
         GameMap {
             tiles,
             width,
             height,
+            player_spawn,
+            enemy_spawn,
         }
     }
-    /// this function returns Result<(map, width, height)>
-    fn read_map_from_text(file_path: &str) -> io::Result<(Vec<Vec<u8>>, usize, usize)> {
-        // TODO
-        match File::open(file_path) {
-            Ok(file) => {
-                // useful const
-                const MIN_WIDTH: usize = 3;
-                const MIN_HEIGHT: usize = 3;
-                const PLAYER_SPAWN_COUNT: usize = 1;
-                const MIN_ENEMY_SPAWN_COUNT: usize = 1;
-                let mut player_spawn = 0;
-                let mut enemy_spawn = 0;
-                // the reader to read the file
-                let reader = BufReader::new(file);
-                // the tile we will return
-                let mut tiles = vec![];
-                // the length of a line to make sure its always same length
-                let mut expected_length: Option<usize> = None;
-                // for each line we read and convert to a Vec<Vec<u8>>
-                for line in reader.lines() {
-                    let line = line?;
-                    // making sure there is no empty lines
-                    if line.trim().is_empty() {
-                        continue;
-                    }
-                    let mut row: Vec<u8> = vec![GameMap::WALL];
-                    row.extend(line.chars().map(|c| match c {
-                        '0' => GameMap::ROOM,
-                        '1' => GameMap::WALL,
-                        '4' => {
-                            player_spawn += 1;
-                            GameMap::PLAYER_SPAWN
-                        }
-                        '5' => {
-                            enemy_spawn += 1;
-                            GameMap::ENEMY_SPAWN
-                        }
-                        _ => GameMap::WALL,
-                    }));
-                    row.push(GameMap::WALL);
-                    tiles.push(row);
-                }
-                //making sure tiles isnt empty
-                if tiles.is_empty() {
-                    return Err(io::Error::new(
-                        io::ErrorKind::InvalidData,
-                        "map is empty :/",
-                    ));
-                }
-                // we put walls on first and last line
-                let width = tiles[0].len();
-                tiles.insert(0, vec![GameMap::WALL; width]);
-                tiles.push(vec![GameMap::WALL; width]);
-                let height = tiles.len();
-                if width >= MIN_WIDTH // enough width?
-                    && height >= MIN_HEIGHT // enough height?
-                    && player_spawn == PLAYER_SPAWN_COUNT // enough player spawn point?
-                    && enemy_spawn >= MIN_ENEMY_SPAWN_COUNT
-                // enough enemy spawn point?
-                {
-                    Ok((tiles, width, height))
-                } else {
-                    Err(io::Error::new(
-                        io::ErrorKind::InvalidData,
-                        "map requirement not met",
-                    ))
-                }
-            }
-            Err(e) => Err(e),
-        }
-    }
-    /// function to create the default map
-    ///
-    /// ## returns
-    ///
-    /// (tiles, width, height)
-    fn default_map() -> (Vec<Vec<u8>>, usize, usize) {
-        const MAP_WIDTH: usize = 24;
-        const MAP_HEIGHT: usize = 20;
-        //creating the map would be the first step
-        //for now everything is wall ( 1 )
-        let mut map = vec![vec![1u8; 24]; 20];
-        //creating the rooms
-        //size is 24 width by 20 height ( in code size: 23 by 19 )
-        //room is position_x, position_y, length going right, height going down
-        let rooms = [
-            (1, 1, 8, 6),   //top left
-            (15, 1, 8, 6),  //top right
-            (1, 13, 8, 6),  //bottom left
-            (15, 13, 8, 6), //bottom right
-            (10, 6, 4, 8),  //middle room
-            (9, 3, 6, 2),   //corridor between top left & top right
-            (9, 15, 6, 2),  //corridor between bottom left & bottom right
-            (4, 7, 2, 6),   //corridor between top left & bottom left
-            (18, 7, 2, 8),  //corridor between top right && bottom right
-            (6, 9, 4, 2),   //corridor between left corridor & middle
-            (14, 9, 4, 2),  //corridor between right corridor & middle
-            (11, 14, 2, 1), //corridor between bottom corridor & middle
-            (11, 5, 2, 1),  //corridor between top corridor & middle
-        ];
-        //putting room in map
-        for &(room_x, room_y, room_width, room_height) in &rooms {
-            for row in map.iter_mut().skip(room_y).take(room_height) {
-                row[room_x..room_x + room_width].fill(Self::ROOM);
-            }
-        }
-        (map, MAP_WIDTH, MAP_HEIGHT)
-    }
+
     /// function to get the tile you are in with a set of position
     pub(crate) fn get_tile_with_pos(pos: Vec2) -> Vec2 {
         vec2(pos.x.floor(), pos.y.floor())
@@ -298,7 +201,123 @@ impl GameMap {
         distance
     }
 }
-
+/// this function returns Result<(map, width, height)>
+fn read_map_from_text(
+    file_path: &str,
+) -> io::Result<(Vec<Vec<u8>>, usize, usize, Vec2, Vec<Vec2>)> {
+    // TODO
+    match File::open(file_path) {
+        Ok(file) => {
+            // useful const & var
+            const MIN_WIDTH: usize = 3;
+            const MIN_HEIGHT: usize = 3;
+            const PLAYER_SPAWN_COUNT: usize = 1;
+            const MIN_ENEMY_SPAWN_COUNT: usize = 1;
+            let mut player_spawn = 0;
+            let mut enemy_spawn = 0;
+            let mut player_spawn_point = Vec2::ZERO;
+            let mut enemy_spawn_point = vec![Vec2::ZERO];
+            // the reader to read the file
+            let reader = BufReader::new(file);
+            // the tile we will return
+            let mut tiles = vec![];
+            // the length of a line to make sure its always same length
+            let mut expected_length: Option<usize> = None;
+            // for each line we read and convert to a Vec<Vec<u8>>
+            for line in reader.lines() {
+                let line = line?;
+                // making sure there is no empty lines
+                if line.trim().is_empty() {
+                    continue;
+                }
+                let mut row: Vec<u8> = vec![GameMap::WALL];
+                row.extend(line.chars().map(|c| match c {
+                    '0' => GameMap::ROOM,
+                    '1' => GameMap::WALL,
+                    '4' => {
+                        // only set the spawn point the first time
+                        if player_spawn_point == Vec2::ZERO {
+                            player_spawn += 1;
+                        }
+                        GameMap::PLAYER_SPAWN
+                    }
+                    '5' => {
+                        enemy_spawn += 1;
+                        GameMap::ENEMY_SPAWN
+                    }
+                    _ => GameMap::WALL,
+                }));
+                row.push(GameMap::WALL);
+                tiles.push(row);
+            }
+            //making sure tiles isn't empty
+            if tiles.is_empty() {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "map is empty :/",
+                ));
+            }
+            // we put walls on first and last line
+            let width = tiles[0].len();
+            tiles.insert(0, vec![GameMap::WALL; width]);
+            tiles.push(vec![GameMap::WALL; width]);
+            let height = tiles.len();
+            if width >= MIN_WIDTH // enough width?
+                && height >= MIN_HEIGHT // enough height?
+                && player_spawn == PLAYER_SPAWN_COUNT // enough player spawn point?
+                && enemy_spawn >= MIN_ENEMY_SPAWN_COUNT
+            // enough enemy spawn point?
+            {
+                Ok((tiles, width, height, player_spawn_point, enemy_spawn_point))
+            } else {
+                Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "map requirement not met",
+                ))
+            }
+        }
+        Err(e) => Err(e),
+    }
+}
+/// function to create the default map
+///
+/// ## returns
+///
+/// (tiles, width, height, player_spawn, Vec<enemy_spawn>)
+fn default_map() -> (Vec<Vec<u8>>, usize, usize, Vec2, Vec<Vec2>) {
+    const MAP_WIDTH: usize = 24;
+    const MAP_HEIGHT: usize = 20;
+    //creating the map would be the first step
+    //for now everything is wall ( 1 )
+    let mut map = vec![vec![1u8; 24]; 20];
+    //creating the rooms
+    //size is 24 width by 20 height ( in code size: 23 by 19 )
+    //room is position_x, position_y, length going right, height going down
+    let rooms = [
+        (1, 1, 8, 6),   //top left
+        (15, 1, 8, 6),  //top right
+        (1, 13, 8, 6),  //bottom left
+        (15, 13, 8, 6), //bottom right
+        (10, 6, 4, 8),  //middle room
+        (9, 3, 6, 2),   //corridor between top left & top right
+        (9, 15, 6, 2),  //corridor between bottom left & bottom right
+        (4, 7, 2, 6),   //corridor between top left & bottom left
+        (18, 7, 2, 8),  //corridor between top right && bottom right
+        (6, 9, 4, 2),   //corridor between left corridor & middle
+        (14, 9, 4, 2),  //corridor between right corridor & middle
+        (11, 14, 2, 1), //corridor between bottom corridor & middle
+        (11, 5, 2, 1),  //corridor between top corridor & middle
+    ];
+    //putting room in map
+    for &(room_x, room_y, room_width, room_height) in &rooms {
+        for row in map.iter_mut().skip(room_y).take(room_height) {
+            row[room_x..room_x + room_width].fill(GameMap::ROOM);
+        }
+    }
+    let player_spawn = Vec2::new(2.5, 3.5);
+    let enemy_spawns = vec![Vec2::new(18.0, 16.0)];
+    (map, MAP_WIDTH, MAP_HEIGHT, player_spawn, enemy_spawns)
+}
 #[cfg(test)]
 mod tests {
     use super::*;
