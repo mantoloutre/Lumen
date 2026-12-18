@@ -57,7 +57,7 @@ pub(crate) fn draw_3d_view(
             let line_height = screen_h / hit.distance;
             let y_start = (screen_h - line_height) * 0.5;
             // we store the distance for rendering the enemy later on
-            z_buffer[x] = (hit.distance);
+            z_buffer[x] = hit.distance;
             draw_rectangle(x as f32, y_start, 1.0, line_height, color_shaded);
         }
     }

@@ -25,7 +25,7 @@ async fn main() {
     // only for testing todo remove when done :D
     let mut number_of_shot = 0;
     let mut game_state: GameState = GameState::new();
-    let map: GameMap = GameMap::new(1);
+    let map: GameMap = GameMap::new(2);
     let w_h = map.get_width_and_height();
     let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
     //this enemy is for testing purpose todo remove and find a way to implement it automatically

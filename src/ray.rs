@@ -67,8 +67,10 @@ pub(crate) fn cast_ray(origin: Vec2, dir: Vec2, map: &GameMap) -> RayHit {
                 tile: GameMap::WALL,
             };
         }
-        //guard clause if distance is too big
-        if dist > 26.0 {
+        // guard clause in case its too big
+        let (width, height) = map.get_width_and_height();
+        let length = width as f32 * height as f32;
+        if dist > length {
             return RayHit::no_hit();
         }
     }
