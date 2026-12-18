@@ -7,7 +7,7 @@ pub(crate) struct GameState {
     pub(crate) minimap_open: bool,
     pub(crate) main_menu_open: bool,
     pub(crate) player_dead: bool,
-    pub(crate) level: u64,
+    pub(crate) level: usize,
 }
 impl GameState {
     /// creating a new_default "GameState"

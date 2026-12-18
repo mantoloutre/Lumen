@@ -93,10 +93,15 @@ async fn stuff_before_main_game_loop(
     }
     // seeing if any map change
     if is_key_down(KeyCode::N) {
-
-        //TODO next level
+        game_state.level += 1;
+        *map = GameMap::new(game_state.level as usize);
     } else if is_key_down(KeyCode::B) {
-        // TODO level before
+        // reducing level
+        game_state.level -= 1;
+        // creating the new map
+        *map = GameMap::new(game_state.level as usize);
+        // resetting the game
+        game_state.reset_gameplay(enemy_list, player, camera);
     }
 }
 /// function that does the most of the game logic & rendering.
