@@ -28,18 +28,18 @@ pub(crate) struct MapFile {
     /// the list of enemy spawn ( in cells )
     enemy_spawns: Vec<Vec2>,
     /// the count of each enemy
-    enemy_counts: EnemyCounts,
+    pub(crate) enemy_counts: EnemyCounts,
 }
 /// the struct for the counts of each type
 pub(crate) struct EnemyCounts {
     /// the count of crawlers
-    crawler: usize,
+    pub(crate) crawler: usize,
     /// the count of lurkers
-    lurker: usize,
+    pub(crate) lurker: usize,
     /// the count of moths
-    moth: usize,
+    pub(crate) moth: usize,
     /// the count of light thieves
-    light_thief: usize,
+    pub(crate) light_thief: usize,
 }
 impl EnemyCounts {
     /// create a new EnemyCounts struct containing all the counts for each type of enemy
@@ -119,26 +119,16 @@ impl GameMap {
     pub(crate) fn get_width_and_height(&self) -> (usize, usize) {
         (self.width, self.height)
     }
-    /// function to create a new map. you have to give the level you want
-    pub(crate) fn new(level: usize) -> Self {
-        // create the file path depending on the level the player is at
-        let file_path = format!("assets/level{}.txt", level);
-        let file_data = MapFile::new(&file_path);
+    /// function to create a new map with existing map_file
+    ///
+    /// after this, the map_file given won't be accessible because it has a new owner ( the map )
+    pub(crate) fn new(map_file: MapFile) -> Self {
         GameMap {
-            tiles: file_data.tiles,
-            width: file_data.width,
-            height: file_data.height,
-            player_spawn: file_data.player_spawn,
-            enemy_spawns: file_data.enemy_spawns,
-        }
-    }
-    pub(crate) fn new_v2(map_file: &MapFile) -> Self {
-        GameMap {
-            tiles: map_file.tiles.clone(),
+            tiles: map_file.tiles,
             width: map_file.width,
             height: map_file.height,
             player_spawn: map_file.player_spawn,
-            enemy_spawns: map_file.enemy_spawns.clone(),
+            enemy_spawns: map_file.enemy_spawns,
         }
     }
     /// this function will return the size of the cell depending on the width
@@ -305,9 +295,7 @@ impl GameMap {
         distance
     }
 }
-/// this function returns Result<(map, width, height, player_spawn_point, Vec<enemy_spawn_points)>
-///
-/// TODO maybe make another function return the number of enemy instead?
+/// function that reads a file and result a MapFile
 fn read_data_from_text(file_path: &str) -> io::Result<MapFile> {
     // TODO
     match File::open(file_path) {
@@ -363,6 +351,7 @@ fn read_data_from_text(file_path: &str) -> io::Result<MapFile> {
                 if line.trim().is_empty() {
                     continue;
                 }
+                // reading the map
                 y += 1;
                 let mut row: Vec<u8> = vec![GameMap::WALL];
                 row.extend(line.chars().enumerate().map(|(x, c)| match c {

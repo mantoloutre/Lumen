@@ -13,7 +13,7 @@ use crate::enemy::EnemyType;
 use enemy::Enemy;
 use game_state::GameState;
 use macroquad::prelude::*;
-use map::GameMap;
+use map::{GameMap, MapFile};
 use player::Player;
 use player::camera::Camera;
 
@@ -23,8 +23,10 @@ const ENEMY_STARTING_POINT: Vec2 = Vec2::new(18.0, 16.0);
 #[macroquad::main(window_configuration)]
 async fn main() {
     let mut game_state: GameState = GameState::new();
-    let mut level_data: MapFile
-    let mut map: GameMap = GameMap::new(1);
+    let level_data: MapFile = MapFile::new(1);
+    // the list containing all enemy
+    let mut enemy_list: Vec<Enemy> = Vec::new();
+    let mut map: GameMap = GameMap::new(level_data);
     let w_h = map.get_width_and_height();
     let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
     //this enemy is for testing purpose todo remove and find a way to implement it automatically
@@ -34,8 +36,6 @@ async fn main() {
         EnemyType::Lurker { frozen: false },
     );
     let enemy2: Enemy = Enemy::new(map.enemy_spawns[0], vec2(1.0, 0.0), EnemyType::Crawler);
-    // the list containing all enemy
-    let mut enemy_list: Vec<Enemy> = Vec::new();
     enemy_list.push(enemy);
     enemy_list.push(enemy2);
     let mut camera: Camera = Camera::new();
@@ -91,14 +91,15 @@ async fn stuff_before_main_game_loop(
         // adding one ( with guard )
         game_state.level = game_state.level.saturating_add(1);
         // creating the new map
-        *map = GameMap::new(game_state.level);
+        let map_file = MapFile::new(game_state.level);
         // resetting the game
         game_state.reset_gameplay(enemy_list, player, camera);
     } else if is_key_pressed(KeyCode::B) {
         // reducing level ( min 0 )
         game_state.level = game_state.level.saturating_sub(1);
         // creating the new map
-        *map = GameMap::new(game_state.level);
+        let map_file = MapFile::new(game_state.level);
+        *map = GameMap::new(map_file);
         // resetting the game
         game_state.reset_gameplay(enemy_list, player, camera);
     }
