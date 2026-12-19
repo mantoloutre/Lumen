@@ -28,11 +28,11 @@ async fn main() {
     let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
     //this enemy is for testing purpose todo remove and find a way to implement it automatically
     let enemy: Enemy = Enemy::new(
-        map.enemy_spawn[0],
+        map.enemy_spawns[0],
         Vec2::new(1.0, 0.0),
         EnemyType::Lurker { frozen: false },
     );
-    let enemy2: Enemy = Enemy::new(map.enemy_spawn[0], vec2(1.0, 0.0), EnemyType::Crawler);
+    let enemy2: Enemy = Enemy::new(map.enemy_spawns[0], vec2(1.0, 0.0), EnemyType::Crawler);
     // the list containing all enemy
     let mut enemy_list: Vec<Enemy> = Vec::new();
     enemy_list.push(enemy);
