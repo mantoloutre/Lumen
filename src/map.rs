@@ -16,7 +16,7 @@ pub(crate) struct GameMap {
     /// the enemy spawn ( can be multiple )
     pub(crate) enemy_spawns: Vec<Vec2>,
 }
-struct MapFile {
+pub(crate) struct MapFile {
     /// the Vec containing each rows of tiles
     tiles: Vec<Vec<u8>>,
     /// the width of the map ( in cells )
@@ -31,7 +31,7 @@ struct MapFile {
     enemy_counts: EnemyCounts,
 }
 /// the struct for the counts of each type
-struct EnemyCounts {
+pub(crate) struct EnemyCounts {
     /// the count of crawlers
     crawler: usize,
     /// the count of lurkers
@@ -53,8 +53,10 @@ impl EnemyCounts {
     }
 }
 impl MapFile {
-    fn new(file_path: &str) -> Self {
-        let map_file = read_data_from_text(file_path).unwrap_or_else(|e| {
+    pub(crate) fn new(level: usize) -> Self {
+        // create the file path depending on the level the player is at
+        let file_path = format!("assets/level{}.txt", level);
+        let map_file = read_data_from_text(&file_path).unwrap_or_else(|e| {
             println!("Couldn't load the file : {}", e);
             Self::fall_back()
         });
@@ -103,6 +105,10 @@ impl MapFile {
             enemy_counts,
         }
     }
+    /// get the width and the height of the map file
+    pub(crate) fn get_width_and_height(&self) -> (usize, usize) {
+        (self.width, self.height)
+    }
 }
 impl GameMap {
     pub(crate) const WALL: u8 = 1;
@@ -124,6 +130,15 @@ impl GameMap {
             height: file_data.height,
             player_spawn: file_data.player_spawn,
             enemy_spawns: file_data.enemy_spawns,
+        }
+    }
+    pub(crate) fn new_v2(map_file: &MapFile) -> Self {
+        GameMap {
+            tiles: map_file.tiles.clone(),
+            width: map_file.width,
+            height: map_file.height,
+            player_spawn: map_file.player_spawn,
+            enemy_spawns: map_file.enemy_spawns.clone(),
         }
     }
     /// this function will return the size of the cell depending on the width

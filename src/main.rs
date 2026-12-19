@@ -23,6 +23,7 @@ const ENEMY_STARTING_POINT: Vec2 = Vec2::new(18.0, 16.0);
 #[macroquad::main(window_configuration)]
 async fn main() {
     let mut game_state: GameState = GameState::new();
+    let mut level_data: MapFile
     let mut map: GameMap = GameMap::new(1);
     let w_h = map.get_width_and_height();
     let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
