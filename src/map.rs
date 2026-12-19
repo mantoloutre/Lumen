@@ -30,11 +30,20 @@ impl GameMap {
         // create the file path depending on the level the player is at
         let file_path = format!("assets/level{}.txt", level);
         // create the tile, width and height to create a GameMap
-        let (tiles, width, height, player_spawn, enemy_spawn) = read_map_from_text(&file_path)
-            .unwrap_or_else(|e| {
-                println!("Couldnt open the file :{}", e);
-                default_map()
-            });
+        let (
+            tiles,
+            width,
+            height,
+            player_spawn,
+            enemy_spawn,
+            crawler_count,
+            lurker_count,
+            moth_count,
+            light_thief_count,
+        ) = read_map_from_text(&file_path).unwrap_or_else(|e| {
+            println!("Couldnt open the file : {}", e);
+            default_map()
+        });
         GameMap {
             tiles,
             width,
@@ -208,9 +217,21 @@ impl GameMap {
     }
 }
 /// this function returns Result<(map, width, height, player_spawn_point, Vec<enemy_spawn_points)>
+///
+/// TODO maybe make another function return the number of enemy instead?
 fn read_map_from_text(
     file_path: &str,
-) -> io::Result<(Vec<Vec<u8>>, usize, usize, Vec2, Vec<Vec2>)> {
+) -> io::Result<(
+    Vec<Vec<u8>>,
+    usize,
+    usize,
+    Vec2,
+    Vec<Vec2>,
+    usize,
+    usize,
+    usize,
+    usize,
+)> {
     // TODOb
     match File::open(file_path) {
         Ok(file) => {
@@ -307,7 +328,17 @@ fn read_map_from_text(
                 // min 1 enemy spawn point
                 && enemy_spawn >= MIN_ENEMY_SPAWN_COUNT
             {
-                Ok((tiles, width, height, player_spawn_point, enemy_spawn_point))
+                Ok((
+                    tiles,
+                    width,
+                    height,
+                    player_spawn_point,
+                    enemy_spawn_point,
+                    nb_crawlers,
+                    nb_lurker,
+                    nb_moth,
+                    nb_light_thief,
+                ))
             } else {
                 Err(io::Error::new(
                     io::ErrorKind::InvalidData,
@@ -323,7 +354,17 @@ fn read_map_from_text(
 /// ## returns
 ///
 /// (tiles, width, height, player_spawn, Vec<enemy_spawn>)
-fn default_map() -> (Vec<Vec<u8>>, usize, usize, Vec2, Vec<Vec2>) {
+fn default_map() -> (
+    Vec<Vec<u8>>,
+    usize,
+    usize,
+    Vec2,
+    Vec<Vec2>,
+    usize,
+    usize,
+    usize,
+    usize,
+) {
     const MAP_WIDTH: usize = 24;
     const MAP_HEIGHT: usize = 20;
     //creating the map would be the first step
@@ -355,5 +396,15 @@ fn default_map() -> (Vec<Vec<u8>>, usize, usize, Vec2, Vec<Vec2>) {
     }
     let player_spawn = Vec2::new(2.5, 3.5);
     let enemy_spawns = vec![Vec2::new(18.0, 16.0)];
-    (map, MAP_WIDTH, MAP_HEIGHT, player_spawn, enemy_spawns)
+    (
+        map,
+        MAP_WIDTH,
+        MAP_HEIGHT,
+        player_spawn,
+        enemy_spawns,
+        0,
+        2,
+        0,
+        0,
+    )
 }

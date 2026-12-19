@@ -23,7 +23,7 @@ const ENEMY_STARTING_POINT: Vec2 = Vec2::new(18.0, 16.0);
 #[macroquad::main(window_configuration)]
 async fn main() {
     let mut game_state: GameState = GameState::new();
-    let mut map: GameMap = GameMap::new(2);
+    let mut map: GameMap = GameMap::new(1);
     let w_h = map.get_width_and_height();
     let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
     //this enemy is for testing purpose todo remove and find a way to implement it automatically
@@ -32,11 +32,7 @@ async fn main() {
         Vec2::new(1.0, 0.0),
         EnemyType::Lurker { frozen: false },
     );
-    let enemy2: Enemy = Enemy::new(
-        map.enemy_spawn[0],
-        vec2(1.0, 0.0),
-        EnemyType::Lurker { frozen: false },
-    );
+    let enemy2: Enemy = Enemy::new(map.enemy_spawn[0], vec2(1.0, 0.0), EnemyType::Crawler);
     // the list containing all enemy
     let mut enemy_list: Vec<Enemy> = Vec::new();
     enemy_list.push(enemy);
