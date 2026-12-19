@@ -233,14 +233,28 @@ fn read_map_from_text(
             let mut tiles = vec![];
             // the length of a line to make sure its always same length
             let mut expected_length: Option<usize> = None;
-            // for first 3 line we find how much enemies there is
+            // for first 4 line we find how much enemies there is
             let mut lines = reader.lines();
             for line in lines.by_ref().take(4) {
-                let (name, value) = line?.split_once(':').ok_or_else(|| io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "Missing the ':', cannot parse properly",
-                ))?;
-                let count: u32 = value.trim().parse().map(|_| io::)
+                let line = line?;
+                let (name, value) = line.split_once(':').ok_or_else(|| {
+                    io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "Missing the ':', cannot parse properly",
+                    )
+                })?;
+                let count: usize = value.trim().parse().map_err(|_| {
+                    io::Error::new(io::ErrorKind::InvalidData, "Invalid number of enemies")
+                })?;
+                match name.trim() {
+                    "Crawler" => nb_crawlers = count,
+                    "Lurker" => nb_lurker = count,
+                    "Moth" => nb_moth = count,
+                    "LightThief" => nb_light_thief = count,
+                    _ => {
+                        // wont do anything if it doesnt match
+                    }
+                }
             }
             // y variable to be able to use to set spawns
             let mut y: usize = 0;
