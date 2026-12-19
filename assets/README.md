@@ -18,3 +18,54 @@ do I do a spawn for each type of enemy
 2. big map
 3. annoying map
 4. not yet done
+
+# how to make a map file
+
+1. name the file "level" and then any number for the level so like: <br>
+   level6.txt
+2. for the first 4 lines, you will make the number of enemies. here exemple: <br>
+
+Crawler:2<br>
+LightThief:1<br>
+Moth:2<br>
+Lurker:1<br>
+
+> They can be of any order, as long as all 4 are there.<br>
+> You can also go see level i already made to know
+
+also do not put empty lines preferably...
+
+3. for the map, some rules (or else i won't be happy and my game won't like you) <br>
+    - make all lines the SAME length.
+    - don't surround the map in walls, the reader already does that alone
+
+exemple of what NOT to do:<br>
+1111<br>
+1001<br>
+1001<br>
+1111<br>
+or<br>
+000<br>
+00<br>
+exemple of what TO DO:<br>
+04<br>
+50<br>
+> the map can be as big as you want<br>
+> however you need one player spawn (4 )
+> and at least 1 enemy spawn (5 )
+> 00000000000000000000<br>
+> 00000000040000000000<br>
+> 00001111111111110000<br>
+> 00000000000000000000<br>
+> 00000000000000000000<br>
+> 00000000000000000000<br>
+> 00000000000100050000<br>
+> 00000000000100000000<br>
+> 00000000000100000000<br>
+> 00000000000100000000<br>
+> 00000000050100000000<br>
+> 00000000000100000000<br>
+> 00000000000100000000<br>
+> 00000000000100000000<br>
+> 00001111111100000000<br>
+> 00000000000000000000<br>
