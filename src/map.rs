@@ -236,7 +236,11 @@ fn read_map_from_text(
             // for first 3 line we find how much enemies there is
             let mut lines = reader.lines();
             for line in lines.by_ref().take(4) {
-                // TODO parse
+                let (name, value) = line?.split_once(':').ok_or_else(|| io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "Missing the ':', cannot parse properly",
+                ))?;
+                let count: u32 = value.trim().parse().map(|_| io::)
             }
             // y variable to be able to use to set spawns
             let mut y: usize = 0;
