@@ -233,21 +233,18 @@ fn read_map_from_text(
             let mut tiles = vec![];
             // the length of a line to make sure its always same length
             let mut expected_length: Option<usize> = None;
+            // for first 3 line we find how much enemies there is
+            let mut lines = reader.lines();
+            for line in lines.by_ref().take(4) {
+                // TODO parse
+            }
             // y variable to be able to use to set spawns
             let mut y: usize = 0;
-            let mut header_done: usize = 0;
             // for each line we read and convert to a Vec<Vec<u8>>
-            for line in reader.lines() {
+            for line in lines {
                 let line = line?;
                 // making sure there is no empty lines
                 if line.trim().is_empty() {
-                    continue;
-                }
-                // for the first 4 lines we will have the number of enemy of each type
-                if header_done < 4 {
-                    //parsing for the number of enemies
-
-                    header_done += 1;
                     continue;
                 }
                 y += 1;
