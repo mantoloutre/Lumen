@@ -4,7 +4,7 @@ use std::fs::File;
 use std::io;
 use std::io::{BufRead, BufReader};
 
-pub struct GameMap {
+pub(crate) struct GameMap {
     ///the vec containing all tiles
     pub(crate) tiles: Vec<Vec<u8>>,
     /// width of the map
@@ -15,6 +15,219 @@ pub struct GameMap {
     pub(crate) player_spawn: Vec2,
     /// the enemy spawn ( can be multiple )
     pub(crate) enemy_spawn: Vec<Vec2>,
+}
+struct MapFile {
+    /// the Vec containing each rows of tiles
+    tiles: Vec<Vec<u8>>,
+    /// the width of the map ( in cells )
+    width: usize,
+    /// the height of the map ( in cells )
+    height: usize,
+    /// the position of the player spawn ( in cells )
+    player_spawn: Vec2,
+    /// the list of enemy spawn ( in cells )
+    enemy_spawn: Vec<Vec2>,
+    /// the count of each enemy
+    enemy_counts: EnemyCounts,
+}
+/// the struct for the counts of each type
+struct EnemyCounts {
+    /// the count of crawlers
+    crawler: usize,
+    /// the count of lurkers
+    lurker: usize,
+    /// the count of moths
+    moth: usize,
+    /// the count of light thieves
+    light_thief: usize,
+}
+impl EnemyCounts {
+    fn new()
+}
+impl MapFile {
+    fn new(file_path: &str) -> Self {
+        MapFile = read_map_from_text(file_path)
+    }
+    fn fall_back() -> Self {
+        const MAP_WIDTH: usize = 24;
+        const MAP_HEIGHT: usize = 20;
+        //creating the map would be the first step
+        //for now everything is wall ( 1 )
+        let mut map = vec![vec![1u8; 24]; 20];
+        //creating the rooms
+        //size is 24 width by 20 height ( in code size: 23 by 19 )
+        //room is position_x, position_y, length going right, height going down
+        let rooms = [
+            (1, 1, 8, 6),   //top left
+            (15, 1, 8, 6),  //top right
+            (1, 13, 8, 6),  //bottom left
+            (15, 13, 8, 6), //bottom right
+            (10, 6, 4, 8),  //middle room
+            (9, 3, 6, 2),   //corridor between top left & top right
+            (9, 15, 6, 2),  //corridor between bottom left & bottom right
+            (4, 7, 2, 6),   //corridor between top left & bottom left
+            (18, 7, 2, 8),  //corridor between top right && bottom right
+            (6, 9, 4, 2),   //corridor between left corridor & middle
+            (14, 9, 4, 2),  //corridor between right corridor & middle
+            (11, 14, 2, 1), //corridor between bottom corridor & middle
+            (11, 5, 2, 1),  //corridor between top corridor & middle
+        ];
+        //putting room in map
+        for &(room_x, room_y, room_width, room_height) in &rooms {
+            for row in map.iter_mut().skip(room_y).take(room_height) {
+                row[room_x..room_x + room_width].fill(GameMap::ROOM);
+            }
+        }
+        let player_spawn = Vec2::new(2.5, 3.5);
+        let enemy_spawns = vec![Vec2::new(18.0, 16.0)];
+        (
+            map,
+            MAP_WIDTH,
+            MAP_HEIGHT,
+            player_spawn,
+            enemy_spawns,
+            0,
+            2,
+            0,
+            0,
+        );
+        MapFile {
+
+        }
+    }
+    /// this function returns Result<(map, width, height, player_spawn_point, Vec<enemy_spawn_points)>
+    ///
+    /// TODO maybe make another function return the number of enemy instead?
+    fn read_map_from_text(
+        file_path: &str,
+    ) -> io::Result<(
+        Vec<Vec<u8>>,
+        usize,
+        usize,
+        Vec2,
+        Vec<Vec2>,
+        usize,
+        usize,
+        usize,
+        usize,
+    )> {
+        // TODO
+        match File::open(file_path) {
+            Ok(file) => {
+                // useful const & var
+                const MIN_WIDTH: usize = 3;
+                const MIN_HEIGHT: usize = 3;
+                const PLAYER_SPAWN_COUNT: usize = 1;
+                const MIN_ENEMY_SPAWN_COUNT: usize = 1;
+                let mut player_spawn = 0;
+                let mut enemy_spawn = 0;
+                let mut player_spawn_point = Vec2::ZERO;
+                let mut enemy_spawn_point = vec![];
+                let mut nb_crawlers: usize = 0;
+                let mut nb_lurker: usize = 0;
+                let mut nb_moth: usize = 0;
+                let mut nb_light_thief: usize = 0;
+                // the reader to read the file
+                let reader = BufReader::new(file);
+                // the tile we will return
+                let mut tiles = vec![];
+                // the length of a line to make sure its always same length
+                let mut expected_length: Option<usize> = None;
+                // for first 4 line we find how much enemies there is
+                let mut lines = reader.lines();
+                for line in lines.by_ref().take(4) {
+                    let line = line?;
+                    let (name, value) = line.split_once(':').ok_or_else(|| {
+                        io::Error::new(
+                            io::ErrorKind::InvalidData,
+                            "Missing the ':', cannot parse properly",
+                        )
+                    })?;
+                    let count: usize = value.trim().parse().map_err(|_| {
+                        io::Error::new(io::ErrorKind::InvalidData, "Invalid number of enemies")
+                    })?;
+                    match name.trim() {
+                        "Crawler" => nb_crawlers = count,
+                        "Lurker" => nb_lurker = count,
+                        "Moth" => nb_moth = count,
+                        "LightThief" => nb_light_thief = count,
+                        _ => {
+                            // wont do anything if it doesnt match
+                        }
+                    }
+                }
+                // y variable to be able to use to set spawns
+                let mut y: usize = 0;
+                // for each line we read and convert to a Vec<Vec<u8>>
+                for line in lines {
+                    let line = line?;
+                    // making sure there is no empty lines
+                    if line.trim().is_empty() {
+                        continue;
+                    }
+                    y += 1;
+                    let mut row: Vec<u8> = vec![GameMap::WALL];
+                    row.extend(line.chars().enumerate().map(|(x, c)| match c {
+                        '0' => GameMap::ROOM,
+                        '1' => GameMap::WALL,
+                        '4' => {
+                            player_spawn += 1;
+                            // only set the spawn point the first time
+                            if player_spawn_point == Vec2::ZERO {
+                                // set the x and y
+                                player_spawn_point = vec2((x + 1) as f32 + 0.5, (y as f32) + 0.5);
+                            }
+                            GameMap::PLAYER_SPAWN
+                        }
+                        '5' => {
+                            enemy_spawn_point.push(vec2(((x + 1) as f32 + 0.5), (y as f32) + 0.5));
+                            enemy_spawn += 1;
+                            GameMap::ENEMY_SPAWN
+                        }
+                        _ => GameMap::WALL,
+                    }));
+                    row.push(GameMap::WALL);
+                    tiles.push(row);
+                }
+                //making sure tiles isn't empty
+                if tiles.is_empty() {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "map is empty :/",
+                    ));
+                }
+                // we put walls on first and last line
+                let width = tiles[0].len();
+                tiles.insert(0, vec![GameMap::WALL; width]);
+                tiles.push(vec![GameMap::WALL; width]);
+                let height = tiles.len();
+                if width >= MIN_WIDTH // enough width?
+                    && height >= MIN_HEIGHT // enough height?
+                    && player_spawn == PLAYER_SPAWN_COUNT // 1 player spawn point
+                    // min 1 enemy spawn point
+                    && enemy_spawn >= MIN_ENEMY_SPAWN_COUNT
+                {
+                    Ok((
+                        tiles,
+                        width,
+                        height,
+                        player_spawn_point,
+                        enemy_spawn_point,
+                        nb_crawlers,
+                        nb_lurker,
+                        nb_moth,
+                        nb_light_thief,
+                    ))
+                } else {
+                    Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "map requirement not met",
+                    ))
+                }
+            }
+            Err(e) => Err(e),
+        }
+    }
 }
 impl GameMap {
     pub(crate) const WALL: u8 = 1;
@@ -216,139 +429,7 @@ impl GameMap {
         distance
     }
 }
-/// this function returns Result<(map, width, height, player_spawn_point, Vec<enemy_spawn_points)>
-///
-/// TODO maybe make another function return the number of enemy instead?
-fn read_map_from_text(
-    file_path: &str,
-) -> io::Result<(
-    Vec<Vec<u8>>,
-    usize,
-    usize,
-    Vec2,
-    Vec<Vec2>,
-    usize,
-    usize,
-    usize,
-    usize,
-)> {
-    // TODOb
-    match File::open(file_path) {
-        Ok(file) => {
-            // useful const & var
-            const MIN_WIDTH: usize = 3;
-            const MIN_HEIGHT: usize = 3;
-            const PLAYER_SPAWN_COUNT: usize = 1;
-            const MIN_ENEMY_SPAWN_COUNT: usize = 1;
-            let mut player_spawn = 0;
-            let mut enemy_spawn = 0;
-            let mut player_spawn_point = Vec2::ZERO;
-            let mut enemy_spawn_point = vec![];
-            let mut nb_crawlers: usize = 0;
-            let mut nb_lurker: usize = 0;
-            let mut nb_moth: usize = 0;
-            let mut nb_light_thief: usize = 0;
-            // the reader to read the file
-            let reader = BufReader::new(file);
-            // the tile we will return
-            let mut tiles = vec![];
-            // the length of a line to make sure its always same length
-            let mut expected_length: Option<usize> = None;
-            // for first 4 line we find how much enemies there is
-            let mut lines = reader.lines();
-            for line in lines.by_ref().take(4) {
-                let line = line?;
-                let (name, value) = line.split_once(':').ok_or_else(|| {
-                    io::Error::new(
-                        io::ErrorKind::InvalidData,
-                        "Missing the ':', cannot parse properly",
-                    )
-                })?;
-                let count: usize = value.trim().parse().map_err(|_| {
-                    io::Error::new(io::ErrorKind::InvalidData, "Invalid number of enemies")
-                })?;
-                match name.trim() {
-                    "Crawler" => nb_crawlers = count,
-                    "Lurker" => nb_lurker = count,
-                    "Moth" => nb_moth = count,
-                    "LightThief" => nb_light_thief = count,
-                    _ => {
-                        // wont do anything if it doesnt match
-                    }
-                }
-            }
-            // y variable to be able to use to set spawns
-            let mut y: usize = 0;
-            // for each line we read and convert to a Vec<Vec<u8>>
-            for line in lines {
-                let line = line?;
-                // making sure there is no empty lines
-                if line.trim().is_empty() {
-                    continue;
-                }
-                y += 1;
-                let mut row: Vec<u8> = vec![GameMap::WALL];
-                row.extend(line.chars().enumerate().map(|(x, c)| match c {
-                    '0' => GameMap::ROOM,
-                    '1' => GameMap::WALL,
-                    '4' => {
-                        player_spawn += 1;
-                        // only set the spawn point the first time
-                        if player_spawn_point == Vec2::ZERO {
-                            // set the x and y
-                            player_spawn_point = vec2((x + 1) as f32 + 0.5, (y as f32) + 0.5);
-                        }
-                        GameMap::PLAYER_SPAWN
-                    }
-                    '5' => {
-                        enemy_spawn_point.push(vec2(((x + 1) as f32 + 0.5), (y as f32) + 0.5));
-                        enemy_spawn += 1;
-                        GameMap::ENEMY_SPAWN
-                    }
-                    _ => GameMap::WALL,
-                }));
-                row.push(GameMap::WALL);
-                tiles.push(row);
-            }
-            //making sure tiles isn't empty
-            if tiles.is_empty() {
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "map is empty :/",
-                ));
-            }
-            // we put walls on first and last line
-            let width = tiles[0].len();
-            tiles.insert(0, vec![GameMap::WALL; width]);
-            tiles.push(vec![GameMap::WALL; width]);
-            let height = tiles.len();
-            if width >= MIN_WIDTH // enough width?
-                && height >= MIN_HEIGHT // enough height?
-                && player_spawn == PLAYER_SPAWN_COUNT // 1 player spawn point
-                // min 1 enemy spawn point
-                && enemy_spawn >= MIN_ENEMY_SPAWN_COUNT
-            {
-                Ok((
-                    tiles,
-                    width,
-                    height,
-                    player_spawn_point,
-                    enemy_spawn_point,
-                    nb_crawlers,
-                    nb_lurker,
-                    nb_moth,
-                    nb_light_thief,
-                ))
-            } else {
-                Err(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "map requirement not met",
-                ))
-            }
-        }
-        Err(e) => Err(e),
-    }
-}
+
 /// function to create the default map
 ///
 /// ## returns
