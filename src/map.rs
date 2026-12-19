@@ -235,6 +235,7 @@ fn read_map_from_text(
             let mut expected_length: Option<usize> = None;
             // y variable to be able to use to set spawns
             let mut y: usize = 0;
+            let mut header_done: usize = 0;
             // for each line we read and convert to a Vec<Vec<u8>>
             for line in reader.lines() {
                 let line = line?;
@@ -242,17 +243,14 @@ fn read_map_from_text(
                 if line.trim().is_empty() {
                     continue;
                 }
-                y += 1;
                 // for the first 4 lines we will have the number of enemy of each type
-                if y <= 4 {
-                    if let Some(content) = line.strip_prefix("Crawler:") {
-                        nb_crawlers = content.trim().parse()?;
-                    } else if let Some(content) = line.strip_prefix("Lurker:") {
-                        nb_lurker = content.trim().parse()?;
-                    } else if let Some(content) = line.strip_prefix("Moth:") {
-                        nb_moth = content.trim().parse()?;
-                    }
+                if header_done < 4 {
+                    //parsing for the number of enemies
+
+                    header_done += 1;
+                    continue;
                 }
+                y += 1;
                 let mut row: Vec<u8> = vec![GameMap::WALL];
                 row.extend(line.chars().enumerate().map(|(x, c)| match c {
                     '0' => GameMap::ROOM,
