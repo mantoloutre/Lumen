@@ -1,4 +1,3 @@
-mod Rng;
 mod enemy;
 mod game_state;
 mod hud;
@@ -8,6 +7,7 @@ mod map;
 mod player;
 mod ray;
 mod renderer3d;
+mod rng;
 
 use crate::enemy::EnemyType;
 use enemy::Enemy;
@@ -26,18 +26,23 @@ async fn main() {
     let level_data: MapFile = MapFile::new(1);
     // the list containing all enemy
     let mut enemy_list: Vec<Enemy> = Vec::new();
+    {
+        // for each crawler we put it in the map
+        let mut rng = rng::Rng::new(8592837572);
+        if level_data.enemy_counts.crawler > 0 {
+            let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
+            for x in 0..level_data.enemy_counts.crawler {
+                enemy_list.push(Enemy::new(
+                    level_data.enemy_spawns[random_spawn as usize],
+                    Vec2::new(1.0, 0.0),
+                    EnemyType::Crawler,
+                ));
+            }
+        }
+    }
     let mut map: GameMap = GameMap::new(level_data);
     let w_h = map.get_width_and_height();
     let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
-    //this enemy is for testing purpose todo remove and find a way to implement it automatically
-    let enemy: Enemy = Enemy::new(
-        map.enemy_spawns[0],
-        Vec2::new(1.0, 0.0),
-        EnemyType::Lurker { frozen: false },
-    );
-    let enemy2: Enemy = Enemy::new(map.enemy_spawns[0], vec2(1.0, 0.0), EnemyType::Crawler);
-    enemy_list.push(enemy);
-    enemy_list.push(enemy2);
     let mut camera: Camera = Camera::new();
     loop {
         let delta_time = get_frame_time();
@@ -87,11 +92,13 @@ async fn stuff_before_main_game_loop(
         game_state.reset_gameplay(enemy_list, player, camera);
     }
     // seeing if any map change
+    // TODO finish this
     if is_key_pressed(KeyCode::N) {
         // adding one ( with guard )
         game_state.level = game_state.level.saturating_add(1);
         // creating the new map
         let map_file = MapFile::new(game_state.level);
+        *map = GameMap::new(map_file);
         // resetting the game
         game_state.reset_gameplay(enemy_list, player, camera);
     } else if is_key_pressed(KeyCode::B) {

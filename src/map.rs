@@ -11,9 +11,9 @@ pub(crate) struct GameMap {
     width: usize,
     /// height of the map
     height: usize,
-    /// the player spawn (unique)
+    /// the player spawn (unique) TODO maybe GameMap doesn't need the player_spawn?
     pub(crate) player_spawn: Vec2,
-    /// the enemy spawn ( can be multiple )
+    /// the enemy spawn ( can be multiple ) TODO maybe GameMap doesn't need the enemy_spawns?
     pub(crate) enemy_spawns: Vec<Vec2>,
 }
 pub(crate) struct MapFile {
@@ -26,7 +26,7 @@ pub(crate) struct MapFile {
     /// the position of the player spawn ( in cells )
     player_spawn: Vec2,
     /// the list of enemy spawn ( in cells )
-    enemy_spawns: Vec<Vec2>,
+    pub(crate) enemy_spawns: Vec<Vec2>,
     /// the count of each enemy
     pub(crate) enemy_counts: EnemyCounts,
 }
