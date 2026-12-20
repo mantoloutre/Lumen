@@ -280,13 +280,15 @@ impl GameMap {
             ];
             // checking top, down, right and left.
             for (pos, tile_type) in around {
-                if tile_type != GameMap::WALL {
-                    let line = pos.y as usize;
-                    let column = pos.x as usize;
-                    if self.is_inbound(pos) && distance[line][column] == INFINITE {
-                        distance[line][column] = dist + 1;
-                        // adding it to the queue
-                        queue.push_back(pos);
+                if self.is_inbound(pos) {
+                    if tile_type != GameMap::WALL {
+                        let line = pos.y as usize;
+                        let column = pos.x as usize;
+                        if distance[line][column] == INFINITE {
+                            distance[line][column] = dist + 1;
+                            // adding it to the queue
+                            queue.push_back(pos);
+                        }
                     }
                 }
             }
