@@ -1,6 +1,5 @@
 use crate::enemy::Enemy;
 use crate::map::GameMap;
-use crate::player;
 use crate::player::Player;
 
 impl Enemy {

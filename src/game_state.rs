@@ -1,7 +1,6 @@
 use crate::enemy::{Enemy, EnemyType};
-use crate::map::{GameMap, MapFile};
+use crate::map::MapFile;
 use crate::player::Player;
-use crate::rng::Rng;
 use crate::{player, rng};
 use macroquad::prelude::*;
 
@@ -21,8 +20,6 @@ impl GameState {
             level: 1,
         }
     }
-    const ENEMY_LOOKING_DIR: Vec2 = Vec2::new(1.0, 0.0);
-    const ORIGINAL_PLAYER_LOOKING_DIR: Vec2 = Vec2::new(1.0, 0.0);
     /// function to reset the gameplayer of the current level
     pub(crate) fn reset_gameplay(
         &mut self,
@@ -58,7 +55,7 @@ impl GameState {
             // random ahh number :D TODO make this more random? ( without a seed )
             let mut rng = rng::Rng::new(8592837572);
             // for each crawler we put them in the list
-            for x in 0..level_data.enemy_counts.crawler {
+            for _ in 0..level_data.enemy_counts.crawler {
                 let random_spawn = rng.range(level_data.enemy_spawns.len());
                 enemy_list.push(Enemy::new(
                     level_data.enemy_spawns[random_spawn],
@@ -67,7 +64,7 @@ impl GameState {
                 ));
             }
             // for each lurker we put them in the list
-            for x in 0..level_data.enemy_counts.lurker {
+            for _ in 0..level_data.enemy_counts.lurker {
                 let random_spawn = rng.range(level_data.enemy_spawns.len());
                 enemy_list.push(Enemy::new(
                     level_data.enemy_spawns[random_spawn],
@@ -76,7 +73,7 @@ impl GameState {
                 ));
             }
             // for each moth we put them in the list
-            for x in 0..level_data.enemy_counts.moth {
+            for _ in 0..level_data.enemy_counts.moth {
                 let random_spawn = rng.range(level_data.enemy_spawns.len());
                 enemy_list.push(Enemy::new(
                     level_data.enemy_spawns[random_spawn],
@@ -85,7 +82,7 @@ impl GameState {
                 ));
             }
             // for each light thief we put them in the list
-            for x in 0..level_data.enemy_counts.light_thief {
+            for _ in 0..level_data.enemy_counts.light_thief {
                 let random_spawn = rng.range(level_data.enemy_spawns.len());
                 enemy_list.push(Enemy::new(
                     level_data.enemy_spawns[random_spawn],
@@ -121,7 +118,7 @@ impl GameState {
         {
             let text = "start ( press m for now )";
             let font_size = 24.0;
-            // we measure the text first ( cuz i want that if i change the text,
+            // we measure the text first ( cuz I want that if I change the text,
             // the button width will adapt )
             let dimensions = measure_text(text, None, font_size as u16, 1.0);
             // now making button

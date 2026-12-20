@@ -9,7 +9,6 @@ mod ray;
 mod renderer3d;
 mod rng;
 
-use crate::enemy::EnemyType;
 use enemy::Enemy;
 use game_state::GameState;
 use macroquad::prelude::*;
@@ -17,9 +16,7 @@ use map::{GameMap, MapFile};
 use player::Player;
 use player::camera::Camera;
 
-const PLAYER_STARTING_POINT: Vec2 = Vec2::new(2.5, 3.5);
 const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
-const ENEMY_STARTING_POINT: Vec2 = Vec2::new(18.0, 16.0);
 #[macroquad::main(window_configuration)]
 async fn main() {
     let mut game_state: GameState = GameState::new();
@@ -28,7 +25,6 @@ async fn main() {
     let mut enemy_list: Vec<Enemy> = Vec::new();
     game_state.initialize_game(1, &mut enemy_list);
     let mut map: GameMap = GameMap::new(level_data);
-    let w_h = map.get_width_and_height();
     let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
     let mut camera: Camera = Camera::new();
     loop {
