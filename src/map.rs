@@ -199,6 +199,8 @@ impl GameMap {
     }
     /// function to get the type of tile
     ///
+    /// If the tile is outbound, will return a wall
+    ///
     /// ## param
     ///
     /// tile - position of the tile we want to know the type of
@@ -207,8 +209,15 @@ impl GameMap {
     ///
     /// the type of the tile
     fn get_tile_type(&self, tile: Vec2) -> u8 {
-        let the_tile = Self::get_tile_with_pos(tile);
-        self.tiles[the_tile.y as usize][the_tile.x as usize]
+        let tile = Self::get_tile_with_pos(tile);
+        if tile.x < 0.0
+            || tile.y < 0.0
+            || tile.x >= self.width as f32
+            || tile.y >= self.height as f32
+        {
+            return GameMap::WALL;
+        }
+        self.tiles[tile.y as usize][tile.x as usize]
     }
     ///function to know if a certain location is a wall or no
     pub(crate) fn is_wall_at(&self, world_x: f32, world_y: f32) -> bool {
@@ -280,15 +289,13 @@ impl GameMap {
             ];
             // checking top, down, right and left.
             for (pos, tile_type) in around {
-                if self.is_inbound(pos) {
-                    if tile_type != GameMap::WALL {
-                        let line = pos.y as usize;
-                        let column = pos.x as usize;
-                        if distance[line][column] == INFINITE {
-                            distance[line][column] = dist + 1;
-                            // adding it to the queue
-                            queue.push_back(pos);
-                        }
+                if tile_type != GameMap::WALL {
+                    let line = pos.y as usize;
+                    let column = pos.x as usize;
+                    if self.is_inbound(pos) && distance[line][column] == INFINITE {
+                        distance[line][column] = dist + 1;
+                        // adding it to the queue
+                        queue.push_back(pos);
                     }
                 }
             }
