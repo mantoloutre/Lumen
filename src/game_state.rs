@@ -1,6 +1,8 @@
 use crate::enemy::{Enemy, EnemyType};
-use crate::player;
+use crate::map::{GameMap, MapFile};
 use crate::player::Player;
+use crate::rng::Rng;
+use crate::{player, rng};
 use macroquad::prelude::*;
 
 pub(crate) struct GameState {
@@ -19,52 +21,77 @@ impl GameState {
             level: 1,
         }
     }
-    const ENEMY_SPAWN_1: Vec2 = Vec2::new(18.0, 16.0);
     const ENEMY_LOOKING_DIR: Vec2 = Vec2::new(1.0, 0.0);
-    const FIRST_PLAYER_SPAWN_POINT: Vec2 = Vec2::new(2.5, 3.5);
-    const ORIGINAL_MAP_WIDTH: usize = 24;
-    const ORIGINAL_MAP_HEIGHT: usize = 20;
     const ORIGINAL_PLAYER_LOOKING_DIR: Vec2 = Vec2::new(1.0, 0.0);
     pub(crate) fn reset_gameplay(
         &mut self,
         enemy_list: &mut Vec<Enemy>,
         player: &mut Player,
+        player_pos: Vec2,
         camera: &mut player::camera::Camera,
     ) {
-        // first make the player not dead anymore
+        // first we clear any enemies
+        enemy_list.clear();
+        // close minimap, open main menu, set player alive
         self.player_dead = false;
-        // second close the minimap if it was open
         self.minimap_open = false;
-        // third open the start menu
         self.main_menu_open = true;
+        // initialize the game
+        self.initialize_game(self.level, enemy_list);
+
         // reset player stats
-        player.pos = Self::FIRST_PLAYER_SPAWN_POINT;
+        player.pos = player_pos;
         player.angle = 1.0;
         player.lamp_radius = player.max_lamp_radius;
         // reset camera stats
         camera.follow(player);
         player.hp = player.max_hp;
-        // see if the enemy list is empty
-        if enemy_list.is_empty() {
-            let enemy_1 = Enemy::new(
-                Self::ENEMY_SPAWN_1,
-                Self::ENEMY_LOOKING_DIR,
-                EnemyType::Lurker { frozen: false },
-            );
-            let enemy_2 = Enemy::new(
-                Self::ENEMY_SPAWN_1,
-                Self::ENEMY_LOOKING_DIR,
-                EnemyType::Lurker { frozen: false },
-            );
-            enemy_list.push(enemy_1);
-            enemy_list.push(enemy_2);
-        }
-        // reset enemy stats
-        for x in 0..enemy_list.len() {
-            // the hp
-            enemy_list[x].hp = enemy_list[x].stats.max_hp;
-            // the position
-            enemy_list[x].pos = Self::ENEMY_SPAWN_1;
+        // empty the list of enemy
+    }
+    /// function to initialize the game
+    ///
+    /// It's main purpose it to initialize the ennemies
+    pub(crate) fn initialize_game(&mut self, level: usize, enemy_list: &mut Vec<Enemy>) {
+        let level_data = MapFile::new(level);
+        {
+            // random ahh number :D TODO make this more random? ( without a seed )
+            let mut rng = rng::Rng::new(8592837572);
+            // for each crawler we put them in the list
+            for x in 0..level_data.enemy_counts.crawler {
+                let random_spawn = rng.range(level_data.enemy_spawns.len());
+                enemy_list.push(Enemy::new(
+                    level_data.enemy_spawns[random_spawn],
+                    Vec2::new(1.0, 0.0),
+                    EnemyType::Crawler,
+                ));
+            }
+            // for each lurker we put them in the list
+            for x in 0..level_data.enemy_counts.lurker {
+                let random_spawn = rng.range(level_data.enemy_spawns.len());
+                enemy_list.push(Enemy::new(
+                    level_data.enemy_spawns[random_spawn],
+                    Vec2::new(1.0, 0.0),
+                    EnemyType::Lurker { frozen: false },
+                ));
+            }
+            // for each moth we put them in the list
+            for x in 0..level_data.enemy_counts.moth {
+                let random_spawn = rng.range(level_data.enemy_spawns.len());
+                enemy_list.push(Enemy::new(
+                    level_data.enemy_spawns[random_spawn],
+                    Vec2::new(1.0, 0.0),
+                    EnemyType::Moth,
+                ));
+            }
+            // for each light thief we put them in the list
+            for x in 0..level_data.enemy_counts.light_thief {
+                let random_spawn = rng.range(level_data.enemy_spawns.len());
+                enemy_list.push(Enemy::new(
+                    level_data.enemy_spawns[random_spawn],
+                    Vec2::new(1.0, 0.0),
+                    EnemyType::LightThief,
+                ))
+            }
         }
     }
     /// opening or closing the menu depending on

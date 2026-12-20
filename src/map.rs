@@ -62,6 +62,7 @@ impl MapFile {
         });
         map_file
     }
+
     /// in case there is a problem, this is the classic map and everything works
     fn fall_back() -> Self {
         const MAP_WIDTH: usize = 24;
@@ -104,10 +105,6 @@ impl MapFile {
             enemy_spawns,
             enemy_counts,
         }
-    }
-    /// get the width and the height of the map file
-    pub(crate) fn get_width_and_height(&self) -> (usize, usize) {
-        (self.width, self.height)
     }
 }
 impl GameMap {

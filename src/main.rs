@@ -23,49 +23,10 @@ const ENEMY_STARTING_POINT: Vec2 = Vec2::new(18.0, 16.0);
 #[macroquad::main(window_configuration)]
 async fn main() {
     let mut game_state: GameState = GameState::new();
-    let level_data: MapFile = MapFile::new(1);
+    let level_data: MapFile = MapFile::new(game_state.level);
     // the list containing all enemy
     let mut enemy_list: Vec<Enemy> = Vec::new();
-    {
-        // random ahh number :D
-        let mut rng = rng::Rng::new(8592837572);
-        // for each crawler we put them in the list
-        for x in 0..level_data.enemy_counts.crawler {
-            let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
-            enemy_list.push(Enemy::new(
-                level_data.enemy_spawns[random_spawn as usize],
-                Vec2::new(1.0, 0.0),
-                EnemyType::Crawler,
-            ));
-        }
-        // for each lurker we put them in the list
-        for x in 0..level_data.enemy_counts.lurker {
-            let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
-            enemy_list.push(Enemy::new(
-                level_data.enemy_spawns[random_spawn as usize],
-                Vec2::new(1.0, 0.0),
-                EnemyType::Lurker { frozen: false },
-            ));
-        }
-        // for each moth we put them in the list
-        for x in 0..level_data.enemy_counts.moth {
-            let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
-            enemy_list.push(Enemy::new(
-                level_data.enemy_spawns[random_spawn as usize],
-                Vec2::new(1.0, 0.0),
-                EnemyType::Moth,
-            ));
-        }
-        // for each light thief we put them in the list
-        for x in 0..level_data.enemy_counts.light_thief {
-            let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
-            enemy_list.push(Enemy::new(
-                level_data.enemy_spawns[random_spawn as usize],
-                Vec2::new(1.0, 0.0),
-                EnemyType::LightThief,
-            ))
-        }
-    }
+    game_state.initialize_game(1, &mut enemy_list);
     let mut map: GameMap = GameMap::new(level_data);
     let w_h = map.get_width_and_height();
     let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
@@ -101,6 +62,7 @@ async fn main() {
         next_frame().await;
     }
 }
+
 /// pretty self-explanatory function :D
 async fn stuff_before_main_game_loop(
     game_state: &mut GameState,
@@ -115,7 +77,7 @@ async fn stuff_before_main_game_loop(
         game_state.open_or_close_main_menu();
     }
     if is_key_pressed(KeyCode::L) {
-        game_state.reset_gameplay(enemy_list, player, camera);
+        game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
     }
     // seeing if any map change
     // TODO finish this
@@ -126,7 +88,7 @@ async fn stuff_before_main_game_loop(
         let map_file = MapFile::new(game_state.level);
         *map = GameMap::new(map_file);
         // resetting the game
-        game_state.reset_gameplay(enemy_list, player, camera);
+        game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
     } else if is_key_pressed(KeyCode::B) {
         // reducing level ( min 0 )
         game_state.level = game_state.level.saturating_sub(1);
@@ -134,7 +96,7 @@ async fn stuff_before_main_game_loop(
         let map_file = MapFile::new(game_state.level);
         *map = GameMap::new(map_file);
         // resetting the game
-        game_state.reset_gameplay(enemy_list, player, camera);
+        game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
     }
 }
 /// function that does the most of the game logic & rendering.

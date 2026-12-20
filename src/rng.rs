@@ -17,7 +17,7 @@ impl Rng {
         x
     }
     /// get number within range
-    pub(crate) fn range(&mut self, n: u64) -> u64 {
-        self.next_number() % n
+    pub(crate) fn range(&mut self, n: usize) -> usize {
+        (self.next_number() % n as u64) as usize
     }
 }
