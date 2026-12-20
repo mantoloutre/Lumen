@@ -23,6 +23,7 @@ impl GameState {
     }
     const ENEMY_LOOKING_DIR: Vec2 = Vec2::new(1.0, 0.0);
     const ORIGINAL_PLAYER_LOOKING_DIR: Vec2 = Vec2::new(1.0, 0.0);
+    /// function to reset the gameplayer of the current level
     pub(crate) fn reset_gameplay(
         &mut self,
         enemy_list: &mut Vec<Enemy>,
@@ -121,7 +122,7 @@ impl GameState {
             let text = "start ( press m for now )";
             let font_size = 24.0;
             // we measure the text first ( cuz i want that if i change the text,
-            // the button width will adapt
+            // the button width will adapt )
             let dimensions = measure_text(text, None, font_size as u16, 1.0);
             // now making button
             let padding = 20.0;

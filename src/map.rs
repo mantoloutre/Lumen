@@ -11,7 +11,7 @@ pub(crate) struct GameMap {
     width: usize,
     /// height of the map
     height: usize,
-    /// the player spawn (unique) TODO maybe GameMap doesn't need the player_spawn?
+    /// the player spawn (unique)
     pub(crate) player_spawn: Vec2,
     /// the enemy spawn ( can be multiple ) TODO maybe GameMap doesn't need the enemy_spawns?
     pub(crate) enemy_spawns: Vec<Vec2>,
