@@ -29,7 +29,7 @@ async fn main() {
     {
         // random ahh number :D
         let mut rng = rng::Rng::new(8592837572);
-        // for each crawler we put it in the map
+        // for each crawler we put them in the list
         for x in 0..level_data.enemy_counts.crawler {
             let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
             enemy_list.push(Enemy::new(
@@ -38,7 +38,7 @@ async fn main() {
                 EnemyType::Crawler,
             ));
         }
-        // for each lurker we put it in the map
+        // for each lurker we put them in the list
         for x in 0..level_data.enemy_counts.lurker {
             let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
             enemy_list.push(Enemy::new(
@@ -46,6 +46,24 @@ async fn main() {
                 Vec2::new(1.0, 0.0),
                 EnemyType::Lurker { frozen: false },
             ));
+        }
+        // for each moth we put them in the list
+        for x in 0..level_data.enemy_counts.moth {
+            let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
+            enemy_list.push(Enemy::new(
+                level_data.enemy_spawns[random_spawn as usize],
+                Vec2::new(1.0, 0.0),
+                EnemyType::Moth,
+            ));
+        }
+        // for each light thief we put them in the list
+        for x in 0..level_data.enemy_counts.light_thief {
+            let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
+            enemy_list.push(Enemy::new(
+                level_data.enemy_spawns[random_spawn as usize],
+                Vec2::new(1.0, 0.0),
+                EnemyType::LightThief,
+            ))
         }
     }
     let mut map: GameMap = GameMap::new(level_data);
