@@ -256,6 +256,11 @@ impl Enemy {
     pub(crate) fn draw(&self, map: &GameMap) {
         let s = map.scale();
         let screen_pos = self.pos * s + map.offset();
-        draw_circle(screen_pos.x, screen_pos.y, self.stats.radius * s, RED);
+        draw_circle(
+            screen_pos.x,
+            screen_pos.y,
+            self.stats.radius * s,
+            self.stats.color,
+        );
     }
 }

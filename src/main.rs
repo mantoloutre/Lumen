@@ -27,17 +27,25 @@ async fn main() {
     // the list containing all enemy
     let mut enemy_list: Vec<Enemy> = Vec::new();
     {
-        // for each crawler we put it in the map
+        // random ahh number :D
         let mut rng = rng::Rng::new(8592837572);
-        if level_data.enemy_counts.crawler > 0 {
+        // for each crawler we put it in the map
+        for x in 0..level_data.enemy_counts.crawler {
             let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
-            for x in 0..level_data.enemy_counts.crawler {
-                enemy_list.push(Enemy::new(
-                    level_data.enemy_spawns[random_spawn as usize],
-                    Vec2::new(1.0, 0.0),
-                    EnemyType::Crawler,
-                ));
-            }
+            enemy_list.push(Enemy::new(
+                level_data.enemy_spawns[random_spawn as usize],
+                Vec2::new(1.0, 0.0),
+                EnemyType::Crawler,
+            ));
+        }
+        // for each lurker we put it in the map
+        for x in 0..level_data.enemy_counts.lurker {
+            let random_spawn = rng.range(level_data.enemy_spawns.len() as u64);
+            enemy_list.push(Enemy::new(
+                level_data.enemy_spawns[random_spawn as usize],
+                Vec2::new(1.0, 0.0),
+                EnemyType::Lurker { frozen: false },
+            ));
         }
     }
     let mut map: GameMap = GameMap::new(level_data);
