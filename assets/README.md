@@ -1,3 +1,5 @@
+[MENU](../README.md)
+
 # Map creation
 
 whatever the map size you put, the function reading it
@@ -17,7 +19,7 @@ do I do a spawn for each type of enemy
 1. classic
 2. big map
 3. annoying map
-4. not yet done
+4. BIG map
 
 # how to make a map file
 
@@ -41,18 +43,23 @@ also do not put empty lines preferably...
 
 exemple of what NOT to do:<br>
 1111<br>
-1001<br>
-1001<br>
+1051<br>
+1401<br>
 1111<br>
 or<br>
-000<br>
-00<br>
+040<br>
+50<br>
 exemple of what TO DO:<br>
 04<br>
 50<br>
 > the map can be as big as you want<br>
 > however you need one player spawn (4 )
-> and at least 1 enemy spawn (5 )
+> and at least 1 enemy spawn (5 )<br>
+> exemple: of a complete file <br>
+> Crawler:0<br>
+> Lurker:2<br>
+> Moth:0<br>
+> LightThief:0<br>
 > 00000000000000000000<br>
 > 00000000040000000000<br>
 > 00001111111111110000<br>

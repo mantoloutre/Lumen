@@ -21,10 +21,27 @@ you also have the 2d and 3d view.
 
 ## What's here so far:
 
-- wasd / arrow key moving (the classic )
-- mouse aiming (also the classic) (only works in 3d view)
-- tab button to switch from 3d view to the minimap view
-- left-click to shoot (only in 3d view )
+- moving / shooting
+- minimap
+- 3d view
+- enemies (2/4 implemented )
+- pathfinding
+- killing enemies
+- taking damage
+- light radius depending on health
+- much more :D!
+- readme about the maps: [MAP](assets/README.md)
+
+## Controls
+
+- wasd / arrow key moving
+- mouse aiming
+- tab button (switch from 3d view to minimap view)
+- left-click: shoot (only in 3d view )
+- l (reset level)
+- n (next level)
+- b (precedent level) (quick note: if the level dont exist, ull just get the old map)
+- m (pause game/main menu/ start game)
 
 ## The idea behind it
 
