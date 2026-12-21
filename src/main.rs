@@ -93,7 +93,7 @@ async fn stuff_before_main_game_loop(
     let add = is_key_pressed(KeyCode::N);
     let sub = is_key_pressed(KeyCode::B);
     // making sure cant have both at same time
-    if !(add && sub) {
+    if (add || sub) && !(add && sub) {
         // now we do depending
         if add {
             game_state.level = game_state.level.saturating_add(1);
