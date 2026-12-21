@@ -195,13 +195,20 @@ fn separate_enemies(enemy_list: &mut [Enemy]) {
 
             // now we actually apply the push
             // we don't push in the same direction too
-            if (enemy_list[i].kind == EnemyType::Lurker { ...}) {
+            if matches!(enemy_list[i].kind, EnemyType::Lurker { .. }) {
                 if !enemy_list[i].is_frozen() {
                     enemy_list[i].pos += push_amount;
                 }
+            } else {
+                enemy_list[i].pos += push_amount;
             }
-            enemy_list[i].pos += push_amount;
-            enemy_list[j].pos -= push_amount;
+            if matches!(enemy_list[j].kind, EnemyType::Lurker { .. }) {
+                if !enemy_list[j].is_frozen() {
+                    enemy_list[j].pos -= push_amount;
+                }
+            } else {
+                enemy_list[j].pos -= push_amount;
+            }
         }
     }
 }
