@@ -30,7 +30,7 @@ pub(crate) struct Enemy {
     /// the hp
     pub(crate) hp: u32,
     /// what kind of enemy is it ( I can't use "type", it's a special word :c )
-    kind: EnemyType,
+    pub(crate) kind: EnemyType,
     /// contain stats for each enemy type
     pub(crate) stats: EnemyStats,
 }
@@ -89,7 +89,7 @@ impl Enemy {
                 attack_cooldown: 1.0,
                 attack_range: 1.0,
                 radius: 0.4,
-                speed: 3.5,
+                speed: 4.5,
                 color: Color::from_rgba(180, 40, 40, 255), // darkish red
             },
             EnemyType::Moth => EnemyStats {
@@ -113,7 +113,6 @@ impl Enemy {
                 color: BLUE,
             },
             EnemyType::Crawler => EnemyStats {
-                // TODO
                 max_hp: 100,
                 dmg: 5,
                 attack_cooldown: 1.0,

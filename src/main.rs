@@ -16,6 +16,8 @@ use map::{GameMap, MapFile};
 use player::Player;
 use player::camera::Camera;
 
+use crate::enemy::EnemyType;
+
 const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
 #[macroquad::main(window_configuration)]
 async fn main() {
@@ -154,7 +156,7 @@ async fn game_rendering(
     }
 }
 /// function to separate the enemies in case they are overlapping
-fn separate_enemies(enemy_list: &mut Vec<Enemy>) {
+fn separate_enemies(enemy_list: &mut [Enemy]) {
     for i in 0..enemy_list.len() {
         for j in (i + 1)..enemy_list.len() {
             // useful variables
@@ -193,6 +195,11 @@ fn separate_enemies(enemy_list: &mut Vec<Enemy>) {
 
             // now we actually apply the push
             // we don't push in the same direction too
+            if (enemy_list[i].kind == EnemyType::Lurker { ...}) {
+                if !enemy_list[i].is_frozen() {
+                    enemy_list[i].pos += push_amount;
+                }
+            }
             enemy_list[i].pos += push_amount;
             enemy_list[j].pos -= push_amount;
         }

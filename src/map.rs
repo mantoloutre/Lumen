@@ -373,7 +373,7 @@ fn read_data_from_text(file_path: &str) -> io::Result<MapFile> {
                         GameMap::PLAYER_SPAWN
                     }
                     '5' => {
-                        enemy_spawn_points.push(vec2(((x + 1) as f32 + 0.5), (y as f32) + 0.5));
+                        enemy_spawn_points.push(vec2((x + 1) as f32 + 0.5, (y as f32) + 0.5));
                         enemy_spawn += 1;
                         GameMap::ENEMY_SPAWN
                     }

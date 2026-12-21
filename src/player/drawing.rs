@@ -4,7 +4,7 @@ use crate::map::GameMap;
 use crate::player::Player;
 use macroquad::color::{BLUE, RED};
 use macroquad::input::{MouseButton, is_mouse_button_down};
-use macroquad::prelude::{draw_circle, draw_line, draw_rectangle, screen_height, screen_width};
+use macroquad::prelude::{draw_circle, draw_line};
 
 impl Player {
     ///function to draw the player & where he's looking
