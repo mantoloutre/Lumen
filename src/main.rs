@@ -62,6 +62,14 @@ async fn main() {
 }
 
 /// pretty self-explanatory function :D
+///
+/// ## what does it do:
+///
+/// 1. open or close the main menu, if applicable ( only if "m" key is pressed )
+/// 2. reset the game, if applicable ( only if "l" key is pressed )
+/// 3. change the level, if applicable ( only if "b" or "n" is pressed )
+///     - b will make level go down ( by 1 ) ( min 0 )
+///     - n will make level go up ( by 1 ) ( fallback if level doesn't exist )
 async fn stuff_before_main_game_loop(
     game_state: &mut GameState,
     enemy_list: &mut Vec<Enemy>,
