@@ -147,10 +147,10 @@ async fn game_rendering(
             set_cursor_grab(false);
             show_mouse(true);
             map.draw_grid();
-            ray::ray_testing_v2(player, &map);
+            ray::ray_testing_v2(player, map);
             player.draw(map);
             for enemy in enemy_list {
-                enemy.draw(&map);
+                enemy.draw(map);
             }
         } else {
             // hiding the cursor & grabbing it

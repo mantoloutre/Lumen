@@ -380,6 +380,16 @@ fn read_data_from_text(file_path: &str) -> io::Result<MapFile> {
                     _ => GameMap::WALL,
                 }));
                 row.push(GameMap::WALL);
+                if expected_length.is_some() {
+                    if row.len() != expected_length.unwrap() {
+                        return Err(io::Error::new(
+                            io::ErrorKind::InvalidData,
+                            "length of each are not the same.",
+                        ));
+                    }
+                } else {
+                    expected_length = Some(row.len());
+                }
                 tiles.push(row);
             }
             //making sure tiles isn't empty
@@ -408,14 +418,10 @@ fn read_data_from_text(file_path: &str) -> io::Result<MapFile> {
                     height,
                     player_spawn: player_spawn_point,
                     enemy_spawns: enemy_spawn_points,
-                    enemy_counts: EnemyCounts {
-                        crawler: nb_crawlers,
-                        lurker: nb_lurker,
-                        moth: nb_moth,
-                        light_thief: nb_light_thief,
-                    },
+                    enemy_counts,
                 })
             } else {
+                // TODO make a error for each type of case ( or with like a verify fn )
                 Err(io::Error::new(
                     io::ErrorKind::InvalidData,
                     "map requirement not met",
