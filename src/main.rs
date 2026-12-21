@@ -70,6 +70,9 @@ async fn stuff_before_main_game_loop(
     map: &mut GameMap,
 ) {
     // is the player dead
+    if player.hp == 0 {
+        game_state.player_dead = true;
+    }
     // m to open or close the menu
     if is_key_pressed(KeyCode::M) {
         game_state.open_or_close_main_menu();
@@ -77,24 +80,40 @@ async fn stuff_before_main_game_loop(
     if is_key_pressed(KeyCode::L) {
         game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
     }
+    // new version
     // seeing if any map change
-    // TODO finish this
-    if is_key_pressed(KeyCode::N) {
-        // adding one ( with guard )
-        game_state.level = game_state.level.saturating_add(1);
-        // creating the new map
-        let map_file = MapFile::new(game_state.level);
-        *map = GameMap::new(map_file);
-        // resetting the game
-        game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
-    } else if is_key_pressed(KeyCode::B) {
-        // reducing level ( min 0 )
-        game_state.level = game_state.level.saturating_sub(1);
-        // creating the new map
-        let map_file = MapFile::new(game_state.level);
-        *map = GameMap::new(map_file);
-        // resetting the game
-        game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
+    {
+        // var containing if we go up a level ( true ) or down a level ( false )
+        let mut up: Option<bool> = None;
+        if is_key_pressed(KeyCode::N) {
+            // setting value up
+            up = Some(false);
+        } else if is_key_down(KeyCode::B) {
+            up = Some(true);
+        }
+        if up.is_some() {}
+    }
+    // seeing if any map change
+    // TODO finish this ( mainly refactor it )
+    // old version
+    {
+        if is_key_pressed(KeyCode::N) {
+            // adding one ( with guard )
+            game_state.level = game_state.level.saturating_add(1);
+            // creating the new map
+            let map_file = MapFile::new(game_state.level);
+            *map = GameMap::new(map_file);
+            // resetting the game
+            game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
+        } else if is_key_pressed(KeyCode::B) {
+            // reducing level ( min 0 )
+            game_state.level = game_state.level.saturating_sub(1);
+            // creating the new map
+            let map_file = MapFile::new(game_state.level);
+            *map = GameMap::new(map_file);
+            // resetting the game
+            game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
+        }
     }
 }
 /// function that does the most of the game logic & rendering.

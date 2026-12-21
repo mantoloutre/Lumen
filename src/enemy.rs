@@ -8,11 +8,11 @@ use crate::player::Player;
 use crate::ray::cast_ray;
 use macroquad::prelude::*;
 pub(crate) enum EnemyType {
+    /// just a standard enemy that basically run at you and won't stop
+    /// until the player is dead or the enemy is dead
     Crawler,
     /// the lurker basically freeze at lights ( im not sure how i wanna do it)
-    Lurker {
-        frozen: bool,
-    },
+    Lurker { frozen: bool },
     /// suicide enemy, get as close as it can do you and explode on u ( idk if i wanna do
     /// explosion )
     Moth,
