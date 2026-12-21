@@ -193,6 +193,7 @@ fn separate_enemies(enemy_list: &mut [Enemy]) {
             // the amount we push
             let push_amount = push_direction * half_overlap;
 
+            // TODO refactor theses matches!
             // now we actually apply the push
             // we don't push in the same direction too
             if matches!(enemy_list[i].kind, EnemyType::Lurker { .. }) {
