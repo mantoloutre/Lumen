@@ -116,6 +116,31 @@ impl Player {
         }
         // reset the timer
         self.shot_timer = Self::SHOT_COOLDOWN;
+        // the default enemy ( dist is too long )
+        let mut closest_enemy: Option<(f32, usize)> = None;
+        {
+            for (i, enemy) in enemy_list.iter().enumerate() {
+                let can_see = camera.no_wall_between(&enemy.pos, map);
+                // making sure player can see the enemy
+                if !can_see {
+                    continue;
+                }
+                let shot = enemy.try_receive_shot(self.pos, self.dir, map);
+                if shot {
+                    // set the touched_enemy to true
+                    self.touched_enemy = true
+                }
+                // we verify if this enemy is closer than the last one
+                if camera.get_to_enemy(&enemy.pos).1 < closest_enemy.0 {
+                    // the shortest dist of all enemies
+                    closest_enemy.0 = camera.get_to_enemy(&enemy.pos).1;
+                    // the index of that enemy
+                    closest_enemy.1 = i;
+                }
+            }
+            if self.touched_enemy && closest_enemy.0 != 100.0 {}
+        }
+        /*
         for enemy in enemy_list {
             let can_see = camera.no_wall_between(&enemy.pos, map);
             // we don't do anything if the player cant see the enemy
@@ -128,7 +153,10 @@ impl Player {
                 self.touched_enemy = true;
                 break;
             }
+            enemy.take_normal_hit(10);
         }
+
+         */
         // we set the duration of the marker
         self.hit_marker_timer = Self::HIT_MARKER_DURATION;
     }

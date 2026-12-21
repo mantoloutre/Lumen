@@ -88,7 +88,7 @@ impl Camera {
     ///
     /// 1. the direction from the camera to the enemy ( Vec2 )
     /// 2. the distance from the camera to the enemy ( f32 )
-    fn get_to_enemy(&self, enemy_pos: &Vec2) -> (Vec2, f32) {
+    pub(crate) fn get_to_enemy(&self, enemy_pos: &Vec2) -> (Vec2, f32) {
         // the vector from the camera to the enemy, and it's true length
         let to_enemy = *enemy_pos - self.pos;
         let enemy_dist = to_enemy.length();

@@ -159,7 +159,7 @@ impl Enemy {
         }
     }
     /// function to take a normal hit
-    fn take_normal_hit(&mut self, damage: u32) {
+    pub(crate) fn take_normal_hit(&mut self, damage: u32) {
         // removing hp and minimum 0 hp, cant go under
         self.hp = self.hp.saturating_sub(damage);
         // NOTE: the dying is handled in the main, because this function only handles
@@ -170,26 +170,30 @@ impl Enemy {
         self.hp == 0
     }
     /// function to see if the enemy can receive the shot sent by the player
-    pub(crate) fn try_receive_shot(&mut self, origin: Vec2, dir: Vec2, map: &GameMap) -> bool {
+    ///
+    /// if the enemy can receive the shot, will return Some(entry_dist)
+    ///
+    /// entry_dist being from origin toward side of the enemy circle
+    pub(crate) fn try_receive_shot(&self, origin: Vec2, dir: Vec2, map: &GameMap) -> Option<f32> {
         let vector_toward_enemy = self.pos - origin;
         // how far along the shot line the enemy is
         let dist_al_shot = vector_toward_enemy.x * dir.x + vector_toward_enemy.y * dir.y;
         // we return false if enemy  is behind the player
         if dist_al_shot < 0.0 {
-            return false;
+            return None;
         }
         // the gap between the shot line and the enemy center
         let gap = (vector_toward_enemy.x * dir.y - vector_toward_enemy.y * dir.x).abs();
         // if the shot passes next to the enemy then it misses
         if gap > self.stats.radius {
-            return false;
+            return None;
         }
         // we need to check where the shot line enter the enemy circle
         let half_chord = (self.stats.radius.powi(2) - gap.powi(2)).sqrt();
         let entry_distance = dist_al_shot - half_chord;
         // we check for walls
         let shot = cast_ray(origin, dir, map);
-        // if there is no wall ( unlikely since i usually put walls all around the map )
+        // if there is no wall ( unlikely since I usually put walls all around the map )
         // but in case I decide do change that later ill still check for it
         let dist_from_wall = if shot.hit {
             // if hit then it's the distance
@@ -200,10 +204,10 @@ impl Enemy {
         };
         // then we verify that the enemy is infront of the wall
         if entry_distance < dist_from_wall {
-            self.take_normal_hit(10);
-            return true;
+            Some(entry_distance);
+        } else {
+            None
         }
-        false
     }
     /// function to use the pathfinder to get to the player
     fn follow_player(&mut self, map: &GameMap, player_pos: Vec2) {
