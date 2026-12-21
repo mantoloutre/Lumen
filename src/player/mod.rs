@@ -120,43 +120,28 @@ impl Player {
         let mut closest_enemy: Option<(f32, usize)> = None;
         {
             for (i, enemy) in enemy_list.iter().enumerate() {
-                let can_see = camera.no_wall_between(&enemy.pos, map);
-                // making sure player can see the enemy
-                if !can_see {
+                // making sure the player can see the enemy
+                if !camera.no_wall_between(&enemy.pos, map) {
                     continue;
                 }
-                let shot = enemy.try_receive_shot(self.pos, self.dir, map);
-                if shot {
-                    // set the touched_enemy to true
-                    self.touched_enemy = true
-                }
-                // we verify if this enemy is closer than the last one
-                if camera.get_to_enemy(&enemy.pos).1 < closest_enemy.0 {
-                    // the shortest dist of all enemies
-                    closest_enemy.0 = camera.get_to_enemy(&enemy.pos).1;
-                    // the index of that enemy
-                    closest_enemy.1 = i;
+                // storing the dist if there is one, or else skip to next enemy
+                // if there is no dist, mainly mean player missed the shot
+                let Some(entry_dist) = enemy.try_receive_shot(self.pos, self.dir, map) else {
+                    continue;
+                };
+                // if there is no enemy to compare against we give true ( as default ) for the shot
+                // to take the one in the list
+                // if not well we let the old one.
+                if closest_enemy.map_or(true, |(best_dist, _)| entry_dist < best_dist) {
+                    closest_enemy = Some((entry_dist, i));
                 }
             }
-            if self.touched_enemy && closest_enemy.0 != 100.0 {}
-        }
-        /*
-        for enemy in enemy_list {
-            let can_see = camera.no_wall_between(&enemy.pos, map);
-            // we don't do anything if the player cant see the enemy
-            if !can_see {
-                continue;
-            }
-            let shot = enemy.try_receive_shot(self.pos, self.dir, map);
-            if shot {
-                // we set the touched_enemy to true
+            // we assign damage to the closest enemy
+            if let Some((_, i)) = closest_enemy {
+                enemy_list[i].take_normal_hit(10);
                 self.touched_enemy = true;
-                break;
             }
-            enemy.take_normal_hit(10);
         }
-
-         */
         // we set the duration of the marker
         self.hit_marker_timer = Self::HIT_MARKER_DURATION;
     }

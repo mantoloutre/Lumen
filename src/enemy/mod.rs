@@ -204,7 +204,7 @@ impl Enemy {
         };
         // then we verify that the enemy is infront of the wall
         if entry_distance < dist_from_wall {
-            Some(entry_distance);
+            Some(entry_distance)
         } else {
             None
         }
