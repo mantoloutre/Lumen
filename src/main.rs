@@ -58,16 +58,41 @@ async fn main() {
                     &game_state,
                 )
                 .await;
-                rendering_block(&mut game_state, &map, &player, &mut enemy_list, &camera).await;
+                if is_key_pressed(KeyCode::Tab) {
+                    game_state.toggle_minimap();
+                }
+                rendering_block_3d(&mut game_state, &map, &player, &mut enemy_list, &camera).await;
             }
             Screen::PlayingMinimap => {
                 // TODO handle playing in minimap view
+                let delta_time = get_frame_time();
+                logical_block(
+                    delta_time,
+                    &mut player,
+                    &map,
+                    &mut enemy_list,
+                    &mut camera,
+                    &game_state,
+                )
+                .await;
+                if is_key_pressed(KeyCode::Tab) {}
             }
         }
-        next_frame().await
+        next_frame().await;
     }
 }
-async fn rendering_block(
+async fn rendering_block_minimap(map: &GameMap, player: &Player, enemy_list: &[Enemy]) {
+    // showing the cursor & releasing it
+    set_cursor_grab(false);
+    show_mouse(true);
+    map.draw_grid();
+    ray::ray_testing_v2(player, map);
+    player.draw(map);
+    for enemy in enemy_list {
+        enemy.draw(map);
+    }
+}
+async fn rendering_block_3d(
     game_state: &mut GameState,
     map: &GameMap,
     player: &Player,
@@ -75,9 +100,6 @@ async fn rendering_block(
     camera: &Camera,
 ) {
     clear_background(GRAY);
-    if is_key_pressed(KeyCode::Tab) {
-        game_state.toggle_minimap();
-    }
     if game_state.minimap_open {
         // showing the cursor & releasing it
         set_cursor_grab(false);
@@ -130,7 +152,7 @@ async fn logical_block(
 }
 const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
 //#[macroquad::main(window_configuration)]
-async fn main_v2() {
+async fn main_v1() {
     let mut game_state: GameState = GameState::new();
     let level_data: MapFile = MapFile::new(game_state.level);
     // the list containing all enemy
