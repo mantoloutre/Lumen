@@ -1,22 +1,51 @@
 mod enemy;
 mod game_state;
-mod hud;
-mod inventory;
 mod light;
 mod map;
 mod player;
 mod ray;
 mod renderer3d;
 mod rng;
+mod ui;
 
+use crate::enemy::EnemyType;
 use enemy::Enemy;
 use game_state::GameState;
 use macroquad::prelude::*;
 use map::{GameMap, MapFile};
 use player::Player;
 use player::camera::Camera;
+use ui::hud;
 
-use crate::enemy::EnemyType;
+async fn main_v2() {
+    let mut game_state: GameState = GameState::new();
+    let level_data: MapFile = MapFile::new(game_state.level);
+    // the list for all the enemies
+    let mut enemy_list: Vec<Enemy> = Vec::new();
+    game_state.initialize_game(game_state.level, &mut enemy_list);
+    let mut map: GameMap = GameMap::new(level_data);
+    let mut player: Player = Player::new(map.player_spawn, vec2(1.0, 0.0));
+    let mut camera: Camera = Camera::new();
+    let mut screen: Screen = Screen::MainMenu;
+    loop {
+        // clearing the background
+        clear_background(BLACK);
+        match screen {
+            Screen::MainMenu => {
+                // TODO handle main menu
+            }
+            Screen::Paused => {
+                // TODO handle paused menu
+            }
+            Screen::Playing3d => {
+                // TODO handle playing in 3d view
+            }
+            Screen::PlayingMinimap => {
+                // TODO handle playing in minimap view
+            }
+        }
+    }
+}
 
 const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
 #[macroquad::main(window_configuration)]
@@ -45,7 +74,7 @@ async fn main() {
             set_cursor_grab(false);
             // in case the cursor is invisible
             show_mouse(true);
-            game_state.draw_main_menu();
+            ui::main_menu::draw();
         } else {
             game_rendering(
                 &map,
@@ -60,7 +89,16 @@ async fn main() {
         next_frame().await;
     }
 }
-
+/// the enum containing the different screens
+/// that are going to be used.
+enum Screen {
+    MainMenu,
+    Playing3d,
+    PlayingMinimap,
+    Paused,
+    // Inventory, TODO
+    // Shop, TODO
+}
 /// pretty self-explanatory function :D
 ///
 /// ## what does it do:
