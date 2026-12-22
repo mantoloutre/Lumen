@@ -1,5 +1,5 @@
-Lurker:4
-Crawler:2
+Lurker:0
+Crawler:6
 Moth:0
 LightThief:0
 000000000000000000000000000000

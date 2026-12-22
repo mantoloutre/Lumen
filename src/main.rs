@@ -33,6 +33,9 @@ async fn main() {
         match screen {
             Screen::MainMenu => {
                 // TODO handle main menu
+                // unlock mouse and appear it
+                set_cursor_grab(false);
+                show_mouse(true);
                 match ui::main_menu::draw().await {
                     ui::UiActions::StartGame => {
                         screen = Screen::Playing3d;

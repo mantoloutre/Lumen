@@ -1,4 +1,4 @@
-use crate::ui::UiActions;
+use crate::ui::{UiActions, button};
 use macroquad::prelude::*;
 
 /// function to draw the main menu
@@ -27,12 +27,18 @@ pub(crate) async fn draw() -> UiActions {
         (screen_w - button_width) / 2.0,
         (screen_h - button_height) / 2.0,
     );
+    let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
+    // the color for the button ( if it's hovered )
+    let color = if button_conditions.0 { SKYBLUE } else { BLACK };
     // and then we draw it
-    draw_rectangle(pos.x, pos.y, button_width, button_height, BLACK);
+    draw_rectangle(pos.x, pos.y, button_width, button_height, color);
     // now we draw the text
     let text_x = pos.x + padding;
     let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 2.0;
     draw_text(text, text_x, text_y, font_size, RED);
+    if button_conditions.1 {
+        return UiActions::StartGame;
+    }
     if is_key_pressed(KeyCode::M) {
         UiActions::StartGame
     } else {
