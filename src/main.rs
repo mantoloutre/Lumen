@@ -75,12 +75,16 @@ async fn main() {
                     &game_state,
                 )
                 .await;
-                if is_key_pressed(KeyCode::Tab) {}
+                if is_key_pressed(KeyCode::Tab) {
+                    game_state.toggle_minimap();
+                }
+                rendering_block_minimap(&map, &player, &enemy_list).await;
             }
         }
         next_frame().await;
     }
 }
+/// function to render everything when in the minimap view
 async fn rendering_block_minimap(map: &GameMap, player: &Player, enemy_list: &[Enemy]) {
     // showing the cursor & releasing it
     set_cursor_grab(false);
@@ -92,35 +96,24 @@ async fn rendering_block_minimap(map: &GameMap, player: &Player, enemy_list: &[E
         enemy.draw(map);
     }
 }
+/// function to render everything needed to render in 3d view
 async fn rendering_block_3d(
     game_state: &mut GameState,
     map: &GameMap,
     player: &Player,
-    enemy_list: &mut Vec<Enemy>,
+    enemy_list: &mut [Enemy],
     camera: &Camera,
 ) {
     clear_background(GRAY);
-    if game_state.minimap_open {
-        // showing the cursor & releasing it
-        set_cursor_grab(false);
-        show_mouse(true);
-        map.draw_grid();
-        ray::ray_testing_v2(player, map);
-        player.draw(map);
-        for enemy in enemy_list {
-            enemy.draw(map);
-        }
-    } else {
-        // hiding the cursor & grabbing it
-        set_cursor_grab(true);
-        show_mouse(false);
-        // putting enemy pos in another vec
-        let enemy_pos_list: Vec<Vec2> = enemy_list.iter().map(|enemy| enemy.pos).collect();
-        renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy_pos_list);
-        hud::draw_aiming_square();
-        hud::draw_hit_markers(player.hit_marker_timer, player.touched_enemy);
-        hud::draw_player_health(player.hp);
-    }
+    // hiding the cursor & grabbing it
+    set_cursor_grab(true);
+    show_mouse(false);
+    // putting enemy pos in another vec
+    let enemy_pos_list: Vec<Vec2> = enemy_list.iter().map(|enemy| enemy.pos).collect();
+    renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy_pos_list);
+    hud::draw_aiming_square();
+    hud::draw_hit_markers(player.hit_marker_timer, player.touched_enemy);
+    hud::draw_player_health(player.hp);
 }
 /// function to update the logical side
 async fn logical_block(
