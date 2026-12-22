@@ -44,6 +44,18 @@ async fn main() {
             }
             Screen::Paused => {
                 // TODO handle paused menu
+                match ui::pause_screen::draw().await {
+                    // TODO finish this
+                    ui::UiActions::ResumeLevel => {
+                        screen = Screen::Playing3d;
+                    }
+                    ui::UiActions::QuitLevel => {
+                        screen = Screen::MainMenu;
+                    }
+                    _ => {
+                        // nothing happen here
+                    }
+                }
             }
             Screen::Playing3d => {
                 // TODO handle playing in 3d view
@@ -60,6 +72,12 @@ async fn main() {
                 .await;
                 if is_key_pressed(KeyCode::Tab) {
                     screen = Screen::PlayingMinimap;
+                }
+                if is_key_pressed(KeyCode::P) {
+                    screen = Screen::Paused;
+                }
+                if is_key_pressed(KeyCode::M) {
+                    screen = Screen::MainMenu;
                 }
                 rendering_block_3d(&mut game_state, &map, &player, &mut enemy_list, &camera).await;
             }
