@@ -44,6 +44,9 @@ async fn main() {
             }
             Screen::Paused => {
                 // TODO handle paused menu
+                // unlock mouse and appear it
+                set_cursor_grab(false);
+                show_mouse(true);
                 match ui::pause_screen::draw().await {
                     // TODO finish this
                     ui::UiActions::ResumeLevel => {

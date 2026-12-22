@@ -1,4 +1,4 @@
-use crate::ui::UiActions;
+use crate::ui::{UiActions, button};
 use macroquad::prelude::*;
 
 pub(crate) async fn draw() -> UiActions {
@@ -25,6 +25,9 @@ pub(crate) async fn draw() -> UiActions {
     let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 2.0;
     draw_text(text, text_x, text_y, font_size, RED);
     // TODO finish this unfinished function
+    if button(Rect::new(pos.x, pos.y, button_width, button_height)).1 {
+        return UiActions::ResumeLevel;
+    }
     if is_key_pressed(KeyCode::P) {
         UiActions::ResumeLevel
     } else {

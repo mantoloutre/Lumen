@@ -20,7 +20,17 @@ pub(crate) enum UiActions {
     /// overlay and go straight to 3d view
     CloseOverlay,
 }
-pub(crate) fn button(rect: Rect) -> bool {
+/// function to know if button is hovered & clicked
+///
+/// ## returns
+///
+/// (is_hovered, is_clicked)
+pub(crate) fn button(rect: Rect) -> (bool, bool) {
     let mouse = mouse_position();
-    let hovered = rect.contains(Vec2::from(mouse))
+    let hovered = rect.contains(Vec2::from(mouse));
+    // is it clicked or not
+    (
+        hovered,
+        hovered && is_mouse_button_pressed(MouseButton::Left),
+    )
 }
