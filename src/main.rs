@@ -48,6 +48,17 @@ async fn main() {
             Screen::Playing3d => {
                 // TODO handle playing in 3d view
                 let delta_time = get_frame_time();
+                // logical block
+                logical_block(
+                    delta_time,
+                    &mut player,
+                    &map,
+                    &mut enemy_list,
+                    &mut camera,
+                    &game_state,
+                )
+                .await;
+                rendering_block(&mut game_state, &map, &player, &mut enemy_list, &camera).await;
             }
             Screen::PlayingMinimap => {
                 // TODO handle playing in minimap view
@@ -56,7 +67,67 @@ async fn main() {
         next_frame().await
     }
 }
-
+async fn rendering_block(
+    game_state: &mut GameState,
+    map: &GameMap,
+    player: &Player,
+    enemy_list: &mut Vec<Enemy>,
+    camera: &Camera,
+) {
+    clear_background(GRAY);
+    if is_key_pressed(KeyCode::Tab) {
+        game_state.toggle_minimap();
+    }
+    if game_state.minimap_open {
+        // showing the cursor & releasing it
+        set_cursor_grab(false);
+        show_mouse(true);
+        map.draw_grid();
+        ray::ray_testing_v2(player, map);
+        player.draw(map);
+        for enemy in enemy_list {
+            enemy.draw(map);
+        }
+    } else {
+        // hiding the cursor & grabbing it
+        set_cursor_grab(true);
+        show_mouse(false);
+        // putting enemy pos in another vec
+        let enemy_pos_list: Vec<Vec2> = enemy_list.iter().map(|enemy| enemy.pos).collect();
+        renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy_pos_list);
+        hud::draw_aiming_square();
+        hud::draw_hit_markers(player.hit_marker_timer, player.touched_enemy);
+        hud::draw_player_health(player.hp);
+    }
+}
+/// function to update the logical side
+async fn logical_block(
+    delta_time: f32,
+    player: &mut Player,
+    map: &GameMap,
+    enemy_list: &mut Vec<Enemy>,
+    camera: &mut Camera,
+    game_state: &GameState,
+) {
+    //TODO
+    player.update(delta_time, map, game_state.minimap_open);
+    camera.follow(player);
+    player.handle_shooting(camera, map, enemy_list, delta_time);
+    // updating each enemy
+    for enemy in &mut *enemy_list {
+        let can_see_enemy = camera.get_enemy_onscreen(&enemy.pos).is_some()
+            && camera.no_wall_between(&enemy.pos, map);
+        // update position and state of enemy
+        enemy.update(delta_time, player, map, &can_see_enemy);
+        // see if the enemy can maybe damage the player
+        enemy.try_damage_player(player, delta_time);
+    }
+    // making sure enemies aren't overlapping
+    separate_enemies(enemy_list);
+    // cleaning the list of dead enemies
+    enemy_list.retain(|e| !e.is_dead());
+    // seeing if its game over
+}
 const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
 //#[macroquad::main(window_configuration)]
 async fn main_v2() {
@@ -79,12 +150,13 @@ async fn main_v2() {
             &mut map,
         )
         .await;
+
         if game_state.main_menu_open() {
             //in case the cursor is grabbed
             set_cursor_grab(false);
             // in case the cursor is invisible
             show_mouse(true);
-            ui::main_menu::draw();
+            ui::main_menu::draw().await;
         } else {
             game_rendering(
                 &map,
@@ -130,9 +202,9 @@ async fn stuff_before_main_game_loop(
         game_state.player_dead = true;
     }
     // m to open or close the menu
-    if is_key_pressed(KeyCode::M) {
-        game_state.open_or_close_main_menu();
-    }
+    //if is_key_pressed(KeyCode::M) {
+    //  game_state.open_or_close_main_menu();
+    //}
     if is_key_pressed(KeyCode::L) {
         game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
     }
@@ -188,7 +260,7 @@ async fn game_rendering(
     }
     //updating screen
     {
-        clear_background(Color::from(GRAY));
+        clear_background(GRAY);
         if is_key_pressed(KeyCode::Tab) {
             game_state.toggle_minimap();
         }
