@@ -226,7 +226,7 @@ async fn logical_block(
         enemy.try_damage_player(player, delta_time);
     }
     // making sure enemies aren't overlapping
-    separate_enemies(enemy_list);
+    separate_enemies(enemy_list, map);
     // cleaning the list of dead enemies
     enemy_list.retain(|e| !e.is_dead());
     // seeing if its game over
@@ -300,13 +300,36 @@ async fn stuff_before_main_game_loop(
     UiActions::None
 }
 /// function to separate the enemies in case they are overlapping
-fn separate_enemies(enemy_list: &mut [Enemy]) {
+fn separate_enemies(enemy_list: &mut [Enemy], map: &GameMap) {
     for i in 0..enemy_list.len() {
         for j in (i + 1)..enemy_list.len() {
             // useful variables
             let pos_a = enemy_list[i].pos;
             let pos_b = enemy_list[j].pos;
+            let min_distance = enemy_list[i].radius() + enemy_list[j].radius();
 
+            // now the difference
+            let diff = pos_a - pos_b;
+            let current_dist = diff.length();
+            if current_dist >= min_distance {
+                // if they are enough far appart, no need to do anything
+                continue;
+            }
+
+            // each only go half the overlap
+            let half_overlap = (min_distance - current_dist) / 2.0;
+            // in case they are on same position
+            let push_direction = if current_dist < 0.000001 {
+                vec2(1.0, 0.0)
+            } else {
+                diff / current_dist
+            };
+            let push_amount = push_direction * half_overlap;
+
+            // now we try to push for both enemies
+            enemy_list[i].try_push(push_amount, map);
+            enemy_list[j].try_push(push_amount, map);
+        }
     }
 }
 
