@@ -9,6 +9,7 @@ pub(crate) enum UiActions {
     StartGame,
     ResumeLevel,
     PauseLevel,
+    QuitLevel,
     ResetLevel,
     NextLevel,
     PrecedentLevel,

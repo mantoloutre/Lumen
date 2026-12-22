@@ -1,7 +1,8 @@
+use crate::ui::UiActions;
 use macroquad::prelude::*;
 
 /// function to draw the main menu
-pub(crate) fn draw() {
+pub(crate) async fn draw() -> UiActions {
     let screen_w = screen_width();
     let screen_h = screen_height();
     // the background
@@ -30,4 +31,9 @@ pub(crate) fn draw() {
     let text_x = pos.x + padding;
     let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 2.0;
     draw_text(text, text_x, text_y, font_size, RED);
+    if is_key_pressed(KeyCode::M) {
+        UiActions::StartGame
+    } else {
+        UiActions::None
+    }
 }

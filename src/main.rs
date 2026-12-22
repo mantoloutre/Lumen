@@ -16,8 +16,8 @@ use map::{GameMap, MapFile};
 use player::Player;
 use player::camera::Camera;
 use ui::hud;
-
-async fn main_v2() {
+#[macroquad::main(window_configuration)]
+async fn main() {
     let mut game_state: GameState = GameState::new();
     let level_data: MapFile = MapFile::new(game_state.level);
     // the list for all the enemies
@@ -33,23 +33,33 @@ async fn main_v2() {
         match screen {
             Screen::MainMenu => {
                 // TODO handle main menu
+                match ui::main_menu::draw().await {
+                    ui::UiActions::StartGame => {
+                        screen = Screen::Playing3d;
+                        // TODO reset or sum
+                    }
+                    _ => { // nothing happen here
+                    }
+                }
             }
             Screen::Paused => {
                 // TODO handle paused menu
             }
             Screen::Playing3d => {
                 // TODO handle playing in 3d view
+                let delta_time = get_frame_time();
             }
             Screen::PlayingMinimap => {
                 // TODO handle playing in minimap view
             }
         }
+        next_frame().await
     }
 }
 
 const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
-#[macroquad::main(window_configuration)]
-async fn main() {
+//#[macroquad::main(window_configuration)]
+async fn main_v2() {
     let mut game_state: GameState = GameState::new();
     let level_data: MapFile = MapFile::new(game_state.level);
     // the list containing all enemy
