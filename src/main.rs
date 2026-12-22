@@ -39,7 +39,7 @@ async fn main() {
                 set_cursor_grab(false);
                 show_mouse(true);
                 match ui::main_menu::draw().await {
-                    ui::UiActions::StartGame => {
+                    UiActions::StartGame => {
                         screen = Screen::Playing3d;
                         // TODO reset or sum
                     }
@@ -54,10 +54,10 @@ async fn main() {
                 show_mouse(true);
                 match ui::pause_screen::draw().await {
                     // TODO finish this
-                    ui::UiActions::ResumeLevel => {
+                    UiActions::ResumeLevel => {
                         screen = Screen::Playing3d;
                     }
-                    ui::UiActions::QuitLevel => {
+                    UiActions::QuitLevel => {
                         screen = Screen::MainMenu;
                     }
                     _ => {
@@ -76,7 +76,7 @@ async fn main() {
                 )
                 .await
                 {
-                    ui::UiActions::None => {
+                    UiActions::None => {
                         let delta_time = get_frame_time();
                         // logical block
                         logical_block(
@@ -100,13 +100,18 @@ async fn main() {
                         // if the player died in this part
                         if player.hp == 0 {
                             screen = Screen::Death;
-                            // TODO maybe do this elsewhere?
-                            player.hp = player.max_hp;
                         }
                     }
                     // if we open the minimap
-                    ui::UiActions::ToggleMinimap => {
+                    UiActions::ToggleMinimap => {
                         screen = Screen::PlayingMinimap;
+                    }
+                    // if we decide to pause the level
+                    UiActions::PauseLevel => {
+                        screen = Screen::Paused;
+                    }
+                    _ => {
+                        // nothing happens here
                     }
                 }
             }
@@ -121,7 +126,7 @@ async fn main() {
                 )
                 .await
                 {
-                    ui::UiActions::None => {
+                    UiActions::None => {
                         let delta_time = get_frame_time();
                         logical_block(
                             delta_time,
@@ -133,10 +138,17 @@ async fn main() {
                         )
                         .await;
                         rendering_block_minimap(&map, &player, &enemy_list).await;
+                        // if the player died here
+                        if player.hp == 0 {
+                            screen = Screen::Death
+                        }
                     }
                     // if we close the minimap
-                    ui::UiActions::ToggleMinimap => {
+                    UiActions::ToggleMinimap => {
                         screen = Screen::Playing3d;
+                    }
+                    UiActions::PauseLevel => {
+                        screen = Screen::Paused;
                     }
                     _ => {
                         // nothing happens here
@@ -148,7 +160,7 @@ async fn main() {
                 set_cursor_grab(false);
                 show_mouse(true);
                 match ui::death_screen::render_death_screen(&mut game_state) {
-                    ui::UiActions::QuitLevel => {
+                    UiActions::QuitLevel => {
                         screen = Screen::MainMenu;
                     }
                     _ => {
@@ -240,6 +252,13 @@ enum Screen {
 /// - change the level, if applicable ( only if "b" or "n" is pressed )
 ///     - b will make level go down ( by 1 ) ( min 0 )
 ///     - n will make level go up ( by 1 ) ( fallback if level doesn't exist )
+///
+/// ## can return
+///
+/// - PauseLevel
+/// - QuitLevel
+/// - ToggleMinimap
+/// - None
 async fn stuff_before_main_game_loop(
     game_state: &mut GameState,
     enemy_list: &mut Vec<Enemy>,
@@ -338,6 +357,7 @@ fn separate_enemies(enemy_list: &mut [Enemy]) {
         }
     }
 }
+
 /// function for the configuration of the window
 fn window_configuration() -> Conf {
     Conf {

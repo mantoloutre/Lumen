@@ -89,7 +89,7 @@ impl Enemy {
                 attack_cooldown: 1.0,
                 attack_range: 1.0,
                 radius: 0.4,
-                speed: 4.5,
+                speed: 3.5,
                 color: Color::from_rgba(180, 40, 40, 255), // darkish red
             },
             EnemyType::Moth => EnemyStats {
@@ -264,5 +264,22 @@ impl Enemy {
             self.stats.radius * s,
             self.stats.color,
         );
+    }
+    /// function to try and push the enemy
+    ///
+    /// take into account if the enemy is a lurker and is frozen.
+    pub(crate) fn try_push(&mut self, delta: Vec2, map: &GameMap) -> bool {
+        // if the enemy is a lurker and it's frozen
+        if matches!(self.kind, EnemyType::Lurker { .. }) && self.is_frozen() {
+            return false;
+        }
+        let new_pos = self.pos + delta;
+        // if there is a wall at the pos ( of if the enemy would clip in the wall )
+        if map.is_wall_at(new_pos.x + self.radius(), new_pos.y + self.radius()) {
+            return false;
+        }
+        // if everything is good
+        self.pos = new_pos;
+        true
     }
 }
