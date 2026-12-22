@@ -30,7 +30,6 @@ impl GameState {
         enemy_list.clear();
         // close minimap, open main menu, set player alive
         self.player_dead = false;
-        self.minimap_open = false;
         // initialize the game
         self.initialize_game(self.level, enemy_list);
 

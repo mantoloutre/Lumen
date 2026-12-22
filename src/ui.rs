@@ -1,10 +1,12 @@
 use macroquad::prelude::*;
 
-mod death_screen;
+pub(crate) mod death_screen;
 pub(crate) mod hud;
-mod inventory;
+pub(crate) mod inventory;
 pub(crate) mod main_menu;
 pub(crate) mod pause_screen;
+mod playing;
+
 /// actions for the ui
 pub(crate) enum UiActions {
     None,

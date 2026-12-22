@@ -9,6 +9,7 @@ mod rng;
 mod ui;
 
 use crate::enemy::EnemyType;
+use crate::ui::UiActions;
 use enemy::Enemy;
 use game_state::GameState;
 use macroquad::prelude::*;
@@ -16,6 +17,7 @@ use map::{GameMap, MapFile};
 use player::Player;
 use player::camera::Camera;
 use ui::hud;
+
 #[macroquad::main(window_configuration)]
 async fn main() {
     let mut game_state: GameState = GameState::new();
@@ -66,6 +68,15 @@ async fn main() {
             Screen::Playing3d => {
                 // TODO handle playing in 3d view
                 let delta_time = get_frame_time();
+                // TODO decompose the stuff_before_main_game_loop function
+                stuff_before_main_game_loop(
+                    &mut game_state,
+                    &mut enemy_list,
+                    &mut player,
+                    &mut camera,
+                    &mut map,
+                )
+                .await;
                 // logical block
                 logical_block(
                     delta_time,
@@ -76,16 +87,17 @@ async fn main() {
                     &game_state,
                 )
                 .await;
+                rendering_block_3d(&mut game_state, &map, &player, &mut enemy_list, &camera).await;
+                // handling the keys
+
                 if is_key_pressed(KeyCode::Tab) {
                     screen = Screen::PlayingMinimap;
                 }
-                if is_key_pressed(KeyCode::P) {
-                    screen = Screen::Paused;
+                if player.hp == 0 {
+                    screen = Screen::Death;
+                    // TODO maybe do this elsewhere?
+                    player.hp = player.max_hp;
                 }
-                if is_key_pressed(KeyCode::M) {
-                    screen = Screen::MainMenu;
-                }
-                rendering_block_3d(&mut game_state, &map, &player, &mut enemy_list, &camera).await;
             }
             Screen::PlayingMinimap => {
                 // TODO handle playing in minimap view
@@ -103,6 +115,19 @@ async fn main() {
                     screen = Screen::Playing3d
                 }
                 rendering_block_minimap(&map, &player, &enemy_list).await;
+            }
+            Screen::Death => {
+                // TODO handle the death screen
+                set_cursor_grab(false);
+                show_mouse(true);
+                match ui::death_screen::render_death_screen(&mut game_state) {
+                    ui::UiActions::QuitLevel => {
+                        screen = Screen::MainMenu;
+                    }
+                    _ => {
+                        // nothing happens here
+                    }
+                }
             }
         }
         next_frame().await;
@@ -174,6 +199,7 @@ enum Screen {
     Playing3d,
     PlayingMinimap,
     Paused,
+    Death,
     // Inventory, TODO
     // Shop, TODO
 }
@@ -181,6 +207,7 @@ enum Screen {
 ///
 /// ## what does it do:
 ///
+/// - seeing if the enemy is dead
 /// - open or close the main menu, if applicable ( only if "m" key is pressed )
 /// - reset the game, if applicable ( only if "l" key is pressed )
 /// - change the level, if applicable ( only if "b" or "n" is pressed )
@@ -192,17 +219,17 @@ async fn stuff_before_main_game_loop(
     player: &mut Player,
     camera: &mut Camera,
     map: &mut GameMap,
-) {
-    // is the player dead
-    if player.hp == 0 {
-        game_state.player_dead = true;
-    }
-    // m to open or close the menu
-    //if is_key_pressed(KeyCode::M) {
-    //  game_state.open_or_close_main_menu();
-    //}
+) -> UiActions {
     if is_key_pressed(KeyCode::L) {
         game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
+        return UiActions::ResetLevel;
+    }
+    //
+    if is_key_pressed(KeyCode::P) {
+        return UiActions::CloseOverlay;
+    }
+    if is_key_pressed(KeyCode::M) {
+        return UiActions::QuitLevel;
     }
     // seeing if any map change
     // variable to know if we add or sub the level
@@ -222,6 +249,7 @@ async fn stuff_before_main_game_loop(
         *map = GameMap::new(map_file);
         game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
     }
+    UiActions::None
 }
 /// function to separate the enemies in case they are overlapping
 fn separate_enemies(enemy_list: &mut [Enemy]) {
