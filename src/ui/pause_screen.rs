@@ -19,7 +19,12 @@ pub(crate) async fn draw() -> UiActions {
         (screen_w - button_width) / 2.0,
         (screen_h - button_height) / 2.0,
     );
-    draw_rectangle(pos.x, pos.y, button_width, button_height, BLACK);
+    let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
+    if button_conditions.0 {
+        draw_rectangle(pos.x, pos.y, button_width, button_height, SKYBLUE);
+    } else {
+        draw_rectangle(pos.x, pos.y, button_width, button_height, BLACK);
+    }
     // now we draw the text
     let text_x = pos.x + padding;
     let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 2.0;
