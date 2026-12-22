@@ -5,7 +5,6 @@ pub(crate) mod hud;
 pub(crate) mod inventory;
 pub(crate) mod main_menu;
 pub(crate) mod pause_screen;
-mod playing;
 
 /// actions for the ui
 pub(crate) enum UiActions {
@@ -17,6 +16,7 @@ pub(crate) enum UiActions {
     ResetLevel,
     NextLevel,
     PrecedentLevel,
+    ToggleMinimap,
     // OpenInventory, TODO
     /// this one is to close the current
     /// overlay and go straight to 3d view
