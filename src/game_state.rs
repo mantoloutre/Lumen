@@ -6,7 +6,6 @@ use macroquad::prelude::*;
 
 pub(crate) struct GameState {
     pub(crate) minimap_open: bool,
-    pub(crate) main_menu_open: bool,
     pub(crate) player_dead: bool,
     pub(crate) level: usize,
 }
@@ -15,7 +14,6 @@ impl GameState {
     pub(crate) fn new() -> Self {
         GameState {
             minimap_open: false,
-            main_menu_open: true,
             player_dead: false,
             level: 1,
         }
@@ -33,7 +31,6 @@ impl GameState {
         // close minimap, open main menu, set player alive
         self.player_dead = false;
         self.minimap_open = false;
-        self.main_menu_open = true;
         // initialize the game
         self.initialize_game(self.level, enemy_list);
 
@@ -92,18 +89,9 @@ impl GameState {
             }
         }
     }
-    /// opening or closing the menu depending on
-    /// if it's already open or not
-    pub(crate) fn open_or_close_main_menu(&mut self) {
-        self.main_menu_open = !self.main_menu_open
-    }
     /// opening or closing the minimap depending on
     /// if it's already open or not
     pub(crate) fn toggle_minimap(&mut self) {
         self.minimap_open = !self.minimap_open;
-    }
-    /// function to know if the main menu is open or not
-    pub(crate) fn main_menu_open(&self) -> bool {
-        self.main_menu_open
     }
 }

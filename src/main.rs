@@ -59,7 +59,7 @@ async fn main() {
                 )
                 .await;
                 if is_key_pressed(KeyCode::Tab) {
-                    game_state.toggle_minimap();
+                    screen = Screen::PlayingMinimap;
                 }
                 rendering_block_3d(&mut game_state, &map, &player, &mut enemy_list, &camera).await;
             }
@@ -76,7 +76,7 @@ async fn main() {
                 )
                 .await;
                 if is_key_pressed(KeyCode::Tab) {
-                    game_state.toggle_minimap();
+                    screen = Screen::Playing3d
                 }
                 rendering_block_minimap(&map, &player, &enemy_list).await;
             }
@@ -143,49 +143,6 @@ async fn logical_block(
     enemy_list.retain(|e| !e.is_dead());
     // seeing if its game over
 }
-const PLAYER_STARTING_LOOKING_DIRECTION: Vec2 = Vec2::new(1.0, 0.0);
-//#[macroquad::main(window_configuration)]
-async fn main_v1() {
-    let mut game_state: GameState = GameState::new();
-    let level_data: MapFile = MapFile::new(game_state.level);
-    // the list containing all enemy
-    let mut enemy_list: Vec<Enemy> = Vec::new();
-    game_state.initialize_game(1, &mut enemy_list);
-    let mut map: GameMap = GameMap::new(level_data);
-    let mut player: Player = Player::new(map.player_spawn, PLAYER_STARTING_LOOKING_DIRECTION);
-    let mut camera: Camera = Camera::new();
-    loop {
-        let delta_time = get_frame_time();
-        // handles the key down before the main loop ( as the function name says )
-        stuff_before_main_game_loop(
-            &mut game_state,
-            &mut enemy_list,
-            &mut player,
-            &mut camera,
-            &mut map,
-        )
-        .await;
-
-        if game_state.main_menu_open() {
-            //in case the cursor is grabbed
-            set_cursor_grab(false);
-            // in case the cursor is invisible
-            show_mouse(true);
-            ui::main_menu::draw().await;
-        } else {
-            game_rendering(
-                &map,
-                &mut player,
-                &mut enemy_list,
-                &mut camera,
-                delta_time,
-                &mut game_state,
-            )
-            .await;
-        }
-        next_frame().await;
-    }
-}
 /// the enum containing the different screens
 /// that are going to be used.
 enum Screen {
@@ -240,66 +197,6 @@ async fn stuff_before_main_game_loop(
         let map_file = MapFile::new(game_state.level);
         *map = GameMap::new(map_file);
         game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
-    }
-}
-/// function that does the most of the game logic & rendering.
-///
-/// It updates all data, then will update the rendering
-async fn game_rendering(
-    map: &GameMap,
-    player: &mut Player,
-    enemy_list: &mut Vec<Enemy>,
-    camera: &mut Camera,
-    delta_time: f32,
-    game_state: &mut GameState,
-) {
-    //updating data
-    {
-        player.update(delta_time, map, game_state.minimap_open);
-        camera.follow(player);
-        player.handle_shooting(camera, map, enemy_list, delta_time);
-        // updating each enemy
-        for enemy in &mut *enemy_list {
-            let can_see_enemy = camera.get_enemy_onscreen(&enemy.pos).is_some()
-                && camera.no_wall_between(&enemy.pos, map);
-            // update position and state of enemy
-            enemy.update(delta_time, player, map, &can_see_enemy);
-            // see if the enemy can maybe damage the player
-            enemy.try_damage_player(player, delta_time);
-        }
-        // making sure enemies aren't overlapping
-        separate_enemies(enemy_list);
-        // cleaning the list of dead enemies
-        enemy_list.retain(|e| !e.is_dead());
-        // seeing if its game over
-    }
-    //updating screen
-    {
-        clear_background(GRAY);
-        if is_key_pressed(KeyCode::Tab) {
-            game_state.toggle_minimap();
-        }
-        if game_state.minimap_open {
-            // showing the cursor & releasing it
-            set_cursor_grab(false);
-            show_mouse(true);
-            map.draw_grid();
-            ray::ray_testing_v2(player, map);
-            player.draw(map);
-            for enemy in enemy_list {
-                enemy.draw(map);
-            }
-        } else {
-            // hiding the cursor & grabbing it
-            set_cursor_grab(true);
-            show_mouse(false);
-            // putting enemy pos in another vec
-            let enemy_pos_list: Vec<Vec2> = enemy_list.iter().map(|enemy| enemy.pos).collect();
-            renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy_pos_list);
-            hud::draw_aiming_square();
-            hud::draw_hit_markers(player.hit_marker_timer, player.touched_enemy);
-            hud::draw_player_health(player.hp);
-        }
     }
 }
 /// function to separate the enemies in case they are overlapping

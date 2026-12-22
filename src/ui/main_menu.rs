@@ -2,6 +2,8 @@ use crate::ui::UiActions;
 use macroquad::prelude::*;
 
 /// function to draw the main menu
+///
+/// TODO make click on "button" possible
 pub(crate) async fn draw() -> UiActions {
     let screen_w = screen_width();
     let screen_h = screen_height();
