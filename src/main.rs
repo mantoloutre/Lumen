@@ -150,16 +150,11 @@ async fn main() {
                     UiActions::ToggleMinimap => {
                         screen = Screen::Playing3d;
                     }
-                    UiActions::PauseLevel => {
-                        screen = Screen::Paused;
-                    }
-                    UiActions::QuitLevel => {
-                        screen = Screen::MainMenu;
-                    }
                     _ => {
                         // nothing happens here
                     }
                 }
+                stuff_after_main_game_loop(&mut screen)
             }
             Screen::Death => {
                 // TODO handle the death screen
@@ -245,7 +240,6 @@ async fn logical_block(
     separate_enemies(enemy_list, map);
     // cleaning the list of dead enemies
     enemy_list.retain(|e| !e.is_dead());
-    // seeing if its game over
 }
 /// the enum containing the different screens
 /// that are going to be used.
@@ -255,8 +249,36 @@ enum Screen {
     PlayingMinimap,
     Paused,
     Death,
+    Win,
     // Inventory, TODO
     // Shop, TODO
+}
+/// function to handle stuff for both the playing3d and playingMinimap screen
+///
+/// ## handles
+///
+/// - QuitLevel
+/// - LevelWin
+/// - PauseLevel
+async fn stuff_after_main_game_loop(
+    screen: &mut Screen,
+    ui_actions: UiActions,
+    enemy_list: &[Enemy],
+) {
+    match ui_actions {
+        UiActions::QuitLevel => {
+            *screen = Screen::MainMenu;
+        }
+        UiActions::LevelWin => {
+            *screen = Screen::Win;
+        }
+        UiActions::PauseLevel => {
+            *screen = Screen::Paused;
+        }
+        _ => {
+            // nothing happen here
+        }
+    }
 }
 /// pretty self-explanatory function :D
 ///
