@@ -72,12 +72,15 @@ impl Enemy {
         player: &Player,
         map: &GameMap,
         can_see_enemy: &bool,
+        paths: &[Vec<u32>],
     ) {
         match self.kind {
-            EnemyType::Lurker { .. } => self.update_lurker(delta_time, player, map, can_see_enemy),
-            EnemyType::Crawler => self.update_crawler(delta_time, player, map),
-            EnemyType::Moth { .. } => self.update_moth(delta_time, player, map),
-            EnemyType::LightThief { .. } => self.update_light_thief(delta_time, player, map),
+            EnemyType::Lurker { .. } => {
+                self.update_lurker(delta_time, player, map, can_see_enemy, paths)
+            }
+            EnemyType::Crawler => self.update_crawler(delta_time, player, map, paths),
+            EnemyType::Moth { .. } => self.update_moth(delta_time, player, map, paths),
+            EnemyType::LightThief { .. } => self.update_light_thief(delta_time, player, map, paths),
         }
     }
     /// get the stats of the enemy depending on it's type
@@ -128,8 +131,14 @@ impl Enemy {
         self.stats.radius
     }
     /// function to update the position of the enemy when it's all good
-    pub(super) fn update_position(&mut self, delta_time: f32, map: &GameMap, player: &Player) {
-        self.follow_player(map, player.pos);
+    pub(super) fn update_position(
+        &mut self,
+        delta_time: f32,
+        map: &GameMap,
+        player: &Player,
+        paths: &[Vec<u32>],
+    ) {
+        self.follow_player(map, player.pos, paths);
         self.pos += self.dir * self.stats.speed * delta_time;
     }
     /// the function checks if the cooldown is 0, then will check if the player is in the range
@@ -209,10 +218,10 @@ impl Enemy {
         }
     }
     /// function to use the pathfinder to get to the player
-    fn follow_player(&mut self, map: &GameMap, player_pos: Vec2) {
+    fn follow_player(&mut self, map: &GameMap, player_pos: Vec2, paths: &[Vec<u32>]) {
         // the enemy tile
         let enemy_tile = GameMap::get_tile_with_pos(self.pos);
-        let paths = map.path_finder(player_pos);
+        //let paths = map.path_finder(player_pos);
         // now we need to find the best path ( getting ready )
         let mut best = enemy_tile;
         let mut best_distance = paths[enemy_tile.y as usize][enemy_tile.x as usize];

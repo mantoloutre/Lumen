@@ -10,6 +10,7 @@ impl Enemy {
         player: &Player,
         map: &GameMap,
         can_see_enemy: &bool,
+        paths: &[Vec<u32>],
     ) {
         // distance from player to enemy
         let dist_vec = self.pos - player.pos;
@@ -19,7 +20,7 @@ impl Enemy {
             self.freeze();
         } else {
             // if it's all good then we move
-            self.update_position(delta_time, map, player);
+            self.update_position(delta_time, map, player, paths);
         }
     }
     /// function to know if the lurker is frozen or not
