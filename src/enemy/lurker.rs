@@ -19,7 +19,8 @@ impl Enemy {
         if (dist_vec.length_squared() < player.lamp_radius.powi(2)) && *can_see_enemy {
             self.freeze();
         } else {
-            // if it's all good then we move
+            // if it's all good then we move ( and unfreeze )
+            self.unfreeze();
             self.update_position(delta_time, map, player, paths);
         }
     }
@@ -31,13 +32,21 @@ impl Enemy {
             _ => false,
         }
     }
-    /// function to set the freeze tag in the lurker
+    /// function to set the freeze tag to true in the lurker
     fn freeze(&mut self) {
         // we will try to match and if it works we run it
         // &mut self.kind gives a mutable ref to the variant so now frozen is a mut bool reference
         if let EnemyType::Lurker { frozen } = &mut self.kind {
             // so we deference to assign
             *frozen = true;
+        }
+    }
+    /// function to set the freeze tag to false in the lurker
+    ///
+    /// for the inline comments, see the function named "freeze" in lurker.rs
+    fn unfreeze(&mut self) {
+        if let EnemyType::Lurker { frozen } = &mut self.kind {
+            *frozen = false;
         }
     }
 }

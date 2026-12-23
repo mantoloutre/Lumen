@@ -79,8 +79,8 @@ impl Enemy {
                 self.update_lurker(delta_time, player, map, can_see_enemy, paths)
             }
             EnemyType::Crawler => self.update_crawler(delta_time, player, map, paths),
-            EnemyType::Moth { .. } => self.update_moth(delta_time, player, map, paths),
-            EnemyType::LightThief { .. } => self.update_light_thief(delta_time, player, map, paths),
+            EnemyType::Moth => self.update_moth(delta_time, player, map, paths),
+            EnemyType::LightThief => self.update_light_thief(delta_time, player, map, paths),
         }
     }
     /// get the stats of the enemy depending on it's type

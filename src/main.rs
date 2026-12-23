@@ -218,15 +218,24 @@ async fn logical_block(
     camera: &mut Camera,
     game_state: &GameState,
 ) {
-    //TODO
     player.update(delta_time, map, game_state.minimap_open);
     camera.follow(player);
     player.handle_shooting(camera, map, enemy_list, delta_time);
-    let paths = map.path_finder(player.pos);
+    // the list of frozen lurker position
+    let mut frozen_lurkers: Vec<Vec2> = vec![];
+    // adding the frozen lurker tile position
+    for enemy in &*enemy_list {
+        if matches!(enemy.kind, EnemyType::Lurker { .. }) && enemy.is_frozen() {
+            frozen_lurkers.push(GameMap::get_tile_with_pos(enemy.pos))
+        }
+    }
+    let paths = map.path_finder(player.pos, &frozen_lurkers);
     // updating each enemy
     for enemy in &mut *enemy_list {
+        // can we see the enemy ( for the lurker )
         let can_see_enemy = camera.get_enemy_onscreen(&enemy.pos).is_some()
             && camera.no_wall_between(&enemy.pos, map);
+
         // update position and state of enemy
         enemy.update(delta_time, player, map, &can_see_enemy, &paths);
         // see if the enemy can maybe damage the player

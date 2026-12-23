@@ -265,7 +265,7 @@ impl GameMap {
     ///
     /// doesn't need to give this function a tile position, it can be any position
     /// ( so simply give the player position )
-    pub(crate) fn path_finder(&self, player_pos: Vec2) -> Vec<Vec<u32>> {
+    pub(crate) fn path_finder(&self, player_pos: Vec2, frozen_lurkers: &[Vec2]) -> Vec<Vec<u32>> {
         const INFINITE: u32 = 999999;
         let mut queue: VecDeque<Vec2> = VecDeque::new();
         //distance from the player
@@ -286,7 +286,7 @@ impl GameMap {
             ];
             // checking top, down, right and left.
             for (pos, tile_type) in around {
-                if tile_type != GameMap::WALL {
+                if tile_type != GameMap::WALL && !is_frozen_lurker_at_pos(&pos, frozen_lurkers) {
                     let line = pos.y as usize;
                     let column = pos.x as usize;
                     if self.is_inbound(pos) && distance[line][column] == INFINITE {
@@ -300,6 +300,15 @@ impl GameMap {
         // we return the distance
         distance
     }
+}
+/// private function to know if a lurker is at the position ( for the pathfinder )
+fn is_frozen_lurker_at_pos(tile_pos: &Vec2, lurkers_frozen: &[Vec2]) -> bool {
+    for pos in lurkers_frozen {
+        if tile_pos == pos {
+            return true;
+        }
+    }
+    false
 }
 /// function that reads a file and result a MapFile
 fn read_data_from_text(file_path: &str) -> io::Result<MapFile> {
