@@ -75,7 +75,7 @@ impl Enemy {
     ) {
         match self.kind {
             EnemyType::Lurker { .. } => self.update_lurker(delta_time, player, map, can_see_enemy),
-            EnemyType::Crawler { .. } => self.update_crawler(delta_time, player, map),
+            EnemyType::Crawler => self.update_crawler(delta_time, player, map),
             EnemyType::Moth { .. } => self.update_moth(delta_time, player, map),
             EnemyType::LightThief { .. } => self.update_light_thief(delta_time, player, map),
         }

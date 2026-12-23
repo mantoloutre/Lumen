@@ -332,6 +332,23 @@ fn separate_enemies(enemy_list: &mut [Enemy], map: &GameMap) {
         }
     }
 }
+fn separate_enemy_v2(enemy_list: &mut [Enemy], map: &GameMap) {
+    for i in 0..enemy_list.len() {
+        for j in (i + 1)..enemy_list.len() {
+            let pos_a = enemy_list[i].pos;
+            let pos_b = enemy_list[j].pos;
+            let min_dist = enemy_list[i].radius() + enemy_list[j].radius();
+
+            // now we calculate the difference
+            let diff = pos_a - pos_b;
+            let current_dist = diff.length();
+            if current_dist >= min_dist {
+                // if they are enough far appart, we don't do anything
+                continue;
+            }
+        }
+    }
+}
 
 /// function for the configuration of the window
 fn window_configuration() -> Conf {
