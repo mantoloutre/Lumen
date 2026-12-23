@@ -97,7 +97,7 @@ impl Player {
         &mut self,
         camera: &Camera,
         map: &GameMap,
-        enemy_list: &mut Vec<Enemy>,
+        enemy_list: &mut [Enemy],
         delta_time: f32,
     ) {
         // if the marker duration is over ( 0.0 ), we set the touched_enemy back to false

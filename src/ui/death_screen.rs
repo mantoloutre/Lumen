@@ -47,9 +47,9 @@ pub(crate) fn render_death_screen(game_state: &mut GameState) -> UiActions {
         // now we draw it
         let color = if button_conditions.0 { SKYBLUE } else { BLACK };
         let text_x = pos.x + padding;
-        let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 2.0;
+        let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 1.5;
         draw_rectangle(pos.x, pos.y, button_width, button_height, color);
-        draw_text(text, text_y, text_y, font_size, RED);
+        draw_text(text, text_x, text_y, font_size, RED);
         if button_conditions.1 {
             // TODO make a death action idk?
             UiActions::QuitLevel
