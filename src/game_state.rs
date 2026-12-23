@@ -31,7 +31,7 @@ impl GameState {
         // close minimap, open main menu, set player alive
         self.player_dead = false;
         // initialize the game
-        self.initialize_game(self.level, enemy_list);
+        self.initialize_game(enemy_list);
 
         // reset player stats
         player.pos = player_pos;
@@ -45,8 +45,8 @@ impl GameState {
     /// function to initialize the game
     ///
     /// It's main purpose it to initialize the ennemies
-    pub(crate) fn initialize_game(&mut self, level: usize, enemy_list: &mut Vec<Enemy>) {
-        let level_data = MapFile::new(level);
+    pub(crate) fn initialize_game(&mut self, enemy_list: &mut Vec<Enemy>) {
+        let level_data = MapFile::new(self.level);
         {
             // random ahh number :D TODO make this more random? ( without a seed )
             let mut rng = rng::Rng::new(8592837572);

@@ -1,6 +1,14 @@
 use crate::ui::{UiActions, button};
 use macroquad::prelude::*;
-
+/// function to draw the level win screen
+///
+/// ## can return
+///
+/// - QuitLevel
+/// - NextLevel
+/// - None
+///
+/// TODO replace the buttons correctly
 pub(crate) fn draw() -> UiActions {
     // useful variables
     let screen_w = screen_width();
@@ -9,21 +17,8 @@ pub(crate) fn draw() -> UiActions {
 
     // the background
     clear_background(DARKGRAY);
-
-    // the text & font size
-    let text_quit = "Extract";
-    let text_next = "Continue";
     let font_size = 24.0;
     let padding = 20.0;
-
-    // the dimensions of each
-    let button_quit_dimensions = measure_text(text_quit, None, font_size as u16, 1.0);
-    let button_next_dimensions = measure_text(text_next, None, font_size as u16, 1.0);
-    // width and height of each button
-    // the button background
-    let button_quit_pos = vec2(screen_left_w / 2.0, screen_h / 2.0);
-    let button_next_pos = vec2(screen_w / 1.5, screen_h / 2.0);
-    draw_rectangle(button_quit_pos.x, button_quit_pos.y, 20.0, 20.0, RED);
     // the extract button
     {
         let text = "Extract";

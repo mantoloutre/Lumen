@@ -24,7 +24,7 @@ async fn main() {
     let level_data: MapFile = MapFile::new(game_state.level);
     // the list for all the enemies
     let mut enemy_list: Vec<Enemy> = Vec::new();
-    game_state.initialize_game(game_state.level, &mut enemy_list);
+    game_state.initialize_game(&mut enemy_list);
     let mut map: GameMap = GameMap::new(level_data);
     let mut player: Player = Player::new(map.player_spawn, vec2(1.0, 0.0));
     let mut camera: Camera = Camera::new();
@@ -117,6 +117,9 @@ async fn main() {
                         // nothing happens here
                     }
                 }
+                if enemy_list.is_empty() {
+                    screen = Screen::Win;
+                }
             }
             Screen::PlayingMinimap => {
                 // TODO handle playing in minimap view
@@ -150,11 +153,19 @@ async fn main() {
                     UiActions::ToggleMinimap => {
                         screen = Screen::Playing3d;
                     }
+                    UiActions::PauseLevel => {
+                        screen = Screen::Paused;
+                    }
+                    UiActions::QuitLevel => {
+                        screen = Screen::MainMenu;
+                    }
                     _ => {
                         // nothing happens here
                     }
                 }
-                stuff_after_main_game_loop(&mut screen)
+                if enemy_list.is_empty() {
+                    screen = Screen::Win;
+                }
             }
             Screen::Death => {
                 // TODO handle the death screen
@@ -166,6 +177,23 @@ async fn main() {
                     }
                     _ => {
                         // nothing happens here
+                    }
+                }
+            }
+            Screen::Win => {
+                set_cursor_grab(false);
+                show_mouse(true);
+                match ui::level_win::draw() {
+                    UiActions::QuitLevel => {
+                        screen = Screen::MainMenu;
+                    }
+                    UiActions::NextLevel => {
+                        // TODO handle this correctly
+                        //game_state.level += 1;
+                        //game_state.initialize_game(&mut enemy_list);
+                    }
+                    _ => {
+                        // nothing happen here
                     }
                 }
             }
@@ -253,33 +281,6 @@ enum Screen {
     // Inventory, TODO
     // Shop, TODO
 }
-/// function to handle stuff for both the playing3d and playingMinimap screen
-///
-/// ## handles
-///
-/// - QuitLevel
-/// - LevelWin
-/// - PauseLevel
-async fn stuff_after_main_game_loop(
-    screen: &mut Screen,
-    ui_actions: UiActions,
-    enemy_list: &[Enemy],
-) {
-    match ui_actions {
-        UiActions::QuitLevel => {
-            *screen = Screen::MainMenu;
-        }
-        UiActions::LevelWin => {
-            *screen = Screen::Win;
-        }
-        UiActions::PauseLevel => {
-            *screen = Screen::Paused;
-        }
-        _ => {
-            // nothing happen here
-        }
-    }
-}
 /// pretty self-explanatory function :D
 ///
 /// ## what does it do:
@@ -319,8 +320,8 @@ async fn stuff_before_main_game_loop(
     }
     // seeing if any map change
     // variable to know if we add or sub the level
-    let add = is_key_pressed(KeyCode::N);
-    let sub = is_key_pressed(KeyCode::B);
+    let add = is_key_pressed(KeyCode::N); //TODO remove when game is done
+    let sub = is_key_pressed(KeyCode::B); //TODO remove when game is done
     // making sure cant have both at same time
     if (add || sub) && !(add && sub) {
         // now we do depending
