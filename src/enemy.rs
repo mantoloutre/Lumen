@@ -267,28 +267,11 @@ impl Enemy {
     }
     /// function to try and push the enemy
     ///
-    /// take into account if the enemy is a lurker and is frozen.
-    pub(crate) fn try_push(&mut self, delta: Vec2, map: &GameMap) -> bool {
-        // if the enemy is a lurker and it's frozen
-        if matches!(self.kind, EnemyType::Lurker { .. }) && self.is_frozen() {
-            return false;
-        }
-        let new_pos = self.pos + delta;
-        // if there is a wall at the pos ( of if the enemy would clip in the wall )
-        if map.is_wall_at(new_pos.x + self.radius(), new_pos.y + self.radius()) {
-            return false;
-        }
-        // if everything is good
-        self.pos = new_pos;
-        true
-    }
-    /// function to try and push the enemy
-    ///
     /// if the enemy can't have the exact wanted position,
     /// will try to either move only on x or y-axis.
     ///
     /// take into account if the enemy is a lurker and is frozen.
-    pub(crate) fn try_push_v2(&mut self, delta: Vec2, map: &GameMap) {
+    pub(crate) fn try_push(&mut self, delta: Vec2, map: &GameMap) {
         // if the enemy is a lurker and it's frozen
         if matches!(self.kind, EnemyType::Lurker { .. }) && self.is_frozen() {
             return;
