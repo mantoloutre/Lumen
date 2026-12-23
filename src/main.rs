@@ -327,8 +327,8 @@ fn separate_enemies(enemy_list: &mut [Enemy], map: &GameMap) {
             let push_amount = push_direction * half_overlap;
 
             // now we try to push for both enemies
-            enemy_list[i].try_push(push_amount, map);
-            enemy_list[j].try_push(-push_amount, map);
+            enemy_list[i].try_push_v2(push_amount, map);
+            enemy_list[j].try_push_v2(-push_amount, map);
         }
     }
 }

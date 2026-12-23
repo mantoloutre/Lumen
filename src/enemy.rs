@@ -282,4 +282,39 @@ impl Enemy {
         self.pos = new_pos;
         true
     }
+    /// function to try and push the enemy
+    ///
+    /// if the enemy can't have the exact wanted position,
+    /// will try to either move only on x or y-axis.
+    ///
+    /// take into account if the enemy is a lurker and is frozen.
+    pub(crate) fn try_push_v2(&mut self, delta: Vec2, map: &GameMap) {
+        // if the enemy is a lurker and it's frozen
+        if matches!(self.kind, EnemyType::Lurker { .. }) && self.is_frozen() {
+            return;
+        }
+        let r = self.radius();
+        let new_pos = self.pos + delta;
+
+        if !self.collision(new_pos, map) {
+            self.pos = new_pos
+        }
+        // now we try to move on either y or x axis
+        let x_only = self.pos + vec2(delta.x, 0.0);
+        if !self.collision(x_only, map) {
+            self.pos = x_only;
+        }
+        let y_only = self.pos + vec2(0.0, delta.y);
+        if !self.collision(y_only, map) {
+            self.pos = y_only
+        }
+    }
+    /// function to check every corner if there is a collision or not
+    fn collision(&self, new_pos: Vec2, map: &GameMap) -> bool {
+        let r = self.radius();
+        map.is_wall_at(new_pos.x + r, new_pos.y + r)
+            || map.is_wall_at(new_pos.x - r, new_pos.y + r)
+            || map.is_wall_at(new_pos.x + r, new_pos.y - r)
+            || map.is_wall_at(new_pos.x - r, new_pos.y - r)
+    }
 }
