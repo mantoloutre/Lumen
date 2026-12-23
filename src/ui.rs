@@ -5,6 +5,7 @@ pub(crate) mod hud;
 pub(crate) mod inventory;
 pub(crate) mod main_menu;
 pub(crate) mod pause_screen;
+mod level_win;
 
 /// actions for the ui
 pub(crate) enum UiActions {
