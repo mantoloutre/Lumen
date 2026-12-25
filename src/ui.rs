@@ -21,6 +21,7 @@ pub(crate) enum UiActions {
     PrecedentLevel,
     ToggleMinimap,
     GoMenu,
+    GoShop,
     // OpenInventory, TODO
     /// this one is to close the current
     /// overlay and go straight to 3d view
