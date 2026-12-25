@@ -10,7 +10,7 @@ pub(crate) async fn draw() -> UiActions {
     // the background
     clear_background(DARKGRAY);
     let start_button_condition = draw_start_button(screen_w, screen_h).await;
-    if start_button_condition != UiActions::None {
+    if !matches!(start_button_condition, UiActions::None) {
         return start_button_condition;
     }
     if is_key_pressed(KeyCode::M) {
