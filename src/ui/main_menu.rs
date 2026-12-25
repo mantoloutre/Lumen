@@ -9,7 +9,17 @@ pub(crate) async fn draw() -> UiActions {
     let screen_h = screen_height();
     // the background
     clear_background(DARKGRAY);
-
+    let start_button_condition = draw_start_button(screen_w, screen_h).await;
+    if start_button_condition != UiActions::None {
+        return start_button_condition;
+    }
+    if is_key_pressed(KeyCode::M) {
+        UiActions::StartGame
+    } else {
+        UiActions::None
+    }
+}
+async fn draw_start_button(screen_w: f32, screen_h: f32) -> UiActions {
     // the player button
     let text = "start ( press m for now )";
     let font_size = 24.0;
@@ -39,9 +49,5 @@ pub(crate) async fn draw() -> UiActions {
     if button_conditions.1 {
         return UiActions::StartGame;
     }
-    if is_key_pressed(KeyCode::M) {
-        UiActions::StartGame
-    } else {
-        UiActions::None
-    }
+    UiActions::None
 }

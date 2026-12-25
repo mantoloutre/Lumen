@@ -1,6 +1,9 @@
 use crate::ui::{UiActions, button};
 use macroquad::prelude::*;
 
+/// function to draw the shop menu
+///
+/// it will also handle its buttons
 pub(crate) fn draw() -> UiActions {
     // useful variables
     let screen_w = screen_width();
@@ -22,6 +25,14 @@ pub(crate) fn draw() -> UiActions {
         let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
         let color = if button_conditions.0 { PURPLE } else { BLACK };
         // now we draw
+        draw_rectangle(pos.x, pos.y, button_width, button_height, color);
+        // now the text
+        let text_x = pos.x + padding;
+        let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 2.0;
+        draw_text(text, text_x, text_y, font_size, RED);
+        if button_conditions.1 {
+            return UiActions::GoMenu;
+        }
     }
 
     UiActions::None
