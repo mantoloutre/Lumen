@@ -14,6 +14,7 @@ pub(crate) fn draw() -> UiActions {
     let screen_w = screen_width();
     let screen_h = screen_height();
     let padding = 20.0;
+    clear_background(DARKGRAY);
     // the back to menu button
     {
         let font_size = 24.0;

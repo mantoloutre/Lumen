@@ -3,7 +3,10 @@ use macroquad::prelude::*;
 
 /// function to draw the main menu
 ///
-/// TODO make click on "button" possible
+/// ## can return
+///
+/// - StartGame
+/// - GoShop
 pub(crate) async fn draw() -> UiActions {
     let screen_w = screen_width();
     let screen_h = screen_height();
@@ -70,7 +73,7 @@ async fn draw_shop_button(screen_w: f32, screen_h: f32) -> UiActions {
     // positioning it ( under the start button )
     let pos = vec2(
         (screen_w - button_width) / 2.0,
-        (screen_h - button_height) / 2.2,
+        (screen_h - button_height) / 1.5,
     );
     let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
     // the color for the button

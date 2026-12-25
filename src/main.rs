@@ -42,6 +42,9 @@ async fn main() {
                         screen = Screen::Playing3d;
                         // TODO reset or sum
                     }
+                    UiActions::GoShop => {
+                        screen = Screen::Shop;
+                    }
                     _ => { // nothing happen here
                     }
                 }
