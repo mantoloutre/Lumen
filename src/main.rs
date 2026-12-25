@@ -201,6 +201,16 @@ async fn main() {
         next_frame().await;
     }
 }
+/// This is simply a "cheat function" to be able to finish level
+/// as quick as possible if i need to test stuff according to the level
+async fn cheating_stuff(enemy_list: &mut [Enemy]) {
+    // this will set the hp of each enemy to 0
+    if is_key_pressed(KeyCode::U) {
+        for enemy in enemy_list {
+            enemy.hp = 0;
+        }
+    }
+}
 /// function to render everything when in the minimap view
 async fn rendering_block_minimap(map: &GameMap, player: &Player, enemy_list: &[Enemy]) {
     // showing the cursor & releasing it
@@ -305,6 +315,9 @@ async fn stuff_before_main_game_loop(
     camera: &mut Camera,
     map: &mut GameMap,
 ) -> UiActions {
+    // the stuff for cheating
+    // TODO remove when done testing and remove before shipping
+    cheating_stuff(enemy_list).await;
     if is_key_pressed(KeyCode::L) {
         game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
     }
