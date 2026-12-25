@@ -7,8 +7,6 @@ use macroquad::prelude::*;
 /// - QuitLevel
 /// - NextLevel
 /// - None
-///
-/// TODO replace the buttons correctly
 pub(crate) fn draw() -> UiActions {
     // useful variables
     let screen_w = screen_width();
@@ -67,6 +65,10 @@ pub(crate) fn draw() -> UiActions {
             return UiActions::NextLevel;
         }
     }
+    //TODO maybe:
+    // - the final score
+    // - the final lumen acquired
+
     // if no actions then we return none
     UiActions::None
 }
