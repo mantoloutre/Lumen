@@ -4,6 +4,11 @@ use macroquad::prelude::*;
 /// function to draw the shop menu
 ///
 /// it will also handle its buttons
+///
+/// ## can return
+///
+/// - None
+/// - GoMenu
 pub(crate) fn draw() -> UiActions {
     // useful variables
     let screen_w = screen_width();

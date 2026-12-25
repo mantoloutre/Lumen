@@ -36,8 +36,7 @@ async fn main() {
             Screen::MainMenu => {
                 // TODO handle main menu
                 // unlock mouse and appear it
-                set_cursor_grab(false);
-                show_mouse(true);
+                appear_mouse();
                 match ui::main_menu::draw().await {
                     UiActions::StartGame => {
                         screen = Screen::Playing3d;
@@ -50,8 +49,7 @@ async fn main() {
             Screen::Paused => {
                 // TODO handle paused menu
                 // unlock mouse and appear it
-                set_cursor_grab(false);
-                show_mouse(true);
+                appear_mouse();
                 match ui::pause_screen::draw().await {
                     // TODO finish this
                     UiActions::ResumeLevel => {
@@ -169,8 +167,7 @@ async fn main() {
             }
             Screen::Death => {
                 // TODO handle the death screen
-                set_cursor_grab(false);
-                show_mouse(true);
+                appear_mouse();
                 match ui::death_screen::render_death_screen(&mut game_state) {
                     UiActions::QuitLevel => {
                         screen = Screen::MainMenu;
@@ -181,8 +178,7 @@ async fn main() {
                 }
             }
             Screen::Win => {
-                set_cursor_grab(false);
-                show_mouse(true);
+                appear_mouse();
                 match ui::level_win::draw() {
                     UiActions::QuitLevel => {
                         screen = Screen::MainMenu;
@@ -197,9 +193,30 @@ async fn main() {
                     }
                 }
             }
+            Screen::Shop => {
+                appear_mouse();
+                match ui::shop::draw() {
+                    UiActions::GoMenu => {
+                        screen = Screen::MainMenu;
+                    }
+                    _ => {
+                        // nothing happens here
+                    }
+                }
+            }
         }
         next_frame().await;
     }
+}
+/// function to make the mouse appear and release the mouse
+fn appear_mouse() {
+    set_cursor_grab(false);
+    show_mouse(true);
+}
+/// function to make the mouse disappear and grab the mouse
+fn disappear_mouse() {
+    set_cursor_grab(false);
+    show_mouse(true);
 }
 /// This is simply a "cheat function" to be able to finish level
 /// as quick as possible if i need to test stuff according to the level
@@ -289,7 +306,7 @@ enum Screen {
     Death,
     Win,
     // Inventory, TODO
-    // Shop, TODO
+    Shop,
 }
 /// pretty self-explanatory function :D
 ///

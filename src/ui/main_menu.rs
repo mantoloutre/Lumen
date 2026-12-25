@@ -14,6 +14,11 @@ pub(crate) async fn draw() -> UiActions {
     if !matches!(start_button_condition, UiActions::None) {
         return start_button_condition;
     }
+    // verifying the click for the shop button
+    let shop_button_condition = draw_shop_button(screen_w, screen_h).await;
+    if !matches!(shop_button_condition, UiActions::None) {
+        return shop_button_condition;
+    }
     if is_key_pressed(KeyCode::M) {
         UiActions::StartGame
     } else {
