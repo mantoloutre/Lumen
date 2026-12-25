@@ -29,7 +29,7 @@ pub(crate) fn draw() -> UiActions {
         // now the position ( on the left of the screen )
         let pos = vec2(
             ((screen_w / 2.0) - button_width) / 2.0,
-            ((screen_h / 2.0) - button_height) / 2.0,
+            (screen_h - button_height) / 2.0,
         );
         let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
         let color = if button_conditions.0 { GREEN } else { BLACK };
@@ -52,7 +52,7 @@ pub(crate) fn draw() -> UiActions {
 
         // now the position ( on the right of the screen )
         let pos = vec2(
-            (screen_w - button_width) / 2.0,
+            (screen_w - button_width) / 1.33,
             (screen_h - button_height) / 2.0,
         );
         let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
