@@ -21,7 +21,8 @@ pub(crate) struct Player {
     /// the max lamp radius of the player
     pub(crate) max_lamp_radius: f32,
     //lamp: f32, // for the health // TODO
-    //lumens: f32 // for economy //TODO
+    /// moneey ( for economy )
+    pub(crate) lumens: f32,
     /// this is the fire rate of the player
     pub(crate) shot_timer: f32,
     /// the duration of the hit marker
@@ -50,6 +51,7 @@ impl Player {
             touched_enemy: false,
             hp: 100,
             max_hp: 100,
+            lumens: 0.0, // FIXME change?
         }
     }
 

@@ -1,3 +1,4 @@
+use crate::player::Player;
 use crate::ui::{UiActions, button};
 use macroquad::prelude::*;
 
@@ -9,7 +10,7 @@ use macroquad::prelude::*;
 ///
 /// - None
 /// - GoMenu
-pub(crate) fn draw() -> UiActions {
+pub(crate) fn draw(player: &Player) -> UiActions {
     // useful variables
     let screen_w = screen_width();
     let screen_h = screen_height();
@@ -26,7 +27,7 @@ pub(crate) fn draw() -> UiActions {
         // now the position ( top left of the screen )
         let pos = vec2(
             ((screen_w / 2.0) - button_width) / 3.33,
-            (screen_h - button_width) / 1.1,
+            (screen_h - button_height) / 1.1,
         );
         let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
         let color = if button_conditions.0 { PURPLE } else { BLACK };
@@ -39,6 +40,24 @@ pub(crate) fn draw() -> UiActions {
         if button_conditions.1 {
             return UiActions::GoMenu;
         }
+    }
+    // money hud
+    {
+        let font_size = 24.0;
+        let text = player.lumens.to_string();
+        let dimensions = measure_text(&text, None, font_size as u16, 1.0);
+        let dialog_width = dimensions.width + padding * 2.0;
+        let dialog_height = dimensions.height + padding * 2.0;
+
+        // now the position ( top right of the screen )
+        let pos = vec2(
+            ((screen_w) - dialog_width) / 1.2,
+            (screen_h - dialog_height) / 1.1,
+        );
+        // now the text
+        let text_x = pos.x + padding;
+        let text_y = pos.y + dialog_height / 2.0 + dimensions.offset_y / 2.0;
+        draw_text(text, text_x, text_y, font_size, GOLD);
     }
 
     UiActions::None

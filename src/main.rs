@@ -198,7 +198,7 @@ async fn main() {
             }
             Screen::Shop => {
                 appear_mouse();
-                match ui::shop::draw() {
+                match ui::shop::draw(&player) {
                     UiActions::GoMenu => {
                         screen = Screen::MainMenu;
                     }
