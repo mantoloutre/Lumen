@@ -87,7 +87,7 @@ impl Enemy {
     fn stats(enemy_type: &EnemyType) -> EnemyStats {
         match enemy_type {
             EnemyType::Lurker { .. } => EnemyStats {
-                max_hp: 100,
+                max_hp: 60,
                 dmg: 5,
                 attack_cooldown: 1.0,
                 attack_range: 1.0,
@@ -97,7 +97,7 @@ impl Enemy {
             },
             EnemyType::Moth => EnemyStats {
                 // TODO
-                max_hp: 100,
+                max_hp: 60,
                 dmg: 5,
                 attack_cooldown: 1.0,
                 attack_range: 1.0,
@@ -107,7 +107,7 @@ impl Enemy {
             },
             EnemyType::LightThief => EnemyStats {
                 // TODO
-                max_hp: 100,
+                max_hp: 60,
                 dmg: 5,
                 attack_cooldown: 1.0,
                 attack_range: 1.0,
@@ -121,7 +121,7 @@ impl Enemy {
                 attack_cooldown: 1.0,
                 attack_range: 1.5,
                 radius: 0.4,
-                speed: 2.0,
+                speed: 1.8,
                 color: YELLOW,
             },
         }
