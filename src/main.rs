@@ -40,17 +40,6 @@ async fn main() {
                 match ui::main_menu::draw().await {
                     UiActions::StartGame => {
                         screen = Screen::Playing3d;
-                        // TODO reset or sum
-
-                        // we reset the level to one
-                        game_state.level = 1;
-                        // then reset the gameplay
-                        game_state.reset_current_level(
-                            &mut enemy_list,
-                            &mut player,
-                            map.player_spawn,
-                            &mut camera,
-                        )
                     }
                     UiActions::GoShop => {
                         screen = Screen::Shop;
@@ -198,8 +187,15 @@ async fn main() {
                     }
                     UiActions::NextLevel => {
                         // TODO handle this correctly
-                        //game_state.level += 1;
-                        //game_state.initialize_game(&mut enemy_list);
+                        game_state.level += 1;
+                        change_level(
+                            &mut game_state,
+                            &mut map,
+                            &mut enemy_list,
+                            &mut player,
+                            &mut camera,
+                        );
+                        screen = Screen::Playing3d;
                     }
                     _ => {
                         // nothing happen here
@@ -349,7 +345,7 @@ async fn stuff_before_main_game_loop(
     // TODO remove when done testing and remove before shipping
     cheating_stuff(enemy_list).await;
     if is_key_pressed(KeyCode::L) {
-        game_state.reset_current_level(enemy_list, player, map.player_spawn, camera);
+        game_state.reset_level(enemy_list, player, map.player_spawn, camera);
     }
     //
     if is_key_pressed(KeyCode::P) {
@@ -377,9 +373,29 @@ async fn stuff_before_main_game_loop(
         // then we do the rest
         let map_file = MapFile::new(game_state.level);
         *map = GameMap::new(map_file);
-        game_state.reset_current_level(enemy_list, player, map.player_spawn, camera);
+        game_state.reset_level(enemy_list, player, map.player_spawn, camera);
     }
     UiActions::None
+}
+/// in order to change the level,
+/// change the level before calling this function.
+///
+/// exemple:
+///
+/// game_state.level += 1;<br>
+/// change_level(...);
+///
+/// ( this will change the level to the next one )
+fn change_level(
+    game_state: &mut GameState,
+    map: &mut GameMap,
+    enemy_list: &mut Vec<Enemy>,
+    player: &mut Player,
+    camera: &mut Camera,
+) {
+    let map_file = MapFile::new(game_state.level);
+    *map = GameMap::new(map_file);
+    game_state.reset_level(enemy_list, player, map.player_spawn, camera);
 }
 /// function to separate the enemies in case they are overlapping
 fn separate_enemies(enemy_list: &mut [Enemy], map: &GameMap) {

@@ -10,9 +10,14 @@ will always make a wall all around the map, so just do the inside
 - 4 = player spawn (mandatory, min 1, max 1)
 - 5 = enemy spawn (mandatory, min 1)
 
-### todo
+#### Fallback map
 
-do I do a spawn for each type of enemy
+If you always go to the next level, but the map is going to the
+default map, it means that the files doesn't exist.
+
+The reason i don't put a hard limit is that i want to let
+the players (possibly you) create level and put them in the assets/
+folder :D!
 
 ### levels :
 

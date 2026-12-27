@@ -18,7 +18,7 @@ impl GameState {
             level: 1,
         }
     }
-    /// function to reset the gameplay of the current level
+    /// function to reset the level stored in game_state.level
     ///
     /// ## parameters
     ///
@@ -26,7 +26,7 @@ impl GameState {
     /// - player: a mutable reference to the player
     /// - player_spawn_point: the spawn point on the map
     /// - camera: the mutable reference to the camera
-    pub(crate) fn reset_current_level(
+    pub(crate) fn reset_level(
         &mut self,
         enemy_list: &mut Vec<Enemy>,
         player: &mut Player,
@@ -48,21 +48,6 @@ impl GameState {
         camera.follow(player);
         player.hp = player.max_hp;
         // empty the list of enemy
-    }
-    /// reset the game to level one
-    ///
-    /// It's basically just reset_current_level with one additional instruction.
-    pub(crate) fn reset_to_level_one(
-        &mut self,
-        enemy_list: &mut Vec<Enemy>,
-        player: &mut Player,
-        player_spawn_point: Vec2,
-        camera: &mut player::camera::Camera,
-    ) {
-        // reset the level to one
-        self.level = 1;
-        // reset the "current" level which is now one
-        self.reset_current_level(enemy_list, player, player_spawn_point, camera);
     }
     /// function to initialize the game
     ///
