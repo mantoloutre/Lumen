@@ -85,7 +85,6 @@ async fn main() {
                             &map,
                             &mut enemy_list,
                             &mut camera,
-                            &game_state,
                             &screen,
                         )
                         .await;
@@ -141,7 +140,6 @@ async fn main() {
                             &map,
                             &mut enemy_list,
                             &mut camera,
-                            &game_state,
                             &screen,
                         )
                         .await;
@@ -226,15 +224,15 @@ async fn main() {
         next_frame().await;
     }
 }
-/// function to make the mouse appear and release the mouse
+/// Release and show the mouse
 fn appear_mouse() {
     set_cursor_grab(false);
     show_mouse(true);
 }
-/// function to make the mouse disappear and grab the mouse
+/// Grab and hide the mouse
 fn disappear_mouse() {
-    set_cursor_grab(false);
-    show_mouse(true);
+    set_cursor_grab(true);
+    show_mouse(false);
 }
 /// This is simply a "cheat function" to be able to finish level
 /// as quick as possible if i need to test stuff according to the level
@@ -277,14 +275,13 @@ async fn rendering_block_3d(
     hud::draw_hit_markers(player.hit_marker_timer, player.touched_enemy);
     hud::draw_player_health(player.hp);
 }
-/// function to update the logical side
+/// Must be called after stuff_before_main_game_loop function
 async fn logical_block(
     delta_time: f32,
     player: &mut Player,
     map: &GameMap,
     enemy_list: &mut Vec<Enemy>,
     camera: &mut Camera,
-    game_state: &GameState,
     screen: &Screen,
 ) {
     player.update(delta_time, map, matches!(screen, Screen::PlayingMinimap));
@@ -327,7 +324,7 @@ enum Screen {
     // Inventory, TODO
     Shop,
 }
-/// pretty self-explanatory function :D
+/// function to be called before the logical_block function
 ///
 /// ## what does it do:
 ///
@@ -392,8 +389,10 @@ async fn stuff_before_main_game_loop(
 ///
 /// exemple:
 ///
-/// game_state.level += 1;<br>
+/// ```
+/// game_state.level += 1;
 /// change_level(...);
+/// ```
 ///
 /// ( this will change the level to the next one )
 fn change_level(
@@ -441,7 +440,7 @@ fn separate_enemies(enemy_list: &mut [Enemy], map: &GameMap) {
     }
 }
 
-/// function for the configuration of the window
+/// config for the game window
 fn window_configuration() -> Conf {
     Conf {
         window_title: "Lumen".to_owned(),

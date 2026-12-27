@@ -8,7 +8,7 @@ pub(crate) async fn draw() -> UiActions {
     // clearing the background
     clear_background(DARKGRAY);
 
-    let text = "press p to resume";
+    let text = "press p or click to resume";
     let font_size = 24.0;
     let dimensions = measure_text(text, None, font_size as u16, 1.0);
     let padding = 20.0;

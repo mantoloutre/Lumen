@@ -13,7 +13,6 @@ pub(crate) struct RayHit {
 }
 
 impl RayHit {
-    ///function that return a ray hit with false as the hit value
     pub fn no_hit() -> RayHit {
         RayHit {
             hit: false,
