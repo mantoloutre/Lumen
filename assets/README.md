@@ -43,41 +43,66 @@ Lurker:1<br>
 also do not put empty lines preferably...
 
 3. for the map, some rules (or else i won't be happy and my game won't like you) <br>
-    - make all lines the SAME length.
+    - make all lines the SAME length (except for the 4 header lines).
     - don't surround the map in walls, the reader already does that alone
 
-exemple of what NOT to do:<br>
-1111<br>
-1051<br>
-1401<br>
-1111<br>
-or<br>
-040<br>
-50<br>
-exemple of what TO DO:<br>
-04<br>
-50<br>
-> the map can be as big as you want<br>
+exemple of what NOT to do:
+
+````
+1111
+1051
+1401
+1111
+````
+
+or
+
+````
+040
+50
+````
+
+exemple of what TO DO:
+
+````
+04
+50
+````
+
+> the map can be as big as you want
 > however you need one player spawn (4 )
-> and at least 1 enemy spawn (5 )<br>
-> exemple: of a complete file <br>
-> Crawler:0<br>
-> Lurker:2<br>
-> Moth:0<br>
-> LightThief:0<br>
-> 00000000000000000000<br>
-> 00000000040000000000<br>
-> 00001111111111110000<br>
-> 00000000000000000000<br>
-> 00000000000000000000<br>
-> 00000000000000000000<br>
-> 00000000000100050000<br>
-> 00000000000100000000<br>
-> 00000000000100000000<br>
-> 00000000000100000000<br>
-> 00000000050100000000<br>
-> 00000000000100000000<br>
-> 00000000000100000000<br>
-> 00000000000100000000<br>
-> 00001111111100000000<br>
-> 00000000000000000000<br>
+> and at least 1 enemy spawn (5 )
+> exemple: of a complete file
+
+````
+Crawler:0
+Lurker:2
+Moth:0
+LightThief:0
+00000000000000000000
+00000000040000000000
+00001111111111110000
+00000000000000000000
+00000000000000000000
+00000000000000000000
+00000000000100050000
+00000000000100000000
+00000000000100000000
+00000000000100000000
+00000000050100000000
+00000000000100000000
+00000000000100000000
+00000000000100000000
+00001111111100000000
+00000000000000000000
+````
+
+#### Some info for the map
+
+- empty lines are skipped (same for lines with only space )
+  (line.trim.is_empty() )
+- enemy counts and enemy spawns are not linked
+  in any way. so you can have 20 enemies and 2 spawn
+  or also 20 spawns and two enemies.
+- in the map, unknown numbers/chars will transform
+  in a wall
