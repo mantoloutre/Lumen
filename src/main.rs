@@ -41,6 +41,16 @@ async fn main() {
                     UiActions::StartGame => {
                         screen = Screen::Playing3d;
                         // TODO reset or sum
+
+                        // we reset the level to one
+                        game_state.level = 1;
+                        // then reset the gameplay
+                        game_state.reset_current_level(
+                            &mut enemy_list,
+                            &mut player,
+                            map.player_spawn,
+                            &mut camera,
+                        )
                     }
                     UiActions::GoShop => {
                         screen = Screen::Shop;
@@ -67,7 +77,7 @@ async fn main() {
                 }
             }
             Screen::Playing3d => {
-                // TODO decompose the stuff_before_main_game_loop function
+                // TODO decompose the stuff_before_main_game_loop function?
                 match stuff_before_main_game_loop(
                     &mut game_state,
                     &mut enemy_list,
@@ -339,7 +349,7 @@ async fn stuff_before_main_game_loop(
     // TODO remove when done testing and remove before shipping
     cheating_stuff(enemy_list).await;
     if is_key_pressed(KeyCode::L) {
-        game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
+        game_state.reset_current_level(enemy_list, player, map.player_spawn, camera);
     }
     //
     if is_key_pressed(KeyCode::P) {
@@ -367,7 +377,7 @@ async fn stuff_before_main_game_loop(
         // then we do the rest
         let map_file = MapFile::new(game_state.level);
         *map = GameMap::new(map_file);
-        game_state.reset_gameplay(enemy_list, player, map.player_spawn, camera);
+        game_state.reset_current_level(enemy_list, player, map.player_spawn, camera);
     }
     UiActions::None
 }

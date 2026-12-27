@@ -27,7 +27,7 @@ pub(crate) fn draw(player: &Player) -> UiActions {
         // now the position ( top left of the screen )
         let pos = vec2(
             ((screen_w / 2.0) - button_width) / 3.33,
-            (screen_h - button_height) / 1.1,
+            screen_h - (screen_h - (button_height / 2.0)),
         );
         let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
         let color = if button_conditions.0 { PURPLE } else { BLACK };
@@ -52,7 +52,7 @@ pub(crate) fn draw(player: &Player) -> UiActions {
         // now the position ( top right of the screen )
         let pos = vec2(
             ((screen_w) - dialog_width) / 1.2,
-            (screen_h - dialog_height) / 1.1,
+            screen_h - (screen_h - (dialog_height / 2.0)),
         );
         // now the text
         let text_x = pos.x + padding;
