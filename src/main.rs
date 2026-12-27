@@ -173,6 +173,14 @@ async fn main() {
                 match ui::death_screen::render_death_screen(&mut game_state) {
                     UiActions::QuitLevel => {
                         screen = Screen::MainMenu;
+                        game_state.level = 1;
+                        change_level(
+                            &mut game_state,
+                            &mut map,
+                            &mut enemy_list,
+                            &mut player,
+                            &mut camera,
+                        );
                     }
                     _ => {
                         // nothing happens here
@@ -186,7 +194,6 @@ async fn main() {
                         screen = Screen::MainMenu;
                     }
                     UiActions::NextLevel => {
-                        // TODO handle this correctly
                         game_state.level += 1;
                         change_level(
                             &mut game_state,
