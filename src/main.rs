@@ -191,6 +191,14 @@ async fn main() {
                 appear_mouse();
                 match ui::level_win::draw() {
                     UiActions::QuitLevel => {
+                        game_state.level = 1;
+                        change_level(
+                            &mut game_state,
+                            &mut map,
+                            &mut enemy_list,
+                            &mut player,
+                            &mut camera,
+                        );
                         screen = Screen::MainMenu;
                     }
                     UiActions::NextLevel => {
