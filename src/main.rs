@@ -86,6 +86,7 @@ async fn main() {
                             &mut enemy_list,
                             &mut camera,
                             &game_state,
+                            &screen,
                         )
                         .await;
                         rendering_block_3d(
@@ -141,6 +142,7 @@ async fn main() {
                             &mut enemy_list,
                             &mut camera,
                             &game_state,
+                            &screen,
                         )
                         .await;
                         rendering_block_minimap(&map, &player, &enemy_list).await;
@@ -283,8 +285,9 @@ async fn logical_block(
     enemy_list: &mut Vec<Enemy>,
     camera: &mut Camera,
     game_state: &GameState,
+    screen: &Screen,
 ) {
-    player.update(delta_time, map, game_state.minimap_open);
+    player.update(delta_time, map, matches!(screen, Screen::PlayingMinimap));
     camera.follow(player);
     player.handle_shooting(camera, map, enemy_list, delta_time);
     // the list of frozen lurker position

@@ -4,6 +4,7 @@ use macroquad::prelude::*;
 pub(crate) mod camera;
 pub(crate) mod drawing;
 
+use crate::Screen;
 use crate::enemy::Enemy;
 use camera::Camera;
 
@@ -21,7 +22,7 @@ pub(crate) struct Player {
     /// the max lamp radius of the player
     pub(crate) max_lamp_radius: f32,
     //lamp: f32, // for the health // TODO
-    /// moneey ( for economy )
+    /// money ( for economy )
     pub(crate) lumens: f32,
     /// this is the fire rate of the player
     pub(crate) shot_timer: f32,
