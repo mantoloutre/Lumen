@@ -37,6 +37,6 @@ pub(crate) async fn draw() -> UiActions {
     if is_key_pressed(KeyCode::P) {
         UiActions::ResumeLevel
     } else {
-        UiActions::None
+        UiActions::NoAction
     }
 }

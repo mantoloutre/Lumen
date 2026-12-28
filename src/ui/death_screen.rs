@@ -2,7 +2,12 @@ use crate::game_state::GameState;
 use crate::ui::{UiActions, button};
 use macroquad::prelude::*;
 
-/// function to draw the death_screen
+/// Draws the death screen and return an handles any UiActions related to the death screen.
+///
+/// ## can return
+///
+/// - `QuitLevel` : if the player leaves to the menu
+/// - `NoAction` : if the player haven't done anything
 pub(crate) fn render_death_screen(game_state: &mut GameState) -> UiActions {
     let screen_w = screen_width();
     let screen_h = screen_height();
@@ -54,7 +59,7 @@ pub(crate) fn render_death_screen(game_state: &mut GameState) -> UiActions {
             // TODO make a death action idk?
             UiActions::QuitLevel
         } else {
-            UiActions::None
+            UiActions::NoAction
         }
     }
 }

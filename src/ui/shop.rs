@@ -8,7 +8,7 @@ use macroquad::prelude::*;
 ///
 /// ## can return
 ///
-/// - None
+/// - NoAction
 /// - GoMenu
 pub(crate) fn draw(player: &Player) -> UiActions {
     // useful variables
@@ -60,5 +60,5 @@ pub(crate) fn draw(player: &Player) -> UiActions {
         draw_text(text, text_x, text_y, font_size, GOLD);
     }
 
-    UiActions::None
+    UiActions::NoAction
 }

@@ -14,18 +14,18 @@ pub(crate) async fn draw() -> UiActions {
     clear_background(DARKGRAY);
     // verifying the click for the start button
     let start_button_condition = draw_start_button(screen_w, screen_h).await;
-    if !matches!(start_button_condition, UiActions::None) {
+    if !matches!(start_button_condition, UiActions::NoAction) {
         return start_button_condition;
     }
     // verifying the click for the shop button
     let shop_button_condition = draw_shop_button(screen_w, screen_h).await;
-    if !matches!(shop_button_condition, UiActions::None) {
+    if !matches!(shop_button_condition, UiActions::NoAction) {
         return shop_button_condition;
     }
     if is_key_pressed(KeyCode::M) {
         UiActions::StartGame
     } else {
-        UiActions::None
+        UiActions::NoAction
     }
 }
 /// function to draw the start button in the main menu
@@ -58,7 +58,7 @@ async fn draw_start_button(screen_w: f32, screen_h: f32) -> UiActions {
     if button_conditions.1 {
         return UiActions::StartGame;
     }
-    UiActions::None
+    UiActions::NoAction
 }
 /// function to handle the button to go to the shop menu
 async fn draw_shop_button(screen_w: f32, screen_h: f32) -> UiActions {
@@ -91,5 +91,5 @@ async fn draw_shop_button(screen_w: f32, screen_h: f32) -> UiActions {
     if button_conditions.1 {
         return UiActions::GoShop;
     }
-    UiActions::None
+    UiActions::NoAction
 }

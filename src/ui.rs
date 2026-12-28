@@ -8,24 +8,27 @@ pub(crate) mod main_menu;
 pub(crate) mod pause_screen;
 pub(crate) mod shop;
 
-/// actions for the ui
+/// Different actions that can be used by all of the different screens
 pub(crate) enum UiActions {
-    None,
+    /// meaning no actions were done in the current frame
+    NoAction,
+    /// Should be sent from the `MainMenu` screen, to start the game
     StartGame,
+    /// Should be called from the `Paused` screen to resume the game
     ResumeLevel,
+    /// Should be used in `Playing3d` or `PlayingMinimap` screen
     PauseLevel,
+    /// Abandon the current level, reset to level 1, then go to the `MainMenu` screen
     QuitLevel,
-    LevelWin,
-    ResetLevel,
+    /// Should be used in `Win` screen to go to the next level
     NextLevel,
-    PrecedentLevel,
+    /// Should be used in `Playing3d` or `PlayingMinimap` screen to switch between the two
     ToggleMinimap,
+    /// Go to the `MainMenu` screen without touching level state
     GoMenu,
+    /// Should be used to go to the `Shop` screen
     GoShop,
     // OpenInventory, TODO
-    /// this one is to close the current
-    /// overlay and go straight to 3d view
-    CloseOverlay,
 }
 /// function to know if button is hovered & clicked
 ///

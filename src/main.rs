@@ -64,7 +64,7 @@ async fn main() {
                 )
                 .await
                 {
-                    UiActions::None => {
+                    UiActions::NoAction => {
                         let delta_time = get_frame_time();
                         // the logical block
                         logical_block(
@@ -320,7 +320,7 @@ enum Screen {
 /// - PauseLevel
 /// - QuitLevel
 /// - ToggleMinimap
-/// - None
+/// - NoAction
 async fn stuff_before_main_game_loop(
     game_state: &mut GameState,
     enemy_list: &mut Vec<Enemy>,
@@ -362,7 +362,7 @@ async fn stuff_before_main_game_loop(
         *map = GameMap::new(map_file);
         game_state.reset_level(enemy_list, player, map.player_spawn, camera);
     }
-    UiActions::None
+    UiActions::NoAction
 }
 /// in order to change the level,
 /// change the level before calling this function.

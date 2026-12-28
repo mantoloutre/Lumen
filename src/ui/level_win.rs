@@ -6,7 +6,7 @@ use macroquad::prelude::*;
 ///
 /// - QuitLevel
 /// - NextLevel
-/// - None
+/// - NoAction
 pub(crate) fn draw() -> UiActions {
     // useful variables
     let screen_w = screen_width();
@@ -70,5 +70,5 @@ pub(crate) fn draw() -> UiActions {
     // - the final lumen acquired
 
     // if no actions then we return none
-    UiActions::None
+    UiActions::NoAction
 }

@@ -15,9 +15,11 @@ pub(crate) struct Lamp {
 impl Lamp {
     /// Create a lamp at full charge
     ///
-    /// - base max regen is the radius given
-    /// - base regen tick is 2 seconds
-    /// - base regen rate is 0.1 tile
+    /// - `radius` : The initial visibility radius, also used as `max_regen`
+    /// - `max_radius` : Hard cap on the radius
+    /// - `time_since_hit` : Default 0
+    /// - `regen_tick` : 2 second by default
+    /// - `regen_rate` : 0.1 tiles by default
     pub(crate) fn new(radius: f32, max_radius: f32) -> Self {
         Lamp {
             radius,
