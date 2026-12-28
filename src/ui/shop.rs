@@ -44,7 +44,7 @@ pub(crate) fn draw(player: &Player) -> UiActions {
     // money hud
     {
         let font_size = 24.0;
-        let text = player.lumens.to_string();
+        let text = player.banked_lumens.to_string();
         let dimensions = measure_text(&text, None, font_size as u16, 1.0);
         let dialog_width = dimensions.width + padding * 2.0;
         let dialog_height = dimensions.height + padding * 2.0;

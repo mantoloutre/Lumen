@@ -449,6 +449,12 @@ fn separate_enemies(enemy_list: &mut [Enemy], map: &GameMap) {
 }
 
 /// config for the game window
+///
+/// ## note
+///
+/// if the width or height is changed, see
+///
+/// player.rs -> input_good_looking_direction(...) and modify the base width.
 fn window_configuration() -> Conf {
     Conf {
         window_title: "Lumen".to_owned(),

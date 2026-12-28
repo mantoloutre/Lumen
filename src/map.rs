@@ -389,11 +389,11 @@ fn read_data_from_text(file_path: &str) -> io::Result<MapFile> {
                     _ => GameMap::WALL,
                 }));
                 row.push(GameMap::WALL);
-                if expected_length.is_some() {
-                    if row.len() != expected_length.unwrap() {
+                if let Some(expected_length) = expected_length {
+                    if row.len() != expected_length {
                         return Err(io::Error::new(
                             io::ErrorKind::InvalidData,
-                            "length of each are not the same.",
+                            "length of each row are not the same.",
                         ));
                     }
                 } else {

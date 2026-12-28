@@ -21,14 +21,16 @@ pub(crate) struct Player {
     pub(crate) lamp_radius: f32,
     /// the max lamp radius of the player
     pub(crate) max_lamp_radius: f32,
-    //lamp: f32, // for the health // TODO
-    /// money ( for economy )
-    pub(crate) lumens: f32,
+    /// the money during the level ( unsafe )
+    pub(crate) carried_lumens: f32,
+    /// the money in bank ( safe )
+    pub(crate) banked_lumens: f32,
     /// this is the fire rate of the player
     pub(crate) shot_timer: f32,
     /// the duration of the hit marker
     pub(crate) hit_marker_timer: f32,
     /// if the player hit an enemy or no TODO maybe this doesn't belong here?
+    /// ( maybe let since only used to show the hit marker? )
     pub(crate) touched_enemy: bool,
     /// the hp of the player
     pub(crate) hp: u32,
@@ -52,7 +54,8 @@ impl Player {
             touched_enemy: false,
             hp: 100,
             max_hp: 100,
-            lumens: 0.0, // FIXME change?
+            carried_lumens: 0.0,
+            banked_lumens: 0.0, // TODO change when save file is done
         }
     }
 
@@ -149,18 +152,27 @@ impl Player {
         self.hit_marker_timer = Self::HIT_MARKER_DURATION;
     }
     /// function to be able to move the camera around
+    ///
+    /// ## note
+    ///
+    /// the base sensitivity is the config of the window in
+    ///
+    /// main.rs -> window_configuration()
     fn input_good_looking_direction(&mut self, mini_open: bool) {
         // if the minimap is open, we don't apply the looking direction
         if mini_open {
             return;
         }
+        const BASE_SENSITIVITY: f32 = 0.3; // radians per pixel
+        const REFERENCE_WIDTH: f32 = 800.0;
         // camera section
+
         //the first part is for fps mode
-        const MOUSE_SENSITIVITY: f32 = 0.3; // radians per pixel
         let distance = mouse_delta_position();
         //simple little guard against one frame spikes
         let distance_x = distance.x.clamp(-50.0, 50.0);
-        self.angle -= distance_x * MOUSE_SENSITIVITY;
+        let scale = screen_width() / REFERENCE_WIDTH;
+        self.angle -= distance_x * scale * BASE_SENSITIVITY; // TODO player sensitivity
         self.dir = vec2(self.angle.cos(), self.angle.sin());
     }
     /// function to update stuff about the player.
