@@ -1,6 +1,5 @@
 mod enemy;
 mod game_state;
-mod light;
 mod map;
 mod player;
 mod ray;

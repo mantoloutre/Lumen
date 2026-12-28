@@ -3,6 +3,7 @@ use macroquad::prelude::*;
 
 pub(crate) mod camera;
 pub(crate) mod drawing;
+mod lamp;
 
 use crate::Screen;
 use crate::enemy::Enemy;
