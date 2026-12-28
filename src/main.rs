@@ -48,6 +48,81 @@ async fn main() {
                     }
                 }
             }
+            Screen::Playing3d | Screen::PlayingMinimap => {
+                // appearing or disappearing the mouse depending
+                if matches!(screen, Screen::Playing3d) {
+                    disappear_mouse()
+                } else {
+                    appear_mouse();
+                }
+                // now the normal stuff
+                match stuff_before_main_game_loop(
+                    &mut game_state,
+                    &mut enemy_list,
+                    &mut player,
+                    &mut camera,
+                    &mut map,
+                )
+                .await
+                {
+                    UiActions::None => {
+                        let delta_time = get_frame_time();
+                        // the logical block
+                        logical_block(
+                            delta_time,
+                            &mut player,
+                            &map,
+                            &mut enemy_list,
+                            &mut camera,
+                            &screen,
+                        )
+                        .await;
+
+                        // now the rendering, depending on the screen
+                        if matches!(screen, Screen::Playing3d) {
+                            rendering_block_3d(&mut game_state, &map, &player, &enemy_list, &camera)
+                                .await
+                        } else {
+                            rendering_block_minimap(&map, &player, &enemy_list).await;
+                        }
+
+                        // now checking if the player died
+                        if player.hp == 0 {
+                            screen = Screen::Death;
+                        }
+                    }
+                    UiActions::ToggleMinimap => {
+                        match screen {
+                            // for playing 3d
+                            Screen::Playing3d => {
+                                screen = Screen::PlayingMinimap;
+                            }
+                            // for playing minimap
+                            _ => screen = Screen::Playing3d,
+                        }
+                    }
+                    UiActions::PauseLevel => {
+                        screen = Screen::Paused;
+                    }
+                    UiActions::QuitLevel => {
+                        game_state.level = 1;
+                        change_level(
+                            &mut game_state,
+                            &mut map,
+                            &mut enemy_list,
+                            &mut player,
+                            &mut camera,
+                        )
+                    }
+                    _ => {
+                        // nothing happens here...
+                    }
+                }
+                // verifying if player won
+                if enemy_list.is_empty() {
+                    screen = Screen::Win
+                }
+            }
             Screen::Paused => {
                 // TODO handle paused menu
                 // unlock mouse and appear it
@@ -63,108 +138,6 @@ async fn main() {
                     _ => {
                         // nothing happen here
                     }
-                }
-            }
-            Screen::Playing3d => {
-                // TODO decompose the stuff_before_main_game_loop function?
-                match stuff_before_main_game_loop(
-                    &mut game_state,
-                    &mut enemy_list,
-                    &mut player,
-                    &mut camera,
-                    &mut map,
-                )
-                .await
-                {
-                    UiActions::None => {
-                        let delta_time = get_frame_time();
-                        // logical block
-                        logical_block(
-                            delta_time,
-                            &mut player,
-                            &map,
-                            &mut enemy_list,
-                            &mut camera,
-                            &screen,
-                        )
-                        .await;
-                        rendering_block_3d(
-                            &mut game_state,
-                            &map,
-                            &player,
-                            &mut enemy_list,
-                            &camera,
-                        )
-                        .await;
-
-                        // if the player died in this part
-                        if player.hp == 0 {
-                            screen = Screen::Death;
-                        }
-                    }
-                    // if we open the minimap
-                    UiActions::ToggleMinimap => {
-                        screen = Screen::PlayingMinimap;
-                    }
-                    // if we decide to pause the level
-                    UiActions::PauseLevel => {
-                        screen = Screen::Paused;
-                    }
-                    UiActions::QuitLevel => {
-                        screen = Screen::MainMenu;
-                    }
-                    _ => {
-                        // nothing happens here
-                    }
-                }
-                if enemy_list.is_empty() {
-                    screen = Screen::Win;
-                }
-            }
-            Screen::PlayingMinimap => {
-                // TODO handle playing in minimap view
-                match stuff_before_main_game_loop(
-                    &mut game_state,
-                    &mut enemy_list,
-                    &mut player,
-                    &mut camera,
-                    &mut map,
-                )
-                .await
-                {
-                    UiActions::None => {
-                        let delta_time = get_frame_time();
-                        logical_block(
-                            delta_time,
-                            &mut player,
-                            &map,
-                            &mut enemy_list,
-                            &mut camera,
-                            &screen,
-                        )
-                        .await;
-                        rendering_block_minimap(&map, &player, &enemy_list).await;
-                        // if the player died here
-                        if player.hp == 0 {
-                            screen = Screen::Death
-                        }
-                    }
-                    // if we close the minimap
-                    UiActions::ToggleMinimap => {
-                        screen = Screen::Playing3d;
-                    }
-                    UiActions::PauseLevel => {
-                        screen = Screen::Paused;
-                    }
-                    UiActions::QuitLevel => {
-                        screen = Screen::MainMenu;
-                    }
-                    _ => {
-                        // nothing happens here
-                    }
-                }
-                if enemy_list.is_empty() {
-                    screen = Screen::Win;
                 }
             }
             Screen::Death => {
@@ -269,7 +242,7 @@ async fn rendering_block_3d(
     game_state: &mut GameState,
     map: &GameMap,
     player: &Player,
-    enemy_list: &mut [Enemy],
+    enemy_list: &[Enemy],
     camera: &Camera,
 ) {
     clear_background(GRAY);
