@@ -79,14 +79,13 @@ async fn main() {
 
                         // now the rendering, depending on the screen
                         if matches!(screen, Screen::Playing3d) {
-                            rendering_block_3d(&mut game_state, &map, &player, &enemy_list, &camera)
-                                .await
+                            rendering_block_3d(&map, &player, &enemy_list, &camera).await
                         } else {
                             rendering_block_minimap(&map, &player, &enemy_list).await;
                         }
 
                         // now checking if the player died
-                        if player.hp == 0 {
+                        if player.lamp.power == 0 {
                             screen = Screen::Death;
                         }
                     }
@@ -237,23 +236,18 @@ async fn rendering_block_minimap(map: &GameMap, player: &Player, enemy_list: &[E
     }
 }
 /// function to render everything needed to render in 3d view
-async fn rendering_block_3d(
-    game_state: &mut GameState,
-    map: &GameMap,
-    player: &Player,
-    enemy_list: &[Enemy],
-    camera: &Camera,
-) {
+async fn rendering_block_3d(map: &GameMap, player: &Player, enemy_list: &[Enemy], camera: &Camera) {
     clear_background(GRAY);
     // hiding the cursor & grabbing it
     set_cursor_grab(true);
     show_mouse(false);
     // putting enemy pos in another vec
     let enemy_pos_list: Vec<Vec2> = enemy_list.iter().map(|enemy| enemy.pos).collect();
-    renderer3d::draw_3d_view(camera, map, &player.lamp_radius, &enemy_pos_list);
+    renderer3d::draw_3d_view(camera, map, &player.lamp.radius, &enemy_pos_list);
     hud::draw_aiming_square();
     hud::draw_hit_markers(player.hit_marker_timer, player.touched_enemy);
-    hud::draw_player_health(player.hp);
+    hud::draw_lamp_shield_health(player.lamp.shield);
+    hud::draw_lamp_power_amount(player.lamp.power);
 }
 /// Must be called after stuff_before_main_game_loop function
 async fn logical_block(

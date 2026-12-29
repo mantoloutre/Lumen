@@ -7,11 +7,6 @@ pub(crate) fn draw_aiming_square() {
     let pos_y = (screen_height() - AIMING_SQUARE_SIZE) / 2.0;
     draw_rectangle(pos_x, pos_y, AIMING_SQUARE_SIZE, AIMING_SQUARE_SIZE, BLUE);
 }
-/// function to draw the player health on the screen
-pub(crate) fn draw_player_health(player_health: u32) {
-    let text = format!("HP: {}", player_health);
-    draw_text(text, 20.0, 30.0, 24.0, GREEN);
-}
 /// function to draw a hit marker
 ///
 /// the "touched" is to know the color of the drawing
@@ -61,4 +56,22 @@ pub(crate) fn draw_hit_markers(hit_marker_timer: f32, touched: bool) {
             color,
         );
     }
+}
+/// make the shield health appear on screen
+///
+/// Should be top left of hud
+pub(crate) fn draw_lamp_shield_health(shield_value: u32) {
+    let text = format!("Shield: {}", shield_value);
+    draw_text(text, 20.0, 30.0, 24.0, GOLD);
+}
+pub(crate) fn draw_lamp_power_amount(power_value: u32) {
+    let text = format!("Lamp's power: {}", power_value);
+    let dimensions = measure_text(&text, None, 24.0 as u16, 1.0);
+    draw_text(
+        text,
+        20.0,
+        30.0 + dimensions.height + dimensions.offset_y,
+        24.0,
+        GREEN,
+    );
 }

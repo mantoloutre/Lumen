@@ -7,6 +7,7 @@ mod lamp;
 
 use crate::Screen;
 use crate::enemy::Enemy;
+use crate::player::lamp::Lamp;
 use camera::Camera;
 
 pub(crate) struct Player {
@@ -18,10 +19,6 @@ pub(crate) struct Player {
     pub(crate) dir: Vec2,
     /// the angle player is looking at ( in radians )
     pub(crate) angle: f32,
-    ///the light radius
-    pub(crate) lamp_radius: f32,
-    /// the max lamp radius of the player
-    pub(crate) max_lamp_radius: f32,
     /// the money during the level ( unsafe )
     pub(crate) carried_lumens: f32,
     /// the money in bank ( safe )
@@ -33,10 +30,8 @@ pub(crate) struct Player {
     /// if the player hit an enemy or no TODO maybe this doesn't belong here?
     /// ( maybe let since only used to show the hit marker? )
     pub(crate) touched_enemy: bool,
-    /// the hp of the player
-    pub(crate) hp: u32,
-    /// max hp of the player
-    pub(crate) max_hp: u32,
+    /// everything about the light for the player
+    pub(crate) lamp: Lamp,
 }
 impl Player {
     pub(crate) const PLAYER_SPEED: f32 = 4.0;
@@ -48,13 +43,10 @@ impl Player {
             pos,
             dir,
             angle: 1.0, //random angle ( has to change )
-            lamp_radius: 8.0,
-            max_lamp_radius: 8.0,
             shot_timer: 0.0,
             hit_marker_timer: 0.0,
             touched_enemy: false,
-            hp: 100,
-            max_hp: 100,
+            lamp: Lamp::new(8.0, 8.0),
             carried_lumens: 0.0,
             banked_lumens: 0.0, // TODO change when save file is done
         }

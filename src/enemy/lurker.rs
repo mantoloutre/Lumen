@@ -16,7 +16,7 @@ impl Enemy {
         let dist_vec = self.pos - player.pos;
         // see if we need to freeze the enemy
         // we freeze if the enemy is inside the lamp radius and camera can see enemy
-        if (dist_vec.length_squared() < player.lamp_radius.powi(2)) && *can_see_enemy {
+        if (dist_vec.length_squared() < player.lamp.radius.powi(2)) && *can_see_enemy {
             self.freeze();
         } else {
             // if it's all good then we move ( and unfreeze )

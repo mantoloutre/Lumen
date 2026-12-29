@@ -43,11 +43,10 @@ impl GameState {
         // reset player stats
         player.pos = player_spawn_point;
         player.angle = 1.0;
-        player.lamp_radius = player.max_lamp_radius;
+        player.lamp.radius = player.lamp.max_radius;
+        player.lamp.shield = player.lamp.max_shield;
         // reset camera stats
         camera.follow(player);
-        player.hp = player.max_hp;
-        // empty the list of enemy
     }
     /// function to initialize the game
     ///
