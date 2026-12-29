@@ -42,22 +42,14 @@ impl Lamp {
         }
     }
     pub(crate) fn take_hit(&mut self, dmg: u32) {
-        // first we verify if the shield is gone
-        if self.shield == 0 {
-            self.power = self.power.saturating_sub(dmg);
-        } else if (((self.power.saturating_sub(dmg)) / self.max_power) * 100 < 90)
-            && (self.power / self.max_power) * 100 > 90
-        {
-            for d in 0..dmg {
-                // first apply the damage
-                self.power = self.power.saturating_sub(d);
-                // then verify if the new power is under 90%
-                if (self.power / self.max_power) * 100 < 90 {
-                    // if it is, we also apply the damage to the shield
-                    self.shield = self.shield.saturating_sub(d);
-                }
-            }
-        }
+        // all steps ( cuz brain not braining )
+        // is shield broken?
+        // -> yes: apply damage to power, no floor
+        // -> no:
+        // --> is current power > 90% of max and would removing dmg make it go under 90%: ( in loop )
+        // ---> yes: for each damage, apply it, when under 90% also apply damage to shield
+        // - if shield become 0, then we need to remove the floor
+        // - if shield is not 0, and power is like 40 or 50% we need to stop damaging it
     }
     pub(crate) fn update(&mut self) {}
 }
