@@ -51,6 +51,25 @@ impl Lamp {
         // - if shield become 0, then we need to remove the floor
         // - if shield is not 0, and power is like 40 or 50% we need to stop damaging it
         // ---> no: remove damage from lamp only
+        for _ in 0..dmg {
+            // is shield broken?
+            if self.shield == 0 {
+                // removing one without going under 0
+                self.power = self.power.saturating_sub(1);
+            //
+            } else if ((self.power.saturating_sub(1) / self.max_power) * 100) > 90 {
+            }
+        }
+    }
+    /// Will remove 1 from power only if there is more than 50% remaining
+    fn try_remove_one_power(&mut self) {
+        if self.power_percentage() > 50 {
+            self.power = self.power.saturating_sub(1);
+        }
+    }
+    /// Percentage of power left
+    fn power_percentage(&self) -> u32 {
+        (self.power / self.max_power) * 100
     }
     pub(crate) fn update(&mut self) {}
 }
