@@ -50,6 +50,7 @@ impl Lamp {
         // ---> yes: for each damage, apply it, when under 90% also apply damage to shield
         // - if shield become 0, then we need to remove the floor
         // - if shield is not 0, and power is like 40 or 50% we need to stop damaging it
+        // ---> no: remove damage from lamp only
     }
     pub(crate) fn update(&mut self) {}
 }
