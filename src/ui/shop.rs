@@ -7,7 +7,7 @@ use macroquad::prelude::*;
 ///
 /// Returns `UiActions::GoMenu` when clicked ( handled by the main calling function to switch
 /// to `Screen::MainMenu`), otherwise, it returns `UiActions::NoActions`
-fn draw_go_menu_button(screen_w: f32, screen_h: f32) -> UiActions {
+fn draw_go_menu_button() -> UiActions {
     let padding = 20.0;
     let font_size = 24.0;
     let text = "Menu";
@@ -32,7 +32,7 @@ fn draw_go_menu_button(screen_w: f32, screen_h: f32) -> UiActions {
 }
 // TODO documentation
 /// documentation to be done
-fn draw_player_lumen_amount(screen_w: f32, screen_h: f32, player: &Player) {
+fn draw_player_lumen_amount(screen_w: f32, player: &Player) {
     let padding = 20.0;
     let margin = 15.0;
     let font_size = 24.0;
@@ -60,11 +60,11 @@ pub(crate) fn handles_shop(player: &mut Player) -> UiActions {
     let screen_w = screen_width();
     let screen_h = screen_height();
     draw_buy_shield_lvl_1(screen_w, screen_h);
-    draw_player_lumen_amount(screen_w, screen_h, player);
+    draw_player_lumen_amount(screen_w, player);
 
     // we return the menu button actions, since it's
     // the only one that gives an ui actions
-    draw_go_menu_button(screen_w, screen_h)
+    draw_go_menu_button()
 }
 // TODO do documentation
 /// documentation to be done
