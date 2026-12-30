@@ -2,26 +2,11 @@ use crate::player::Player;
 use crate::ui::{UiActions, button};
 use macroquad::prelude::*;
 
-/// handles the drawing & actions for going back to the menu
+/// Draws the `Menu` button (top-left) and returns the correct actions depending
+/// on if it was clicked.
 ///
-/// position: top left
-///
-/// #### Can return
-/// - `GoMenu` : Should be handled by the main function and going to the main menu
-/// - `NoAction` : Like any other, on this part, can simply be caught by the patter `_`
-///
-/// ex:
-///
-/// ```Rust
-/// match draw_go_menu_button(10.0, 10.0) {
-///     UiActions::GoMenu => {
-///         screen = Screen::MainMenu;
-///     }
-///     _ => {
-///         // nothing to be done here
-///     }
-/// }
-/// ```
+/// Returns `UiActions::GoMenu` when clicked ( handled by the main calling function to switch
+/// to `Screen::MainMenu`), otherwise, it returns `UiActions::NoActions`
 fn draw_go_menu_button(screen_w: f32, screen_h: f32) -> UiActions {
     let padding = 20.0;
     let font_size = 24.0;
@@ -31,10 +16,7 @@ fn draw_go_menu_button(screen_w: f32, screen_h: f32) -> UiActions {
     let button_height = dimensions.height + padding * 2.0;
 
     // now the position ( top left of the screen )
-    let pos = vec2(
-        ((screen_w / 2.0) - button_width) / 3.33,
-        screen_h - (screen_h - (button_height / 2.0)),
-    );
+    let pos = vec2(button_width / 2.0, button_height / 2.0);
     let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
     let color = if button_conditions.0 { PURPLE } else { BLACK };
     // now we draw
@@ -78,8 +60,13 @@ fn draw_player_lumen_amount(screen_w: f32, screen_h: f32, player: &Player) {
 /// - `GoMenu` : screen should be changed for the main menu
 pub(crate) fn handles_shop(player: &mut Player) -> UiActions {
     clear_background(DARKGRAY);
+    let screen_w = screen_width();
+    let screen_h = screen_height();
+    draw_buy_shield_lvl_1(screen_w, screen_h);
 
-    UiActions::NoAction
+    // we return the menu button actions, since it's
+    // the only one that gives an ui actions
+    draw_go_menu_button(screen_w, screen_h)
 }
 // TODO do documentation
 /// documentation to be done
@@ -100,8 +87,8 @@ fn draw_buy_shield_lvl_1(screen_w: f32, screen_h: f32) -> bool {
     let button_height = dimensions.height + padding * 2.0;
 
     let pos = vec2(
-        (screen_w - button_width) / 4.0,
-        (screen_h - button_height) / 2.0,
+        screen_w - (screen_w - padding),
+        screen_h - (button_height + padding),
     );
     let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
     // rectangle color
