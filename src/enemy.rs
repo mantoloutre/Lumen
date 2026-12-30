@@ -49,6 +49,8 @@ pub(crate) struct EnemyStats {
     speed: f32,
     /// the color of the enemy
     color: Color,
+    /// lumens_dropped
+    pub(crate) lumens_dropped: f32,
 }
 impl Enemy {
     /// creating a new_default enemy :D
@@ -94,6 +96,7 @@ impl Enemy {
                 radius: 0.4,
                 speed: 3.5,
                 color: Color::from_rgba(180, 40, 40, 255), // darkish red
+                lumens_dropped: 1.0,
             },
             EnemyType::Moth => EnemyStats {
                 // TODO
@@ -104,6 +107,7 @@ impl Enemy {
                 radius: 0.4,
                 speed: 3.0,
                 color: GREEN,
+                lumens_dropped: 2.0,
             },
             EnemyType::LightThief => EnemyStats {
                 // TODO
@@ -114,6 +118,7 @@ impl Enemy {
                 radius: 0.4,
                 speed: 3.0,
                 color: BLUE,
+                lumens_dropped: 3.0,
             },
             EnemyType::Crawler => EnemyStats {
                 max_hp: 100,
@@ -123,6 +128,7 @@ impl Enemy {
                 radius: 0.4,
                 speed: 1.8,
                 color: YELLOW,
+                lumens_dropped: 2.0,
             },
         }
     }

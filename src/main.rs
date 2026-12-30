@@ -162,6 +162,8 @@ async fn main() {
                 appear_mouse();
                 match ui::level_win::draw() {
                     UiActions::QuitLevel => {
+                        // saving lumens in the bank
+                        player.banked_lumens += player.carried_lumens;
                         game_state.level = 1;
                         change_level(
                             &mut game_state,
@@ -284,7 +286,13 @@ async fn logical_block(
     // making sure enemies aren't overlapping
     separate_enemies(enemy_list, map);
     // cleaning the list of dead enemies
-    enemy_list.retain(|e| !e.is_dead());
+    enemy_list.retain(|e| {
+        if e.is_dead() {
+            // adding lumens to carried lumens if enemy is dead
+            player.carried_lumens += e.stats.lumens_dropped;
+        }
+        !e.is_dead()
+    });
 }
 /// the enum containing the different screens
 /// that are going to be used.
