@@ -5,7 +5,6 @@ use crate::{player, rng};
 use macroquad::prelude::*;
 
 pub(crate) struct GameState {
-    pub(crate) minimap_open: bool,
     pub(crate) player_dead: bool,
     pub(crate) level: usize,
 }
@@ -13,7 +12,6 @@ impl GameState {
     /// creating a new_default "GameState"
     pub(crate) fn new() -> Self {
         GameState {
-            minimap_open: false,
             player_dead: false,
             level: 1,
         }
@@ -93,10 +91,5 @@ impl GameState {
                 ))
             }
         }
-    }
-    /// opening or closing the minimap depending on
-    /// if it's already open or not
-    pub(crate) fn toggle_minimap(&mut self) {
-        self.minimap_open = !self.minimap_open;
     }
 }
