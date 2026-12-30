@@ -59,6 +59,40 @@ pub(crate) fn draw(player: &Player) -> UiActions {
         let text_y = pos.y + dialog_height / 2.0 + dimensions.offset_y / 2.0;
         draw_text(text, text_x, text_y, font_size, GOLD);
     }
+    draw_buy_shield_lvl_1(screen_w, screen_h);
 
     UiActions::NoAction
+}
+// TODO do documentation
+/// documentation to be done
+///
+/// ## returns
+///
+/// - true if the button is clicked
+/// - false if the button is not clicked
+fn draw_buy_shield_lvl_1(screen_w: f32, screen_h: f32) -> bool {
+    let font_size = 24.0;
+    let text = "Shield Lvl 1";
+    let padding = 20.0;
+    let dimensions = measure_text(text, None, font_size as u16, 1.0);
+    let button_width = dimensions.width + padding * 2.0;
+    let button_height = dimensions.height + padding * 2.0;
+
+    let pos = vec2(
+        (screen_w - button_width) / 1.8,
+        (screen_h - button_height) / 2.0,
+    );
+    let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
+    // rectangle color
+    let color = if button_conditions.0 { GRAY } else { BLACK };
+
+    // text stuff
+    let text_x = pos.x + padding;
+    let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 2.0;
+
+    // drawing everything
+    draw_rectangle(pos.x, pos.y, button_width, button_height, color);
+    draw_text(text, text_x, text_y, font_size, SKYBLUE);
+
+    button_conditions.1
 }
