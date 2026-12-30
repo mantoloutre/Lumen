@@ -160,10 +160,16 @@ async fn main() {
             }
             Screen::Win => {
                 appear_mouse();
+                // debug stuff
+                println!(
+                    "b_l: {}, C_L: {}",
+                    player.banked_lumens, player.carried_lumens
+                );
                 match ui::level_win::draw() {
                     UiActions::QuitLevel => {
                         // saving lumens in the bank
                         player.banked_lumens += player.carried_lumens;
+                        player.carried_lumens = 0.0;
                         game_state.level = 1;
                         change_level(
                             &mut game_state,
