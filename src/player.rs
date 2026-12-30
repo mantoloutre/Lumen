@@ -5,7 +5,6 @@ pub(crate) mod camera;
 pub(crate) mod drawing;
 mod lamp;
 
-use crate::Screen;
 use crate::enemy::Enemy;
 use crate::player::lamp::Lamp;
 use camera::Camera;
@@ -182,6 +181,8 @@ impl Player {
         self.try_moving(map, wanted_position);
         // reduce the hit marker duration so it can eventually disappear
         self.hit_marker_timer = (self.hit_marker_timer - delta_time).max(0.0);
+        // updating the lamp
+        self.lamp.update(delta_time);
     }
     ///function to see if a move is legal or not.
     ///

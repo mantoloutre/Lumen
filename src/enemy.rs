@@ -11,7 +11,7 @@ pub(crate) enum EnemyType {
     /// just a standard enemy that basically run at you and won't stop
     /// until the player is dead or the enemy is dead
     Crawler,
-    /// the lurker basically freeze at lights ( im not sure how i wanna do it)
+    /// the lurker basically freeze at lights
     Lurker { frozen: bool },
     /// suicide enemy, get as close as it can do you and explode on u ( idk if i wanna do
     /// explosion )
@@ -154,8 +154,8 @@ impl Enemy {
         let dist = diff.length();
         // verifying if the player is in the attack range
         if dist < self.stats.attack_range {
-            // the damage dealt to the player and making sure doesn't go below 0
-            player.lamp.power = player.lamp.power.saturating_sub(self.stats.dmg);
+            // damaging the lamp
+            player.lamp.take_hit(self.stats.dmg);
             // to calculate lamp radius its basically (current * hp) / max_hp ( so like in % )
             player.lamp.radius =
                 (player.lamp.max_radius * player.lamp.power as f32) / player.lamp.max_power as f32;
@@ -163,22 +163,21 @@ impl Enemy {
             self.attack_timer = self.stats.attack_cooldown;
         }
     }
-    /// function to take a normal hit
+    /// Apply damage to the enemy without and prevents hp from going below 0
+    ///
+    /// This function doesn't handle the enemy dying, this must be handled in the main.
     pub(crate) fn take_normal_hit(&mut self, damage: u32) {
-        // removing hp and minimum 0 hp, cant go under
         self.hp = self.hp.saturating_sub(damage);
-        // NOTE: the dying is handled in the main, because this function only handles
-        // a single enemy, it doesn't know the existence of the others.
     }
     /// simple function to return if the enemy is dead or not
     pub(crate) fn is_dead(&self) -> bool {
         self.hp == 0
     }
-    /// function to see if the enemy can receive the shot sent by the player
+    /// Can the enemy receive the shot the player sent
     ///
     /// if the enemy can receive the shot, will return Some(entry_dist)
     ///
-    /// entry_dist being from origin toward side of the enemy circle
+    /// `entry_dist` being the distance between the origin and the edge of the enemy.
     pub(crate) fn try_receive_shot(&self, origin: Vec2, dir: Vec2, map: &GameMap) -> Option<f32> {
         let vector_toward_enemy = self.pos - origin;
         // how far along the shot line the enemy is
