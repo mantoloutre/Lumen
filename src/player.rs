@@ -31,14 +31,35 @@ pub(crate) struct Player {
     pub(crate) touched_enemy: bool,
     /// everything about the light for the player
     pub(crate) lamp: Lamp,
+    /// the different boost applied to the player
+    pub(crate) boosts: PlayerUpgrades,
 }
 
 pub(crate) struct PlayerUpgrades {
     shield_lvl: u32,
+    shield: u32,
     power_lvl: u32,
+    power: u32,
     speed_lvl: u32,
+    speed: u32,
     damage_lvl: u32,
+    damage: u32,
     coin_multiplier_lvl: u32,
+    coin_multiplier: u32,
+}
+impl PlayerUpgrades {
+    /// Create the default state for the Player upgrades.
+    ///
+    /// All is initiated to 0
+    fn new() -> Self {
+        PlayerUpgrades {
+            shield_lvl: 0,
+            power_lvl: 0,
+            speed_lvl: 0,
+            damage_lvl: 0,
+            coin_multiplier_lvl: 0,
+        }
+    }
 }
 impl Player {
     pub(crate) const PLAYER_SPEED: f32 = 4.0;
@@ -55,8 +76,17 @@ impl Player {
             touched_enemy: false,
             lamp: Lamp::new(8.0, 8.0),
             carried_lumens: 0.0,
-            banked_lumens: 0.0, // TODO change when save file is done
+            banked_lumens: 0.0,
+            boosts: PlayerUpgrades::new(),
         }
+    }
+    /// level up the shield and apply update to the data too
+    pub(crate) fn level_up_shield(&mut self) {
+        self.boosts.shield_lvl += 1;
+        self.lamp.max_shield += 10;
+    }
+    pub(crate) fn level_up_speed(&mut self) {
+        self.boosts.speed_lvl += 1;
     }
 
     ///function to handle the input for moving and looking
@@ -84,16 +114,16 @@ impl Player {
             }
         } else {
             if up {
-                dir += self.dir;
+                dir += self.dir + self.boosts.speed_lvl as f32;
             }
             if down {
-                dir -= self.dir;
+                dir -= self.dir + self.boosts.speed_lvl as f32;
             }
             if left {
-                dir += vec2(self.dir.y, -self.dir.x);
+                dir += vec2(self.dir.y, -self.dir.x) + self.boosts.speed_lvl as f32;
             }
             if right {
-                dir += vec2(-self.dir.y, self.dir.x);
+                dir += vec2(-self.dir.y, self.dir.x) + self.boosts.speed_lvl as f32;
             }
         }
         dir

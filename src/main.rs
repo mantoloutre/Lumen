@@ -139,7 +139,6 @@ async fn main() {
                 }
             }
             Screen::Death => {
-                // TODO handle the death screen
                 appear_mouse();
                 match ui::death_screen::render_death_screen(&mut game_state) {
                     UiActions::QuitLevel => {

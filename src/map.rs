@@ -13,8 +13,6 @@ pub(crate) struct GameMap {
     height: usize,
     /// the player spawn (unique)
     pub(crate) player_spawn: Vec2,
-    /// the enemy spawn ( can be multiple ) TODO maybe GameMap doesn't need the enemy_spawns?
-    pub(crate) enemy_spawns: Vec<Vec2>,
 }
 pub(crate) struct MapFile {
     /// the Vec containing each rows of tiles
@@ -56,11 +54,10 @@ impl MapFile {
     pub(crate) fn new(level: usize) -> Self {
         // create the file path depending on the level the player is at
         let file_path = format!("assets/level{}.txt", level);
-        let map_file = read_data_from_text(&file_path).unwrap_or_else(|e| {
+        read_data_from_text(&file_path).unwrap_or_else(|e| {
             println!("Couldn't load the file : {}", e);
             Self::fall_back()
-        });
-        map_file
+        })
     }
 
     /// in case there is a problem, this is the classic map and everything works
@@ -125,7 +122,6 @@ impl GameMap {
             width: map_file.width,
             height: map_file.height,
             player_spawn: map_file.player_spawn,
-            enemy_spawns: map_file.enemy_spawns,
         }
     }
     /// this function will return the size of the cell depending on the width
@@ -186,7 +182,7 @@ impl GameMap {
     ///
     /// ## note
     ///
-    /// no need to give a tile position, just gijve any position and this
+    /// no need to give a tile position, just give any position and this
     /// function will automatically convert it to a tile by calling get_tile_with_pos
     pub(crate) fn get_tile_right(&self, tile: Vec2) -> (Vec2, u8) {
         let the_tile = Self::get_tile_with_pos(tile);
