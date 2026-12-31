@@ -13,10 +13,22 @@ pub(crate) fn handles_shop(player: &mut Player) -> UiActions {
     clear_background(DARKGRAY);
     let screen_w = screen_width();
     let screen_h = screen_height();
-    let shield_lvl_1_dimensions = draw_buy_shield_lvl_1(screen_w, screen_h);
+    let shield_lvl_1_dimensions = draw_buy_shield_lvl_1(screen_w, screen_h).1;
     let speed_lvl_1_dimensions =
-        draw_buy_speed_lvl_1(screen_w, screen_h, shield_lvl_1_dimensions.1.0);
-    draw_power_lvl_1(screen_w, screen_h, speed_lvl_1_dimensions.1.0);
+        draw_buy_speed_lvl_1(screen_w, screen_h, shield_lvl_1_dimensions.0).1;
+    let power_lvl_1_dims = draw_power_lvl_1(
+        screen_w,
+        screen_h,
+        shield_lvl_1_dimensions.0 + speed_lvl_1_dimensions.0,
+    )
+    .1;
+    let dmg_lvl_1_dims = draw_damage_lvl_1(
+        screen_w,
+        screen_h,
+        shield_lvl_1_dimensions.0 + speed_lvl_1_dimensions.0 + power_lvl_1_dims.0,
+    )
+    .1;
+
     draw_player_lumen_amount(screen_w, player);
 
     // we return the menu button actions, since it's
@@ -152,24 +164,26 @@ fn draw_buy_speed_lvl_1(
 /// Draws the button to buy the power level 1 upgrade
 ///
 /// ## params
-/// `button_left_width` : the width of the button to the left of this one.
-/// In this case, it should be the button to buy the speed upgrades
+/// `left_offset` the cumulative width of the left, so the button doesn't
+/// overlap on another button
 ///
 /// ## returns
 /// `(was_clicked, (button_width, button_height))`
 ///
 /// `was_clicked`: was the button clicked or not
-fn draw_power_lvl_1(screen_w: f32, screen_h: f32, button_left_width: f32) -> (bool, (f32, f32)) {
+fn draw_power_lvl_1(screen_w: f32, screen_h: f32, left_offset: f32) -> (bool, (f32, f32)) {
     let font_size = 24.0;
     let text = "Power Lvl 1\n30 coins";
     let padding = 20.0;
     let margin = 15.0;
+    // 2 buttons, 5.0 * 2 buttons
+    let space_between_buttons = 10.0;
     let dimensions = measure_multiline_text(text, None, font_size as u16, 1.0, None);
     let button_width = dimensions.width + padding * 2.0;
     let button_height = dimensions.height + padding * 2.0;
 
     let pos = vec2(
-        screen_w - (screen_w - margin - button_left_width),
+        margin + left_offset + space_between_buttons,
         screen_h - (button_height + margin),
     );
     let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
@@ -183,5 +197,43 @@ fn draw_power_lvl_1(screen_w: f32, screen_h: f32, button_left_width: f32) -> (bo
     draw_rectangle(pos.x, pos.y, button_width, button_height, color);
     draw_multiline_text(text, text_x, text_y, font_size, None, SKYBLUE);
 
+    (button_conditions.1, (button_width, button_height))
+}
+/// Draws the button to buy the level 1 damage upgrade
+///
+/// ## params
+/// `left_offset`: the cumulative width needed to correctly place the button on the screen
+///
+/// It's needed to not have to manually place it close.
+/// ## returns
+///
+/// `(was_clicked, (button_width, button_height))`
+///
+/// `was_clicked`: was the button clicked or not
+fn draw_damage_lvl_1(screen_w: f32, screen_h: f32, left_offset: f32) -> (bool, (f32, f32)) {
+    let font_size = 24.0;
+    let text = "Damage Lvl 1\n25 coins";
+    let padding = 20.0;
+    let margin = 15.0;
+    // 3 buttons, 5.0 * 3 buttons
+    let total_space_between_buttons = 15.0;
+    let dimensions = measure_multiline_text(text, None, font_size as u16, 1.0, None);
+    let button_width = dimensions.width + padding * 2.0;
+    let button_height = dimensions.height + padding * 2.0;
+
+    let pos = vec2(
+        margin + left_offset + total_space_between_buttons,
+        screen_h - (button_height + margin),
+    );
+    let button_conditions = button(Rect::new(pos.x, pos.y, button_width, button_height));
+    // rectangle color
+    let color = if button_conditions.0 { GRAY } else { BLACK };
+
+    // text stuff
+    let text_x = pos.x + padding;
+    let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 2.0 - padding / 2.0;
+    // drawing everything
+    draw_rectangle(pos.x, pos.y, button_width, button_height, color);
+    draw_multiline_text(text, text_x, text_y, font_size, None, SKYBLUE);
     (button_conditions.1, (button_width, button_height))
 }
