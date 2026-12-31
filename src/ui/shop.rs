@@ -78,10 +78,10 @@ fn draw_buy_shield_lvl_1(screen_w: f32, screen_h: f32) -> bool {
     // - buying price
 
     let font_size = 24.0;
-    let text = "Shield Lvl 1";
+    let text = "Shield Lvl 1\n100 coins".to_string();
     let padding = 20.0;
     let margin = 15.0;
-    let dimensions = measure_text(text, None, font_size as u16, 1.0);
+    let dimensions = measure_multiline_text(&text, None, font_size as u16, 1.0, None);
     let button_width = dimensions.width + padding * 2.0;
     let button_height = dimensions.height + padding * 2.0;
 
@@ -95,11 +95,10 @@ fn draw_buy_shield_lvl_1(screen_w: f32, screen_h: f32) -> bool {
 
     // text stuff
     let text_x = pos.x + padding;
-    let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 2.0;
-
+    let text_y = pos.y + button_height / 2.0 + dimensions.offset_y / 2.0 - padding / 2.0;
     // drawing everything
     draw_rectangle(pos.x, pos.y, button_width, button_height, color);
-    draw_text(text, text_x, text_y, font_size, SKYBLUE);
+    draw_multiline_text(text, text_x, text_y, font_size, None, SKYBLUE);
 
     button_conditions.1
 }
