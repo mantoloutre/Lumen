@@ -29,6 +29,8 @@ pub(crate) struct Player {
     /// if the player hit an enemy or no TODO maybe this doesn't belong here?
     /// ( maybe let since only used to show the hit marker? )
     pub(crate) touched_enemy: bool,
+    /// the boost applied for the speed
+    pub(crate) speed: f32,
     /// everything about the light for the player
     pub(crate) lamp: Lamp,
     /// the different boost applied to the player
@@ -37,15 +39,10 @@ pub(crate) struct Player {
 
 pub(crate) struct PlayerUpgrades {
     shield_lvl: u32,
-    shield: u32,
     power_lvl: u32,
-    power: u32,
     speed_lvl: u32,
-    speed: u32,
     damage_lvl: u32,
-    damage: u32,
     coin_multiplier_lvl: u32,
-    coin_multiplier: u32,
 }
 impl PlayerUpgrades {
     /// Create the default state for the Player upgrades.
@@ -62,7 +59,6 @@ impl PlayerUpgrades {
     }
 }
 impl Player {
-    pub(crate) const PLAYER_SPEED: f32 = 4.0;
     pub(crate) const SHOT_COOLDOWN: f32 = 0.5;
     pub(crate) const HIT_MARKER_DURATION: f32 = 0.15;
     pub(crate) fn new(pos: Vec2, dir: Vec2) -> Self {
@@ -74,6 +70,7 @@ impl Player {
             shot_timer: 0.0,
             hit_marker_timer: 0.0,
             touched_enemy: false,
+            speed: 4.0,
             lamp: Lamp::new(8.0, 8.0),
             carried_lumens: 0.0,
             banked_lumens: 0.0,
@@ -85,8 +82,11 @@ impl Player {
         self.boosts.shield_lvl += 1;
         self.lamp.max_shield += 10;
     }
+    /// level up the speed
     pub(crate) fn level_up_speed(&mut self) {
+        self.banked_lumens -= 20.0;
         self.boosts.speed_lvl += 1;
+        self.speed = self.boosts.speed_lvl as f32 * 0.2 + 3.5;
     }
 
     ///function to handle the input for moving and looking
@@ -114,16 +114,16 @@ impl Player {
             }
         } else {
             if up {
-                dir += self.dir + self.boosts.speed_lvl as f32;
+                dir += self.dir;
             }
             if down {
-                dir -= self.dir + self.boosts.speed_lvl as f32;
+                dir -= self.dir;
             }
             if left {
-                dir += vec2(self.dir.y, -self.dir.x) + self.boosts.speed_lvl as f32;
+                dir += vec2(self.dir.y, -self.dir.x);
             }
             if right {
-                dir += vec2(-self.dir.y, self.dir.x) + self.boosts.speed_lvl as f32;
+                dir += vec2(-self.dir.y, self.dir.x);
             }
         }
         dir
@@ -215,7 +215,7 @@ impl Player {
         //modify where he's looking at
         self.input_good_looking_direction(mini_open);
         let move_direction = moving_direction.normalize_or_zero();
-        let wanted_position = self.pos + move_direction * Self::PLAYER_SPEED * delta_time;
+        let wanted_position = self.pos + move_direction * self.speed * delta_time;
         self.try_moving(map, wanted_position);
         // reduce the hit marker duration so it can eventually disappear
         self.hit_marker_timer = (self.hit_marker_timer - delta_time).max(0.0);

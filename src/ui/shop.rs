@@ -14,15 +14,18 @@ pub(crate) fn handles_shop(player: &mut Player) -> UiActions {
     let screen_w = screen_width();
     let screen_h = screen_height();
     let shield_lvl_1 = draw_buy_shield_lvl_1(screen_w, screen_h);
-    let speed_lvl_1 = draw_buy_speed_lvl_1(screen_w, screen_h, shield_lvl_1.1.0);
-    let power_lvl_1 = draw_power_lvl_1(screen_w, screen_h, shield_lvl_1.1.0 + speed_lvl_1.1.0);
+    let speed_lvl_up = draw_buy_speed_lvl_1(screen_w, screen_h, shield_lvl_1.1.0);
+    let power_lvl_1 = draw_power_lvl_1(screen_w, screen_h, shield_lvl_1.1.0 + speed_lvl_up.1.0);
     let dmg_lvl_1 = draw_damage_lvl_1(
         screen_w,
         screen_h,
-        shield_lvl_1.1.0 + speed_lvl_1.1.0 + power_lvl_1.1.0,
+        shield_lvl_1.1.0 + speed_lvl_up.1.0 + power_lvl_1.1.0,
     );
-    if shield_lvl_1.0 {
+    if shield_lvl_1.0 && player.banked_lumens > 40.0 {
         player.level_up_shield();
+    }
+    if speed_lvl_up.0 && player.banked_lumens >= 20.0 {
+        player.level_up_speed();
     }
 
     draw_player_lumen_amount(screen_w, player);
