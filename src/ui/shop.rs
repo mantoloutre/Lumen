@@ -1,7 +1,39 @@
 use crate::player::Player;
 use crate::ui::{UiActions, button};
 use macroquad::prelude::*;
-
+enum Upgrade {
+    Shield,
+    Power,
+    Speed,
+    Damage,
+    CoinMultiplier,
+}
+impl Upgrade {
+    /// Computes the name of the buttons with its level
+    fn button_name(&self, level: u32) -> String {
+        match self {
+            Upgrade::Shield => format!("Shield Lvl {}", level),
+            Upgrade::Power => format!("Power Lvl {}", level),
+            Upgrade::Speed => format!("Speed Lvl {}", level),
+            Upgrade::Damage => format!("Damage Lvl {}", level),
+            Upgrade::CoinMultiplier => format!("Coin Multiplier {}", level),
+        }
+    }
+}
+struct BuyingButton {
+    name: String,
+    font_size: u16,
+    padding: f32,
+    margin: f32,
+    pos: Vec2,
+}
+impl BuyingButton {
+    fn new(kind: Upgrade) -> Self {
+        BuyingButton {
+            name: kind.button_name(),
+        }
+    }
+}
 /// draw and handles the shop.
 ///
 /// will handle the buttons buying
