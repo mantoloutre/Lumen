@@ -32,6 +32,14 @@ pub(crate) struct Player {
     /// everything about the light for the player
     pub(crate) lamp: Lamp,
 }
+
+pub(crate) struct PlayerUpgrades {
+    shield_lvl: u32,
+    power_lvl: u32,
+    speed_lvl: u32,
+    damage_lvl: u32,
+    coin_multiplier_lvl: u32,
+}
 impl Player {
     pub(crate) const PLAYER_SPEED: f32 = 4.0;
     pub(crate) const SHOT_COOLDOWN: f32 = 0.5;
