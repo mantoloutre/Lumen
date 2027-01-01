@@ -214,12 +214,16 @@ fn disappear_mouse() {
 }
 /// This is simply a "cheat function" to be able to finish level
 /// as quick as possible if i need to test stuff according to the level
-async fn cheating_stuff(enemy_list: &mut [Enemy]) {
+async fn cheating_stuff(enemy_list: &mut [Enemy], player: &mut Player) {
     // this will set the hp of each enemy to 0
     if is_key_pressed(KeyCode::U) {
         for enemy in enemy_list {
             enemy.hp = 0;
         }
+    }
+    // adding some money :D
+    if is_key_pressed(KeyCode::Key9) {
+        player.banked_lumens += 999.0;
     }
 }
 /// function to render everything when in the minimap view
@@ -329,7 +333,7 @@ async fn stuff_before_main_game_loop(
 ) -> UiActions {
     // the stuff for cheating
     // TODO remove when done testing and remove before shipping
-    cheating_stuff(enemy_list).await;
+    cheating_stuff(enemy_list, player).await;
     if is_key_pressed(KeyCode::L) {
         game_state.reset_level(enemy_list, player, map.player_spawn, camera);
     }

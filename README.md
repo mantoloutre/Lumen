@@ -13,13 +13,14 @@ darkness :3.
 
 - wasd / arrow key moving
 - mouse aiming (only 3d view )
-- tab button (switch from 3d view to minimap view)
+- `tab` button (switch from 3d view to minimap view)
 - left-click: shoot (only in 3d view )
-- l / b / n : reset/previous/next level (if the level doesn't exist
+- `l` / `b` / `n` : reset/previous/next level (if the level doesn't exist
   you just get the old map)
-- m: main menu/ start game
-- u (will be removed at some point): kill all enemies
-- p: pause game (doesn't reset level )
+- `m`: main menu/ start game
+- `u` (will be removed at some point): kill all enemies
+- `p`: pause game (doesn't reset level )
+- `9`: (in game) add 999 to banked_lumens
 
 ## The idea behind it
 
