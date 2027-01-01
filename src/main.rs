@@ -33,7 +33,6 @@ async fn main() {
         clear_background(BLACK);
         match screen {
             Screen::MainMenu => {
-                // TODO handle main menu
                 // unlock mouse and appear it
                 appear_mouse();
                 match ui::main_menu::draw().await {
@@ -122,11 +121,9 @@ async fn main() {
                 }
             }
             Screen::Paused => {
-                // TODO handle paused menu
                 // unlock mouse and appear it
                 appear_mouse();
                 match ui::pause_screen::draw().await {
-                    // TODO finish this
                     UiActions::ResumeLevel => {
                         screen = Screen::Playing3d;
                     }

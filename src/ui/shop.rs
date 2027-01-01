@@ -33,6 +33,7 @@ impl Upgrade {
 struct BuyingButton {
     name: String,
     pos: Vec2,
+    kind: Upgrade,
 }
 impl BuyingButton {
     const SPACE_BETWEEN_BUTTONS: f32 = 5.0;
@@ -46,10 +47,18 @@ impl BuyingButton {
         BuyingButton {
             name: kind.button_name(level, kind.get_price(level)),
             pos: Vec2::ZERO,
+            kind,
         }
     }
-    /// draw the button, will return the new offset? TODO verify this
-    fn draw(&mut self, offset_left: f32, screen_w: f32, screen_h: f32) -> f32 {
+    /// Draws and handles the button.
+    ///
+    /// ## returns
+    ///
+    /// `(new offset_left, was_clicked)`
+    ///
+    /// `was_clicked`: was the button clicked or not
+    /// `new offset_left`: the new offset to the left for the next button
+    fn draw(&mut self, offset_left: f32, screen_w: f32, screen_h: f32) -> (f32, bool) {
         let dimensions =
             measure_multiline_text(&self.name, None, Self::FONT_SIZE as u16, 1.0, None);
         let button_width = dimensions.width + Self::PADDING * 2.0;
@@ -78,16 +87,42 @@ impl BuyingButton {
         let color = if button_conditions.0 { GRAY } else { BLACK };
         draw_rectangle(self.pos.x, self.pos.y, button_width, button_height, color);
         draw_multiline_text(&self.name, text_x, text_y, Self::FONT_SIZE, None, SKYBLUE);
-        button_width + Self::SPACE_BETWEEN_BUTTONS
+        (
+            button_width + Self::SPACE_BETWEEN_BUTTONS,
+            button_conditions.1,
+        )
     }
 }
 // TODO documentation
-fn drawing_buying_buttons(button_list: &mut [BuyingButton; 5]) {
+fn drawing_buying_buttons(button_list: &mut [BuyingButton; 5], player: &mut Player) {
     let mut offset_left = BuyingButton::MARGIN;
     let screen_w = screen_width();
     let screen_h = screen_height();
     for button in button_list.iter_mut() {
-        offset_left += button.draw(offset_left, screen_w, screen_h);
+        let button_information = button.draw(offset_left, screen_w, screen_h);
+        offset_left += button_information.0;
+        if button_information.1 {
+            // if the button is clicked
+            match button.kind {
+                Upgrade::Speed => {
+                    player.level_up_speed(button.kind.get_price(player.boosts.speed_lvl));
+                }
+                Upgrade::Shield => {
+                    player.level_up_shield(button.kind.get_price(player.boosts.shield_lvl));
+                }
+                Upgrade::Damage => {
+                    player.level_up_damage(button.kind.get_price(player.boosts.damage_lvl));
+                }
+                Upgrade::Power => {
+                    player.level_up_power(button.kind.get_price(player.boosts.power_lvl));
+                }
+                Upgrade::CoinMultiplier => {
+                    player.level_up_coin_multiplier(
+                        button.kind.get_price(player.boosts.coin_multiplier_lvl),
+                    );
+                }
+            }
+        }
     }
 }
 /// draw and handles the shop.
@@ -128,7 +163,7 @@ pub(crate) fn handles_shop(player: &mut Player) -> UiActions {
             Upgrade::CoinMultiplier.get_price(player.boosts.coin_multiplier_lvl),
         ),
     ];
-    drawing_buying_buttons(&mut buttons);
+    drawing_buying_buttons(&mut buttons, player);
 
     draw_player_lumen_amount(screen_w, player);
 

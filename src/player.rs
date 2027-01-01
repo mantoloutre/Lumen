@@ -35,6 +35,8 @@ pub(crate) struct Player {
     pub(crate) lamp: Lamp,
     /// the different boost applied to the player
     pub(crate) boosts: PlayerUpgrades,
+    pub(crate) damage: u32,
+    pub(crate) coin_multiplier: f32,
 }
 
 pub(crate) struct PlayerUpgrades {
@@ -75,18 +77,46 @@ impl Player {
             carried_lumens: 0.0,
             banked_lumens: 0.0,
             boosts: PlayerUpgrades::new(),
+            damage: 10,
+            coin_multiplier: 1.0,
         }
     }
     /// level up the shield and apply update to the data too
-    pub(crate) fn level_up_shield(&mut self) {
-        self.boosts.shield_lvl += 1;
-        self.lamp.max_shield += 10;
+    pub(crate) fn level_up_shield(&mut self, price: f32) {
+        if self.banked_lumens >= price {
+            self.banked_lumens -= price;
+            self.boosts.shield_lvl += 1;
+            self.lamp.max_shield += 10;
+        }
     }
     /// level up the speed
-    pub(crate) fn level_up_speed(&mut self) {
-        self.banked_lumens -= 20.0;
-        self.boosts.speed_lvl += 1;
-        self.speed = self.boosts.speed_lvl as f32 * 0.2 + 3.5;
+    pub(crate) fn level_up_speed(&mut self, price: f32) {
+        if self.banked_lumens >= price {
+            self.banked_lumens -= price;
+            self.boosts.speed_lvl += 1;
+            self.speed = self.boosts.speed_lvl as f32 * 0.2 + 3.5;
+        }
+    }
+    pub(crate) fn level_up_power(&mut self, price: f32) {
+        if self.banked_lumens >= price {
+            self.banked_lumens -= price;
+            self.boosts.power_lvl += 1;
+            self.lamp.max_power += 10;
+        }
+    }
+    pub(crate) fn level_up_damage(&mut self, price: f32) {
+        if self.banked_lumens >= price {
+            self.banked_lumens -= price;
+            self.boosts.damage_lvl += 1;
+            self.damage += 2;
+        }
+    }
+    pub(crate) fn level_up_coin_multiplier(&mut self, price: f32) {
+        if self.banked_lumens >= price {
+            self.banked_lumens -= price;
+            self.boosts.coin_multiplier_lvl += 1;
+            self.coin_multiplier += 0.2;
+        }
     }
 
     ///function to handle the input for moving and looking
