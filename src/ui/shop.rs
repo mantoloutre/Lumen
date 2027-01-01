@@ -65,16 +65,17 @@ impl BuyingButton {
         let button_height = dimensions.height + Self::PADDING * 2.0;
         // FIXME make button not go outside of playing screen
         // TODO maybe just make base screen bigger..?
-        if offset_left > screen_w {
+        if offset_left + button_width + Self::SPACE_BETWEEN_BUTTONS > screen_w {
             self.pos = vec2(
-                Self::MARGIN,
-                screen_h - (button_height + Self::MARGIN + Self::SPACE_BETWEEN_BUTTONS),
+                Self::MARGIN * 2.0 + Self::SPACE_BETWEEN_BUTTONS,
+                screen_h - (button_height * 2.0 + Self::MARGIN + Self::SPACE_BETWEEN_BUTTONS),
+            );
+        } else {
+            self.pos = vec2(
+                Self::MARGIN + offset_left + Self::SPACE_BETWEEN_BUTTONS,
+                screen_h - (button_height + Self::MARGIN),
             );
         }
-        self.pos = vec2(
-            Self::MARGIN + offset_left + Self::SPACE_BETWEEN_BUTTONS,
-            screen_h - (button_height + Self::MARGIN),
-        );
         let button_conditions = button(Rect::new(
             self.pos.x,
             self.pos.y,

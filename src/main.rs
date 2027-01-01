@@ -308,18 +308,18 @@ enum Screen {
 /// ## what does it do:
 ///
 /// - seeing if the enemy is dead
-/// - open or close the main menu, if applicable ( only if "m" key is pressed )
-/// - reset the game, if applicable ( only if "l" key is pressed )
-/// - change the level, if applicable ( only if "b" or "n" is pressed )
-///     - b will make level go down ( by 1 ) ( min 0 )
-///     - n will make level go up ( by 1 ) ( fallback if level doesn't exist )
+/// - open or close the main menu, if applicable ( only if `m` key is pressed )
+/// - reset the game, if applicable ( only if `l` key is pressed )
+/// - change the level, if applicable ( only if `b` or `n` is pressed )
+///     - `b` will make level go down ( by 1 ) ( min 0 )
+///     - `n` will make level go up ( by 1 ) ( fallback if level doesn't exist )
 ///
 /// ## can return
 ///
-/// - PauseLevel
-/// - QuitLevel
-/// - ToggleMinimap
-/// - NoAction
+/// - `PauseLevel`
+/// - `QuitLevel`
+/// - `ToggleMinimap`
+/// - `NoAction`
 async fn stuff_before_main_game_loop(
     game_state: &mut GameState,
     enemy_list: &mut Vec<Enemy>,
@@ -333,7 +333,6 @@ async fn stuff_before_main_game_loop(
     if is_key_pressed(KeyCode::L) {
         game_state.reset_level(enemy_list, player, map.player_spawn, camera);
     }
-    //
     if is_key_pressed(KeyCode::P) {
         return UiActions::PauseLevel;
     }
