@@ -340,9 +340,6 @@ async fn stuff_before_main_game_loop(
     if is_key_pressed(KeyCode::P) {
         return UiActions::PauseLevel;
     }
-    if is_key_pressed(KeyCode::M) {
-        return UiActions::QuitLevel;
-    }
     if is_key_pressed(KeyCode::Tab) {
         return UiActions::ToggleMinimap;
     }
