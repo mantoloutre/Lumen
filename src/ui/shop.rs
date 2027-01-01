@@ -54,6 +54,14 @@ impl BuyingButton {
             measure_multiline_text(&self.name, None, Self::FONT_SIZE as u16, 1.0, None);
         let button_width = dimensions.width + Self::PADDING * 2.0;
         let button_height = dimensions.height + Self::PADDING * 2.0;
+        // FIXME make button not go outside of playing screen
+        // TODO maybe just make base screen bigger..?
+        if offset_left > screen_w {
+            self.pos = vec2(
+                Self::MARGIN,
+                screen_h - (button_height + Self::MARGIN + Self::SPACE_BETWEEN_BUTTONS),
+            );
+        }
         self.pos = vec2(
             Self::MARGIN + offset_left + Self::SPACE_BETWEEN_BUTTONS,
             screen_h - (button_height + Self::MARGIN),
