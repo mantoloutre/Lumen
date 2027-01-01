@@ -38,11 +38,11 @@ pub(crate) struct Player {
 }
 
 pub(crate) struct PlayerUpgrades {
-    shield_lvl: u32,
-    power_lvl: u32,
-    speed_lvl: u32,
-    damage_lvl: u32,
-    coin_multiplier_lvl: u32,
+    pub(crate) shield_lvl: u32,
+    pub(crate) power_lvl: u32,
+    pub(crate) speed_lvl: u32,
+    pub(crate) damage_lvl: u32,
+    pub(crate) coin_multiplier_lvl: u32,
 }
 impl PlayerUpgrades {
     /// Create the default state for the Player upgrades.

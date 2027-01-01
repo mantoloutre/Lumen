@@ -9,29 +9,74 @@ enum Upgrade {
     CoinMultiplier,
 }
 impl Upgrade {
-    /// Computes the name of the buttons with its level
-    fn button_name(&self, level: u32) -> String {
+    /// Computes the name of the buttons with its level and its price
+    fn button_name(&self, level: u32, price: f32) -> String {
         match self {
-            Upgrade::Shield => format!("Shield Lvl {}", level),
-            Upgrade::Power => format!("Power Lvl {}", level),
-            Upgrade::Speed => format!("Speed Lvl {}", level),
-            Upgrade::Damage => format!("Damage Lvl {}", level),
-            Upgrade::CoinMultiplier => format!("Coin Multiplier {}", level),
+            Upgrade::Shield => format!("Shield Lvl {}\n{} lumens", level, price),
+            Upgrade::Power => format!("Power Lvl {}\n{} lumens", level, price),
+            Upgrade::Speed => format!("Speed Lvl {}\n{} lumens", level, price),
+            Upgrade::Damage => format!("Damage Lvl {}\n{} lumens", level, price),
+            Upgrade::CoinMultiplier => format!("Coin Multiplier {}\n{} lumens", level, price),
+        }
+    }
+    /// Computes the price of the upgrade depending on its level
+    fn get_price(&self, level: u32) -> f32 {
+        match self {
+            Upgrade::Shield => 40.0 * (1.0 + level as f32 / 10.0),
+            Upgrade::Power => 20.0 * (1.0 + level as f32 / 10.0),
+            Upgrade::Speed => 30.0 * (1.0 + level as f32 / 10.0),
+            Upgrade::Damage => 35.0 + (1.0 + level as f32 / 10.0),
+            Upgrade::CoinMultiplier => 100.0 + (1.0 + level as f32 / 10.0),
         }
     }
 }
 struct BuyingButton {
     name: String,
-    font_size: u16,
-    padding: f32,
-    margin: f32,
     pos: Vec2,
 }
 impl BuyingButton {
-    fn new(kind: Upgrade) -> Self {
+    const SPACE_BETWEEN_BUTTONS: f32 = 5.0;
+    const MARGIN: f32 = 10.0;
+    const PADDING: f32 = 10.0;
+    const FONT_SIZE: f32 = 24.0;
+    /// Creates a default BuyingButton.
+    ///
+    /// position needs to be computed, or else they will all overlap
+    fn new(kind: Upgrade, level: u32, price: f32) -> Self {
         BuyingButton {
-            name: kind.button_name(),
+            name: kind.button_name(level, kind.get_price(level)),
+            pos: Vec2::ZERO,
         }
+    }
+    /// draw the button, will return the new offset? TODO verify this
+    fn draw(&mut self, offset_left: f32, screen_w: f32, screen_h: f32) -> f32 {
+        let dimensions =
+            measure_multiline_text(&self.name, None, Self::FONT_SIZE as u16, 1.0, None);
+        let button_width = dimensions.width + Self::PADDING * 2.0;
+        let button_height = dimensions.height + Self::PADDING * 2.0;
+        self.pos = vec2(screen_w - (screen_w));
+        let button_conditions = button(Rect::new(
+            self.pos.x,
+            self.pos.y,
+            button_width,
+            button_height,
+        ));
+        let text_x = self.pos.x + Self::PADDING;
+        let text_y =
+            self.pos.y + button_height / 2.0 + dimensions.offset_y / 2.0 - Self::PADDING / 2.0;
+        let color = if button_conditions.0 { GRAY } else { BLACK };
+        draw_rectangle(self.pos.x, self.pos.y, button_width, button_height, color);
+        draw_multiline_text(&self.name, text_x, text_y, Self::FONT_SIZE, None, SKYBLUE);
+        button_width + Self::SPACE_BETWEEN_BUTTONS
+    }
+}
+// TODO documentation
+fn drawing_buying_buttons(button_list: &mut [BuyingButton; 5]) {
+    let mut offset_left = BuyingButton::MARGIN;
+    let screen_w = screen_width();
+    let screen_h = screen_height();
+    for button in button_list.iter_mut() {
+        offset_left += button.draw(offset_left, screen_w, screen_h);
     }
 }
 /// draw and handles the shop.
@@ -45,20 +90,34 @@ pub(crate) fn handles_shop(player: &mut Player) -> UiActions {
     clear_background(DARKGRAY);
     let screen_w = screen_width();
     let screen_h = screen_height();
-    let shield_lvl_1 = draw_buy_shield_lvl_1(screen_w, screen_h);
-    let speed_lvl_up = draw_buy_speed_lvl_1(screen_w, screen_h, shield_lvl_1.1.0);
-    let power_lvl_1 = draw_power_lvl_1(screen_w, screen_h, shield_lvl_1.1.0 + speed_lvl_up.1.0);
-    let dmg_lvl_1 = draw_damage_lvl_1(
-        screen_w,
-        screen_h,
-        shield_lvl_1.1.0 + speed_lvl_up.1.0 + power_lvl_1.1.0,
-    );
-    if shield_lvl_1.0 && player.banked_lumens > 40.0 {
-        player.level_up_shield();
-    }
-    if speed_lvl_up.0 && player.banked_lumens >= 20.0 {
-        player.level_up_speed();
-    }
+    let mut buttons = [
+        BuyingButton::new(
+            Upgrade::Speed,
+            player.boosts.speed_lvl,
+            Upgrade::Speed.get_price(player.boosts.speed_lvl),
+        ),
+        BuyingButton::new(
+            Upgrade::Power,
+            player.boosts.power_lvl,
+            Upgrade::Power.get_price(player.boosts.power_lvl),
+        ),
+        BuyingButton::new(
+            Upgrade::Damage,
+            player.boosts.damage_lvl,
+            Upgrade::Damage.get_price(player.boosts.damage_lvl),
+        ),
+        BuyingButton::new(
+            Upgrade::Shield,
+            player.boosts.shield_lvl,
+            Upgrade::Shield.get_price(player.boosts.shield_lvl),
+        ),
+        BuyingButton::new(
+            Upgrade::CoinMultiplier,
+            player.boosts.shield_lvl,
+            Upgrade::CoinMultiplier.get_price(player.boosts.coin_multiplier_lvl),
+        ),
+    ];
+    drawing_buying_buttons(&mut buttons);
 
     draw_player_lumen_amount(screen_w, player);
 
@@ -72,7 +131,7 @@ pub(crate) fn handles_shop(player: &mut Player) -> UiActions {
 /// Returns `UiActions::GoMenu` when clicked ( handled by the main calling function to switch
 /// to `Screen::MainMenu`), otherwise, it returns `UiActions::NoActions`
 fn draw_go_menu_button() -> UiActions {
-    let padding = 20.0;
+    let padding = 10.0;
     let margin = 15.0;
     let font_size = 24.0;
     let text = "Menu";
