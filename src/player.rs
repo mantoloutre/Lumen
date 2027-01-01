@@ -81,12 +81,20 @@ impl Player {
             coin_multiplier: 1.0,
         }
     }
+    /// reload the health and the shield
+    ///
+    /// To be used after buying an upgrade in the shop
+    fn reload_stats(&mut self) {
+        self.lamp.power = self.lamp.max_power;
+        self.lamp.shield = self.lamp.max_shield;
+    }
     /// level up the shield and apply update to the data too
     pub(crate) fn level_up_shield(&mut self, price: f32) {
         if self.banked_lumens >= price {
             self.banked_lumens -= price;
             self.boosts.shield_lvl += 1;
             self.lamp.max_shield += 10;
+            self.reload_stats();
         }
     }
     /// level up the speed
@@ -102,6 +110,7 @@ impl Player {
             self.banked_lumens -= price;
             self.boosts.power_lvl += 1;
             self.lamp.max_power += 10;
+            self.reload_stats();
         }
     }
     pub(crate) fn level_up_damage(&mut self, price: f32) {

@@ -16,7 +16,7 @@ impl Upgrade {
             Upgrade::Power => format!("Power Lvl {}\n{} lumens", level, price),
             Upgrade::Speed => format!("Speed Lvl {}\n{} lumens", level, price),
             Upgrade::Damage => format!("Damage Lvl {}\n{} lumens", level, price),
-            Upgrade::CoinMultiplier => format!("Coin Multiplier Lvl{}\n{} lumens", level, price),
+            Upgrade::CoinMultiplier => format!("Coin Multiplier Lvl {}\n{} lumens", level, price),
         }
     }
     /// Computes the price of the upgrade depending on its level
@@ -25,8 +25,8 @@ impl Upgrade {
             Upgrade::Shield => 40.0 * (1.0 + level as f32 / 10.0),
             Upgrade::Power => 20.0 * (1.0 + level as f32 / 10.0),
             Upgrade::Speed => 30.0 * (1.0 + level as f32 / 10.0),
-            Upgrade::Damage => 35.0 + (1.0 + level as f32 / 10.0),
-            Upgrade::CoinMultiplier => 100.0 + (1.0 + level as f32 / 10.0),
+            Upgrade::Damage => 35.0 * (1.0 + level as f32 / 10.0),
+            Upgrade::CoinMultiplier => 100.0 * (1.0 + level as f32 / 10.0),
         }
     }
 }
@@ -159,7 +159,7 @@ pub(crate) fn handles_shop(player: &mut Player) -> UiActions {
         ),
         BuyingButton::new(
             Upgrade::CoinMultiplier,
-            player.boosts.shield_lvl,
+            player.boosts.coin_multiplier_lvl,
             Upgrade::CoinMultiplier.get_price(player.boosts.coin_multiplier_lvl),
         ),
     ];
