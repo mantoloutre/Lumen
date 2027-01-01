@@ -16,7 +16,7 @@ impl Upgrade {
             Upgrade::Power => format!("Power Lvl {}\n{} lumens", level, price),
             Upgrade::Speed => format!("Speed Lvl {}\n{} lumens", level, price),
             Upgrade::Damage => format!("Damage Lvl {}\n{} lumens", level, price),
-            Upgrade::CoinMultiplier => format!("Coin Multiplier {}\n{} lumens", level, price),
+            Upgrade::CoinMultiplier => format!("Coin Multiplier Lvl{}\n{} lumens", level, price),
         }
     }
     /// Computes the price of the upgrade depending on its level
@@ -54,7 +54,10 @@ impl BuyingButton {
             measure_multiline_text(&self.name, None, Self::FONT_SIZE as u16, 1.0, None);
         let button_width = dimensions.width + Self::PADDING * 2.0;
         let button_height = dimensions.height + Self::PADDING * 2.0;
-        self.pos = vec2(screen_w - (screen_w));
+        self.pos = vec2(
+            Self::MARGIN + offset_left + Self::SPACE_BETWEEN_BUTTONS,
+            screen_h - (button_height + Self::MARGIN),
+        );
         let button_conditions = button(Rect::new(
             self.pos.x,
             self.pos.y,
