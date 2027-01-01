@@ -81,7 +81,7 @@ impl Enemy {
                 self.update_lurker(delta_time, player, map, can_see_enemy, paths)
             }
             EnemyType::Crawler => self.update_crawler(delta_time, player, map, paths),
-            EnemyType::Moth => self.update_moth(delta_time, player, map, paths),
+            EnemyType::Moth => self.update_moth(delta_time, player, map, can_see_enemy, paths),
             EnemyType::LightThief => self.update_light_thief(delta_time, player, map, paths),
         }
     }
@@ -100,14 +100,14 @@ impl Enemy {
             },
             EnemyType::Moth => EnemyStats {
                 // TODO
-                max_hp: 60,
-                dmg: 5,
+                max_hp: 10,
+                dmg: 25,
                 attack_cooldown: 1.0,
                 attack_range: 1.0,
                 radius: 0.4,
-                speed: 3.0,
+                speed: 8.0,
                 color: GREEN,
-                lumens_dropped: 2.0,
+                lumens_dropped: 5.0,
             },
             EnemyType::LightThief => EnemyStats {
                 // TODO
