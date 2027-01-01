@@ -137,9 +137,10 @@ async fn main() {
             }
             Screen::Death => {
                 appear_mouse();
-                match ui::death_screen::render_death_screen(&mut game_state) {
+                match ui::death_screen::render_death_screen(player.carried_lumens) {
                     UiActions::QuitLevel => {
                         screen = Screen::MainMenu;
+                        player.carried_lumens = 0.0;
                         game_state.level = 1;
                         change_level(
                             &mut game_state,
@@ -223,7 +224,7 @@ async fn cheating_stuff(enemy_list: &mut [Enemy], player: &mut Player) {
     }
     // adding some money :D
     if is_key_pressed(KeyCode::Key9) {
-        player.banked_lumens += 999.0;
+        player.carried_lumens += 999.0;
     }
 }
 /// function to render everything when in the minimap view

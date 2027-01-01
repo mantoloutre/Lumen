@@ -20,7 +20,7 @@ darkness :3.
 - `m`: main menu/ start game
 - `u` (will be removed at some point): kill all enemies
 - `p`: pause game (doesn't reset level )
-- `9`: (in game) add 999 to banked_lumens
+- `9`: (in game) add 999 to carried_lumens
 
 ## The idea behind it
 

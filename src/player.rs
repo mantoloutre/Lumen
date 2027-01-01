@@ -45,6 +45,7 @@ pub(crate) struct PlayerUpgrades {
     pub(crate) speed_lvl: u32,
     pub(crate) damage_lvl: u32,
     pub(crate) coin_multiplier_lvl: u32,
+    //pub(crate) healing_bonus_lvl: u32, TODO
 }
 impl PlayerUpgrades {
     /// Create the default state for the Player upgrades.
@@ -88,7 +89,9 @@ impl Player {
         self.lamp.power = self.lamp.max_power;
         self.lamp.shield = self.lamp.max_shield;
     }
-    /// level up the shield and apply update to the data too
+    /// Level up the shield ( level and the stat itself )
+    ///
+    /// The calling function doesn't need to check if the player has enough lumens in bank.
     pub(crate) fn level_up_shield(&mut self, price: f32) {
         if self.banked_lumens >= price {
             self.banked_lumens -= price;

@@ -8,23 +8,25 @@ use macroquad::prelude::*;
 ///
 /// - `QuitLevel` : if the player leaves to the menu
 /// - `NoAction` : if the player haven't done anything
-pub(crate) fn render_death_screen(game_state: &mut GameState) -> UiActions {
+pub(crate) fn render_death_screen(carried_lumens: f32) -> UiActions {
     let screen_w = screen_width();
     let screen_h = screen_height();
     // the background
     clear_background(DARKGRAY);
     // the death text
-
-    // again going to make it in the center of the screen
+    // the number of lumens won ( taunting )
     {
-        let text = "You blind now.. and dead..";
-        let font_size = 20.0;
-        let dimensions = measure_text(text, None, font_size as u16, 1.0);
+        let text = format!(
+            "You dead now... And blind...\nYou could have had that much lumen :3 -> {}",
+            carried_lumens
+        );
+        let font_size = 24.0;
+        let dimensions = measure_multiline_text(&text, None, font_size as u16, 1.0, None);
         let padding = 15.0;
         let dialog_width = dimensions.width + padding * 2.0;
         let dialog_height = dimensions.height + padding * 2.0;
 
-        // center it ( again )
+        // center it
         let pos = vec2(
             (screen_w - dialog_width) / 2.0,
             (screen_h - dialog_height) / 2.0,
@@ -32,7 +34,7 @@ pub(crate) fn render_death_screen(game_state: &mut GameState) -> UiActions {
         // now we draw
         let text_x = pos.x + padding;
         let text_y = pos.y + dialog_height / 2.0 + dimensions.offset_y / 2.0;
-        draw_text(text, text_x, text_y, font_size, RED);
+        draw_multiline_text(text, text_x, text_y, font_size, None, RED);
     }
     // the go back to menu button
     {
