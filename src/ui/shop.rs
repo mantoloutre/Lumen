@@ -43,7 +43,7 @@ impl BuyingButton {
     /// Creates a default BuyingButton.
     ///
     /// position needs to be computed, or else they will all overlap
-    fn new(kind: Upgrade, level: u32, price: f32) -> Self {
+    fn new(kind: Upgrade, level: u32) -> Self {
         BuyingButton {
             name: kind.button_name(level, kind.get_price(level)),
             pos: Vec2::ZERO,
@@ -135,33 +135,12 @@ fn drawing_buying_buttons(button_list: &mut [BuyingButton; 5], player: &mut Play
 pub(crate) fn handles_shop(player: &mut Player) -> UiActions {
     clear_background(DARKGRAY);
     let screen_w = screen_width();
-    let screen_h = screen_height();
     let mut buttons = [
-        BuyingButton::new(
-            Upgrade::Speed,
-            player.boosts.speed_lvl,
-            Upgrade::Speed.get_price(player.boosts.speed_lvl),
-        ),
-        BuyingButton::new(
-            Upgrade::Power,
-            player.boosts.power_lvl,
-            Upgrade::Power.get_price(player.boosts.power_lvl),
-        ),
-        BuyingButton::new(
-            Upgrade::Damage,
-            player.boosts.damage_lvl,
-            Upgrade::Damage.get_price(player.boosts.damage_lvl),
-        ),
-        BuyingButton::new(
-            Upgrade::Shield,
-            player.boosts.shield_lvl,
-            Upgrade::Shield.get_price(player.boosts.shield_lvl),
-        ),
-        BuyingButton::new(
-            Upgrade::CoinMultiplier,
-            player.boosts.coin_multiplier_lvl,
-            Upgrade::CoinMultiplier.get_price(player.boosts.coin_multiplier_lvl),
-        ),
+        BuyingButton::new(Upgrade::Speed, player.boosts.speed_lvl),
+        BuyingButton::new(Upgrade::Power, player.boosts.power_lvl),
+        BuyingButton::new(Upgrade::Damage, player.boosts.damage_lvl),
+        BuyingButton::new(Upgrade::Shield, player.boosts.shield_lvl),
+        BuyingButton::new(Upgrade::CoinMultiplier, player.boosts.coin_multiplier_lvl),
     ];
     drawing_buying_buttons(&mut buttons, player);
 
